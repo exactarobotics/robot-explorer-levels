@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HOME, MOTORS, type Pose } from '../src/arm.ts';
 import { chain, ik } from '../src/kin.ts';
-import { FLOOR, RealArm, ScreenArm } from '../src/robot.ts';
+import { extraDepth, FLOOR, RealArm, ScreenArm, setExtraDepth } from '../src/robot.ts';
 
 const low = (q: Pose) => { const c = chain(q); return Math.min(c.tip.z, c.wrist.z - 2); };
 const near: Pose = { ...HOME, ...ik({ x: 22, y: 0, z: 3 }, 80)!.q };
@@ -33,4 +33,20 @@ test('a slider moves one joint slowly, to its limit and no further', async () =>
   assert.ok(web.on && most <= 1.81 && Math.abs(web.q.shoulder_pan - 98) < 0.02, `${most} ${web.q.shoulder_pan}`);
   assert.ok(performance.now() - t0 > 2000);
   assert.deepEqual(MOTORS.filter((m) => web.q[m] !== HOME[m]), ['shoulder_pan']);
+});
+test('the real arm may go lower when asked, but only that far', async (t) => {
+  t.after(() => setExtraDepth(0));
+  setExtraDepth(500);
+  assert.equal(extraDepth(), 0);
+  setExtraDepth(3);
+  const { web, arm } = fake(near), real = performance.now;
+  let clock = 0;
+  performance.now = () => (clock += 20);
+  t.after(() => { performance.now = real; });
+  await assert.rejects(async () => { for (let i = 0; i < 3000; i++) await arm.step({ shoulder_lift: web.q.shoulder_lift + 0.3 }); }, /table/);
+  assert.ok(low(web.q) < FLOOR - 2 && low(web.q) >= FLOOR - 3 - 1e-3, `${low(web.q)}`);
+  const screen = new ScreenArm(); // the arm on the screen keeps the usual limit
+  screen.set(near);
+  await assert.rejects(async () => { for (let i = 0; i < 300; i++) await screen.step({ shoulder_lift: screen.q.shoulder_lift + 0.3 }); }, /table/);
+  assert.ok(low(screen.q) >= FLOOR - 1e-3);
 });

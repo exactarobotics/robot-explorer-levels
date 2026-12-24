@@ -172,6 +172,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 #leaderBar { display: flex; align-items: center; gap: 10px; margin-top: 12px; background: #ecfeff; border: 2px solid #67cfe0; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; font-weight: 600; }
 #leaderText { flex: 1; } #leaderBar .btn { font-size: 14px; padding: 7px 12px; }
 
+#depthBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; background: #f6faf7; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 14.5px; }
+#depthBar[hidden] { display: none; }
+#depthBar.low { background: #fff7e0; border-color: #e0a526; }
+#depth { display: flex; flex-wrap: wrap; gap: 6px; } #depth .pill { font-size: 14px; padding: 6px 12px; } #depth .pill.on { border-color: var(--sky); background: color-mix(in srgb, var(--sky) 15%, #fff); }
+#depthNote { flex: 1 0 100%; }
+
 /* the mission's own buttons and numbers */
 .params { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; padding: 16px 18px; border-bottom: 2px solid var(--line); }
 .params:empty { display: none; }

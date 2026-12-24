@@ -10,7 +10,7 @@ import { jog } from './jog.ts';
 import { BASIC, MIDDLE, MISSIONS } from './missions/index.ts';
 import { getParam, setParam } from './missions/params.ts';
 import { mine } from './progress.ts';
-import { Fail, FLOOR, follow, guard, leaderUsb, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
+import { DEEPER, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
 import { arm3d } from './scene/scene.ts';
 import type { BallState, View } from './scene/worker.ts';
 
@@ -182,12 +182,28 @@ $('csv').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
+// ---- how low the real arm may go -------------------------------------------------------
+function depth() {
+  $('depthBar').hidden = !usb.arm;
+  $('depthBar').classList.toggle('low', extraDepth() > 0);
+  $('depthNote').textContent = extraDepth() ? `⚠️ The arm may go ${extraDepth()} cm lower than usual, so it can hit the table. Keep a hand near Stop.` : 'The arm stops just above the table. If it stops too early, calibrate it again or let it go lower.';
+  document.querySelectorAll<HTMLButtonElement>('#depth button').forEach((b) => { const on = Number(b.dataset.cm) === extraDepth(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+$('depth').innerHTML = DEEPER.map((d) => `<button class="pill" data-cm="${d}">${d ? `${d} cm lower` : 'Normal'}</button>`).join('');
+document.querySelectorAll<HTMLButtonElement>('#depth button').forEach((b) => (b.onclick = async () => {
+  const cm = Number(b.dataset.cm);
+  if (cm > extraDepth() && !(await ask(`Let the arm go ${cm} cm lower?`, '<p>The website can’t see the table. It works out the height from the joint angles.</p><p>With this setting the arm <b>can push into the table</b>. Move slowly, and press Stop if it touches.</p>', 'Let it go lower', 'Cancel'))) return;
+  setExtraDepth(cm);
+  depth();
+}));
+
 // ---- which robot ---------------------------------------------------------------------
 let unfollow: (() => void) | null = null;
 function robotChanged() {
   const real = !!usb.arm;
   unfollow?.();
   unfollow = real ? follow(onPose) : null;
+  depth();
   if (!real) onPose(screen.q);
   else $('wake').hidden = true;
   $('where').textContent = real ? '🔌 Your real arm' : '🖥️ On-screen arm';
@@ -491,7 +507,7 @@ const asks: Record<string, (...a: any[]) => unknown> = {
       return true;
     } catch (e) {
       if (!(e instanceof Fail)) throw e;
-      if (!blocked) banner('✋ Follower waits', 'The table is in the way. Raise the leader.');
+      if (!blocked) banner('✋ Follower waits', usb.arm ? 'The table is in the way. Raise the leader. Is there still space? Change “Lowest point” below.' : 'The table is in the way. Raise the leader.');
       blocked = true;
       return false;
     }
@@ -503,7 +519,7 @@ const asks: Record<string, (...a: any[]) => unknown> = {
     const r = robot(), now = await r.pose(), taught = running!.taught;
     const q = Object.fromEntries(MOTORS.map((m) => [m, within(r, m, now[m])])) as Pose;
     const c = chain(q);
-    if (Math.min(c.tip.z, c.wrist.z - 2) < FLOOR) { toast('🔼 That is too close to the table. Raise the arm a little and save again.', 5000); return false; }
+    if (Math.min(c.tip.z, c.wrist.z - 2) < floorOf(r)) { toast('🔼 That is too close to the table. Raise the arm a little and save again.', 5000); return false; }
     try {
       if (taught) guard(r, taught, q);
     } catch {

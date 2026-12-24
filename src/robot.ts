@@ -13,6 +13,19 @@ const HZ = 50;
 export const TOP_SPEED = 90;
 /** Lowest the gripper tip may be sent, in cm above the table. */
 export const FLOOR = 0.8;
+/** How many cm lower than that the real arm may be sent. The height is worked out from the joint angles, so an arm
+ *  that is calibrated a little off, or stands higher than its board, can look lower than it is. Kept on this computer. */
+export const DEEPER = [0, 3, 6, 10] as const;
+const KEY = 'so101-deeper';
+let deeper = 0;
+try { deeper = DEEPER.find((d) => String(d) === localStorage.getItem(KEY)) ?? 0; } catch { /* no storage: the usual limit */ }
+export const extraDepth = () => deeper;
+export function setExtraDepth(cm: number) {
+  deeper = DEEPER.find((d) => d === cm) ?? 0;
+  try { if (deeper) localStorage.setItem(KEY, String(deeper)); else localStorage.removeItem(KEY); } catch { /* lasts until the page closes */ }
+}
+/** The lowest height for this robot. The arm on the screen always keeps the usual one. */
+export const floorOf = (r: Pick<Robot, 'kind'>) => (r.kind === 'real' ? FLOOR - deeper : FLOOR);
 
 export const smooth = (s: number) => s * s * s * (10 - 15 * s + 6 * s * s); // minimum jerk
 const PEAK = 1.875; // its top speed compared with constant speed
@@ -43,12 +56,12 @@ export function guard(r: Robot, from: Pose, to: Partial<Pose>, step = false) {
     const [lo, hi] = r.limits(m);
     if (v < lo - 0.05 || v > hi + 0.05) throw new Fail(`${MOTOR_INFO[m].key} can’t go to ${Math.round(v)}. It can go from ${Math.ceil(lo)} to ${Math.floor(hi)}.`);
   }
-  if (hitsTable(from, to, step ? 1e-6 : 0.5)) throw new Fail('That move would push the arm into the table. Go higher first, or choose a point above the table.');
+  if (hitsTable(from, to, step ? 1e-6 : 0.5, floorOf(r))) throw new Fail('That move would push the arm into the table. Go higher first, or choose a point above the table.');
 }
 /** An arm that is already very low may move, but not end up more than `slack` cm lower. */
-function hitsTable(from: Pose, to: Partial<Pose>, slack: number) {
+function hitsTable(from: Pose, to: Partial<Pose>, slack: number, floor: number) {
   const low = (q: Pose) => { const c = chain(q); return Math.min(c.tip.z, c.wrist.z - 2); };
-  const least = Math.min(FLOOR, low(from) - slack);
+  const least = Math.min(floor, low(from) - slack);
   for (let k = 1; k <= 12; k++) if (low(poseOf((m) => from[m] + ((to[m] ?? from[m]) - from[m]) * (k / 12))) < least) return true;
   return false;
 }
@@ -172,7 +185,7 @@ export class RealArm implements Robot {
       const [lo, hi] = this.limits(m), goal = Math.max(lo, Math.min(hi, to[m]!));
       return from[m] + Math.max(-most, Math.min(most, goal - from[m]));
     });
-    if (hitsTable(from, q, 1e-6)) throw new Fail('The table is in the way. Lift the arm with another joint first.');
+    if (hitsTable(from, q, 1e-6, floorOf(this))) throw new Fail('The table is in the way. Lift the arm with another joint first.');
     this.sent = { q, at: now };
     await this.web.goal(q);
     return (Object.keys(to) as Motor[]).every((m) => { const [lo, hi] = this.limits(m); return Math.abs(Math.max(lo, Math.min(hi, to[m]!)) - q[m]) < 0.01; });

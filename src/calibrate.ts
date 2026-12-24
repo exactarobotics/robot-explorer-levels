@@ -2,7 +2,7 @@
 // The motors are off the whole time, so this page never moves the arm.
 import { MOTORS, MOTOR_INFO, poseOf, type Motor, type Pose } from './arm.ts';
 import { $, account, ask, confetti, faces, levels, still, toast } from './common.ts';
-import { explain, usb } from './robot.ts';
+import { explain, setExtraDepth, usb } from './robot.ts';
 import { arm3d } from './scene/scene.ts';
 import { Bus, serialTransport } from './usb/bus.ts';
 import { degrees, finish, grow, isCalibrated, lerobotFile, MIDDLE, readAll, readSettings, reset, restore, setMiddle, short, swept, unmoved, usual, type Kind, type Ranges, type Settings, type Steps } from './usb/calibrate.ts';
@@ -223,6 +223,7 @@ $('save').onclick = () => doing(async () => {
   await finish(bus!, r);
   arm = await WebArm.open(bus!, `${kind} arm`);
   before = null;
+  if (kind === 'follower') setExtraDepth(0); // a fresh calibration starts with the usual table limit
   go('done');
   confetti();
   toast(`🎉 The ${kind} arm is calibrated!`);
