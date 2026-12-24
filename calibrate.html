@@ -72,9 +72,12 @@
 
       <div id="p-done" class="step" hidden>
         <h2>4. The <span class="kind">follower</span> arm is calibrated 🎉</h2>
-        <p><b>Try it:</b> move the arm gently by hand. The picture should move the same way. If a joint doesn’t match, calibrate again.</p>
+        <div id="match">
+          <p><b>One last check.</b> Move the arm gently by hand: fold it back, then stretch it out. Does the picture have <b>the same shape</b> as your arm each time?</p>
+          <div class="row"><button class="go mint act" id="same">👍 Yes, the same shape</button><button class="go ghost act" id="differs">👎 No, calibrate again</button></div>
+        </div>
         <p>The motors remember this, even without power. The arm is still loose, so lay it down before you let go.</p>
-        <div class="row"><a class="go" id="nomove" href="missions.html?m=b1">🤖 Move it with mission 1 →</a><button class="go ghost act" id="other"><span>📐 Calibrate the <span class="otherkind">leader</span></span></button></div>
+        <div class="row" id="afterMatch"><a class="go" id="nomove" href="missions.html?m=b1">🤖 Move it with mission 1 →</a><button class="go ghost act" id="other"><span>📐 Calibrate the <span class="otherkind">leader</span></span></button></div>
         <details class="teacher"><summary>💻 Also using LeRobot in the terminal?</summary>
           <p>LeRobot reads the calibration from the motors, but it also keeps a file. Download it, name it after your arm’s LeRobot ID, and put it in LeRobot’s calibration folder, so LeRobot doesn’t ask you to calibrate again.</p>
           <button class="pill" id="file">⬇️ Download the LeRobot file</button>

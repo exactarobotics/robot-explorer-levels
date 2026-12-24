@@ -34,3 +34,4 @@
   #view { height: 250px; }
   .jrow { grid-template-columns: 1fr auto; gap: 4px 10px; } .jrow .track { grid-column: 1 / -1; grid-row: 2; }
 }
+#match .row { margin-bottom: 14px; }

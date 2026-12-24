@@ -93,7 +93,13 @@ export const swept = (r: Ranges, m: Motor) => degrees(r[m].max - r[m].min);
 /** Joints that have hardly moved. */
 export const unmoved = (r: Ranges | null) => MOTORS.filter((m) => !r || r[m].max - r[m].min < LEAST);
 /** Joints that moved clearly less than usual, so probably not to both ends. */
-export const short = (r: Ranges, kind: Kind) => MOTORS.filter((m) => swept(r, m) < usual(m, kind) * 0.7);
+export const short = (r: Ranges, kind: Kind) => MOTORS.filter((m) => swept(r, m) < usual(m, kind) * (EXACT.includes(m) ? 0.9 : 0.7));
+/** The joints whose angles decide where the gripper is. 0° is halfway between their two ends, so a missed end shifts every angle. */
+const EXACT: Motor[] = ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex'];
+/** How far the middle pose was from halfway between the two ends, in degrees. */
+export const aside = (r: Ranges, m: Motor) => Math.abs(degrees((r[m].min + r[m].max) / 2 - MIDDLE));
+/** Joints where that is a lot: they missed an end, or the middle pose was not the middle. */
+export const lopsided = (r: Ranges) => EXACT.filter((m) => aside(r, m) > 15);
 
 /** Step 4: write the limits, check them, lock the settings. */
 export async function finish(bus: Bus, r: Ranges) {

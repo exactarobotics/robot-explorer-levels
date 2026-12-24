@@ -5,7 +5,7 @@ import { $, account, ask, confetti, faces, levels, still, toast } from './common
 import { explain, setExtraDepth, usb } from './robot.ts';
 import { arm3d } from './scene/scene.ts';
 import { Bus, serialTransport } from './usb/bus.ts';
-import { degrees, finish, grow, isCalibrated, lerobotFile, MIDDLE, readAll, readSettings, reset, restore, setMiddle, short, swept, unmoved, usual, type Kind, type Ranges, type Settings, type Steps } from './usb/calibrate.ts';
+import { aside, degrees, finish, grow, isCalibrated, lerobotFile, lopsided, MIDDLE, readAll, readSettings, reset, restore, setMiddle, short, swept, unmoved, usual, type Kind, type Ranges, type Settings, type Steps } from './usb/calibrate.ts';
 import { WebArm } from './usb/robot.ts';
 
 type Phase = 'start' | 'middle' | 'sweep' | 'done';
@@ -64,7 +64,7 @@ async function doing(job: () => Promise<void>) {
   try {
     await job();
   } catch (e) {
-    if (bus) problem(e); // a pulled cable has already explained itself
+    if (bus || phase === 'start') problem(e); // a pulled cable has already explained itself
   } finally {
     busy = false;
     paint();
@@ -94,7 +94,7 @@ function bars() {
   }
   const next = small[0];
   $<HTMLButtonElement>('save').disabled = busy || none.length > 0;
-  const text = next ? `Next: ${MOTOR_INFO[next].emoji} ${MOTOR_INFO[next].name}. Move it gently to one end, then to the other.` : '🎉 Every joint has moved far enough. Save it!';
+  const text = next ? `Next: ${MOTOR_INFO[next].emoji} ${MOTOR_INFO[next].name}. Move it gently to one end, then to the other.${next === 'shoulder_lift' ? ' Keep the elbow folded, so the gripper stays off the table.' : ''}` : '🎉 Every joint has moved far enough. Save it!';
   if ($('left').textContent !== text) $('left').textContent = text;
 }
 
@@ -215,14 +215,19 @@ $('again').onclick = () => { if (!busy) { ranges = null; problem(null); go('midd
 
 $('save').onclick = () => doing(async () => {
   const r = ranges!;
-  const small = short(r, kind);
+  const small = short(r, kind), off = lopsided(r).filter((m) => !small.includes(m)), name = (m: Motor) => `${MOTOR_INFO[m].emoji} ${MOTOR_INFO[m].name}`;
   if (small.length) {
-    const list = small.map((m) => `<li>${MOTOR_INFO[m].emoji} ${MOTOR_INFO[m].name}: ${Math.round(swept(r, m))}° of about ${usual(m, kind)}°</li>`).join('');
-    if (!(await ask('Did these reach both ends?', `<ul>${list}</ul><p>They moved less than usual. If they can go further, the arm won’t know its real middle.</p>`, 'Save anyway', 'Keep moving them'))) return;
+    const list = small.map((m) => `<li>${name(m)}: ${Math.round(swept(r, m))}° of about ${usual(m, kind)}°</li>`).join('');
+    if (!(await ask('Did these reach both ends?', `<ul>${list}</ul><p>They moved less than usual. If an end is missing, <b>every angle of that joint is wrong</b>, and the arm can stop too early or hit the table.</p><p>Is something in the way, like the table or a camera? Move it aside first.</p>`, 'Save anyway', 'Keep moving them'))) return;
+  }
+  if (off.length) {
+    const list = off.map((m) => `<li>${name(m)}: ${Math.round(aside(r, m))}° away from its middle</li>`).join('');
+    if (!(await ask('Was the middle pose right?', `<ul>${list}</ul><p>Your middle pose is not halfway between the two ends. Move these joints to <b>both</b> ends again. If that doesn’t help, press “Set the middle again”.</p>`, 'Save anyway', 'Check again'))) return;
   }
   await finish(bus!, r);
   arm = await WebArm.open(bus!, `${kind} arm`);
   before = null;
+  matched(false);
   if (kind === 'follower') setExtraDepth(0); // a fresh calibration starts with the usual table limit
   go('done');
   confetti();
@@ -237,6 +242,29 @@ document.querySelectorAll<HTMLElement>('.cancel').forEach((b) => (b.onclick = ()
   go('start');
   toast(had ? 'Cancelled. The old calibration is back.' : 'Cancelled. The arm is not calibrated yet.');
 })));
+
+/** After saving: the last check is a person's, who can see both the arm and the picture. */
+function matched(yes: boolean) {
+  $('match').hidden = yes;
+  $('afterMatch').hidden = !yes;
+}
+$('same').onclick = () => { matched(true); toast('👍 Great! The picture and your arm agree.'); };
+$('differs').onclick = () => doing(async () => {
+  const b = bus!;
+  arm = null; // stops the live picture
+  before = await readSettings(b);
+  ranges = null;
+  try {
+    await reset(b);
+  } catch (e) {
+    await restore(b, before).catch(() => undefined);
+    await letGo();
+    go('start');
+    throw e;
+  }
+  go('middle');
+  toast('📐 Look closely at the shoulder and the elbow this time.', 5000);
+});
 
 $('other').onclick = () => doing(async () => {
   await letGo();
