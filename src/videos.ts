@@ -16,19 +16,19 @@ export const VIDEOS: Record<string, string> = {
   'basic-6': 'videos/teleoperation.mp4', //      Teleoperation
 
   // Intermediate
-  'middle-intro': '', // What is a robot? (with more detail)
-  'middle-1': '', //     Degrees of freedom
-  'middle-2': '', //     Forward kinematics
-  'middle-3': '', //     Inverse kinematics
-  'middle-4': '', //     Pick and place, calculated
-  'middle-5': '', //     Velocity and acceleration
-  'middle-6': '', //     Smooth motion
-  'middle-7': '', //     Open loop and closed loop
-  'middle-8': '', //     ROS 2
-  'middle-9': '', //     Teleoperation with cameras
-  'middle-10': '', //    Computer vision
-  'middle-11': '', //    Imitation learning
-  'middle-12': '', //    Gazebo, RViz and other advanced topics
+  'middle-intro': 'videos/what-is-a-robot-really.mp4', // What is a robot? (with more detail)
+  'middle-1': 'videos/unlock-the-robots-freedom.mp4', //     Degrees of freedom
+  'middle-2': 'videos/angles-in-place-out.mp4', //     Forward kinematics
+  'middle-3': 'videos/think-backwards.mp4', //     Inverse kinematics
+  'middle-4': 'videos/grab-it-by-numbers.mp4', //     Pick and place, calculated
+  'middle-5': 'videos/need-for-speed.mp4', //     Velocity and acceleration
+  'middle-6': 'videos/smooth-operator.mp4', //     Smooth motion
+  'middle-7': 'videos/the-robot-that-checks-itself.mp4', //     Open loop and closed loop
+  'middle-8': 'videos/how-robots-talk.mp4', //     ROS 2
+  'middle-9': 'videos/through-the-robots-eyes.mp4', //     Teleoperation with cameras
+  'middle-10': 'videos/seek-the-cube.mp4', //    Computer vision
+  'middle-11': 'videos/show-it-ten-times.mp4', //    Imitation learning
+  'middle-12': 'videos/the-road-ahead.mp4', //    Gazebo, RViz and other advanced topics
 };
 
 /** What to show for a link: a YouTube video, a file, or nothing yet. */
