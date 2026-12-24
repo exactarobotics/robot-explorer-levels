@@ -8,7 +8,7 @@
 export const VIDEOS: Record<string, string> = {
   // Basic
   'basic-intro': '', //  What is a robot?
-  'basic-1': '', //      Meet the Robot: what each motor turns
+  'basic-1': 'videos/meet-the-robot.mp4', //      Meet the Robot: what each motor turns
   'basic-2': '', //      Reach Any Point
   'basic-3': '', //      Teach a Robot
   'basic-4': '', //      Path of a Robot
