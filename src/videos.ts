@@ -7,13 +7,13 @@
 //                  (GitHub takes files up to 100 MB; for longer videos use YouTube)
 export const VIDEOS: Record<string, string> = {
   // Basic
-  'basic-intro': '', //  What is a robot?
+  'basic-intro': 'videos/what-is-a-robot.mp4', //  What is a robot?
   'basic-1': 'videos/meet-the-robot.mp4', //      Meet the Robot: what each motor turns
-  'basic-2': '', //      Reach Any Point
-  'basic-3': '', //      Teach a Robot
-  'basic-4': '', //      Path of a Robot
-  'basic-5': '', //      Let's Do a Robotic Operation (pick and place)
-  'basic-6': '', //      Teleoperation
+  'basic-2': 'videos/reach-any-point.mp4', //      Reach Any Point
+  'basic-3': 'videos/teach-a-robot.mp4', //      Teach a Robot
+  'basic-4': 'videos/path-of-a-robot.mp4', //      Path of a Robot
+  'basic-5': 'videos/robotic-operation.mp4', //      Let's Do a Robotic Operation (pick and place)
+  'basic-6': 'videos/teleoperation.mp4', //      Teleoperation
 
   // Intermediate
   'middle-intro': '', // What is a robot? (with more detail)
