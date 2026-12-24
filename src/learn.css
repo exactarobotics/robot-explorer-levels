@@ -230,3 +230,7 @@ canvas.pixels { image-rendering: pixelated; aspect-ratio: 4 / 3; background: #0b
 @media (max-width: 480px) { .sliders, .sliders.three, .two-up { grid-template-columns: 1fr; } .flips.four { grid-template-columns: repeat(2, 1fr); } .tiles3.four { grid-template-columns: repeat(2, 1fr); } .arm-box.dark { height: 290px; } .talk { display: block; } .talk .face { margin-bottom: 6px; } .talk .bubble::before { display: none; } }
 .math.live { white-space: pre-wrap; }
 .cert .stamps { overflow-wrap: anywhere; } .cert-wrap > * { min-width: 0; }
+
+.quiz { scroll-margin-top: 76px; }
+.quiz .opts button:disabled { opacity: .55; cursor: default; transform: none; }
+.quiz-end { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 40px; border-top: 2px dashed var(--line); padding-top: 12px; font-weight: 600; }

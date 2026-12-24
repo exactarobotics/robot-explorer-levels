@@ -7,7 +7,7 @@ A website for students of 14 to 18 who learn robotics with an SO-101 robot arm (
 - **🌳 Advanced**: coming soon.
 - **📐 Planar robot**: the flat three-joint robot, with its own guide and missions.
 
-Each stage has a video, theory, a simulation, a quiz (three right answers earn the badge) and a mission.
+Each stage has a video, theory, a simulation, a quiz (five questions, all solved earns the badge) and a mission.
 
 ## Add your videos
 

@@ -5,7 +5,7 @@ import type { Pose } from '../arm.ts';
 import { $, account, confetti, faces, news, progress, save, still, stopButton, toast, usbButton } from '../common.ts';
 import { BASIC, MIDDLE } from '../missions/index.ts';
 import { keyOf, mine } from '../progress.ts';
-import { flips, quizzes, type Question } from '../quizzes.ts';
+import { flips, scoredQuizzes, type Question } from '../quizzes.ts';
 import { usb } from '../robot.ts';
 import { arm3d } from '../scene/scene.ts';
 import { playVideos, videoBox } from '../videos.ts';
@@ -123,7 +123,7 @@ ${stages.map(stage).join('\n')}
   $('c-print').onclick = () => print();
   show();
   showName();
-  quizzes(stages.map((s) => s.quiz), (n) => {
+  scoredQuizzes(stages.map((s) => s.quiz), (n) => {
     if (progress.badges[key(n)]) return;
     progress.badges[key(n)] = Date.now();
     save();
@@ -131,7 +131,7 @@ ${stages.map(stage).join('\n')}
     confetti();
     const have = mine(progress.badges, track);
     toast(have === N ? `🏆 All ${N} badges! Your certificate has its gold border.` : `🏅 Stage ${n} badge earned (${have}/${N})`);
-  }, true);
+  });
 
   // ---- the hero: our follower waves ----
   const scene = arm3d($('hero-arm'), { close: 0.8 });

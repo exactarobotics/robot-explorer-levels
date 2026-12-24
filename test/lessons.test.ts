@@ -13,7 +13,7 @@ test('every stage has its name, video, quiz and mission', () => {
     level.stages.forEach((s, i) => {
       assert.ok(`${level.track}-${i + 1}` in VIDEOS);
       assert.equal(!!s.mission, !!PARAMS[`${letter}${i + 1}`]);
-      assert.ok(s.quiz.length === 3 && s.quiz.every((q) => q.o.length === 4 && new Set(q.o).size === 4 && q.o[q.a] && q.why));
+      assert.ok(s.quiz.length === 5 && new Set(s.quiz.map((q) => q.q)).size === 5 && s.quiz.every((q) => q.o.length === 4 && new Set(q.o).size === 4 && q.o[q.a] && q.why));
     });
   }
 });
