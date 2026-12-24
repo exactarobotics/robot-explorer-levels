@@ -13,7 +13,7 @@ import { build } from './page.ts';
 build(basic, [
   ['🦴', 'Joint', 'A place where the arm bends or turns. Each one has its own motor'],
   ['⚙️', 'Motor', 'Turns a joint to the angle you ask for, and can say where it is'],
-  ['🤏', 'Fingertip', 'The end of the robot’s hand. It opens and closes to hold things'],
+  ['🤏', 'Fingertip', 'The end of the robot’s hand. It opens and closes to hold things. Engineers call it the gripper'],
   ['📍', 'Waypoint', 'A place the robot remembers and can go back to'],
   ['🛤️', 'Path', 'The way the hand takes between two points'],
   ['🌊', 'Sinusoidal', 'Shaped like a wave, up and down again and again'],
@@ -71,7 +71,7 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
     elbow_flex: 'The <b>elbow</b> folds and stretches the arm, so the hand gets nearer or further away.',
     wrist_flex: 'The <b>wrist bend</b> nods the hand up and down, to look at the table or straight ahead.',
     wrist_roll: 'The <b>wrist twist</b> rolls the hand like a key in a lock. The tip hardly moves.',
-    gripper: 'The <b>fingertip</b> opens and closes to hold things. 0% is closed, 100% wide open.',
+    gripper: 'The <b>fingertip</b> opens and closes to hold things. 0% is closed, 100% wide open. Engineers call it the gripper.',
   };
   const { scene, arm } = robot('a1', HOME);
   const ball = fk({ shoulder_pan: -35, shoulder_lift: 5, elbow_flex: 35, wrist_flex: 20 }); // so it can always be reached
