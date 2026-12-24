@@ -58,6 +58,8 @@ Chrome or Edge on a computer talks to the SO-101 over USB. Calibrate each new ar
 
 Students can sign in to keep their progress (Firebase, project settings in `src/firebase.ts`, access rules in `firestore.rules`). The account is the same as on the first Robot Explorer site, but this site keeps its own progress.
 
+To try accounts without the real project, run `npx firebase-tools emulators:start --project demo-robot-explorer` and, in a second terminal, `VITE_EMULATOR=1 npm run dev`.
+
 ## Credits
 
 Look and structure adapted from [WebRobot](https://github.com/ailab-kr/webrobot) by ailab-kr (MIT). Robot arm model: [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) by TheRobotStudio (Apache-2.0). See `LICENSE` and `public/licenses.txt`.

@@ -456,7 +456,7 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
   const again = () => { t0 = performance.now(); arm.set(start()); cube.put(17 + 6 * Math.random(), 3 + 8 * Math.random()); cube.aim(18, -9); say(HELP); };
   again();
   cube.put(20, 6);
-  jog($('m9-jog'), () => arm.q, (q) => arm.set(q));
+  jog($('m9-jog'), () => arm.q, (q) => arm.set(q), $('m9'));
   const show = () => { cams(blind); $('m9-peek').textContent = blind ? '🤖 Show the whole arm' : '🎥 Cameras only'; };
   show();
   $('m9-peek').onclick = () => { blind = !blind; show(); };

@@ -4,8 +4,8 @@ import { fk, ik, type Point } from './kin.ts';
 
 const KEYS: Record<string, string> = { ArrowUp: 'x+', ArrowDown: 'x-', ArrowLeft: 'y+', ArrowRight: 'y-', w: 'z+', s: 'z-', o: 'g+', c: 'g-' };
 const SPEED = 11; // cm per second
-/** `get` is the pose now, `set` receives the new one. Returns a function that switches the buttons on or off. */
-export function jog(host: HTMLElement, get: () => Pose, set: (q: Pose) => void) {
+/** `get` is the pose now, `set` receives the new one and `view` is the picture of the robot. Returns a function that switches the buttons on or off. */
+export function jog(host: HTMLElement, get: () => Pose, set: (q: Pose) => void, view: HTMLElement) {
   host.className = 'jog';
   const b = (go: string, text: string, label: string) => `<button data-go="${go}" aria-label="${label}">${text}</button>`;
   host.innerHTML = `<div class="cross">${b('x+', '▲', 'Forward')}${b('y+', '◀', 'Left')}${b('y-', '▶', 'Right')}${b('x-', '▼', 'Back')}</div><div class="two">${b('z+', '⤒ Up', 'Up')}${b('z-', '⤓ Down', 'Down')}</div><div class="two">${b('g+', '👐 Open', 'Open the gripper')}${b('g-', '🤏 Close', 'Close the gripper')}</div><small>Hold a button. Or use the keys: arrows, <b>W</b> up, <b>S</b> down, <b>O</b> open, <b>C</b> close.</small>`;
@@ -43,9 +43,8 @@ export function jog(host: HTMLElement, get: () => Pose, set: (q: Pose) => void) 
   addEventListener('keydown', (e) => {
     const go = name(e), t = e.target as HTMLElement;
     if (!go || e.ctrlKey || e.metaKey || e.altKey || !host.offsetParent || host.dataset.off || t.closest?.('input, select, textarea, [contenteditable], dialog')) return;
-    // the keys belong to these buttons only while they are on screen
-    const r = host.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
+    // the keys work only while the buttons or the picture are on screen, so arrows still scroll the rest of a page
+    if (![host, view].some((x) => { const r = x.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight - 40; })) return;
     e.preventDefault();
     start(go);
   });

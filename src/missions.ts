@@ -196,7 +196,7 @@ function cameras() {
   $('tip').hidden = on;
   showFeeds(on);
 }
-const steer = jog($('jog'), () => leader.q, (q) => onLeader(q));
+const steer = jog($('jog'), () => leader.q, (q) => onLeader(q), $('viewWrap'));
 const VIEWS: View[] = ['start', 'front', 'side', 'top'];
 let view = 0;
 $('nextView').onclick = () => scene.send({ type: 'view', name: VIEWS[(view = (view + 1) % VIEWS.length)] });
