@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Explorer · Advanced · Exacta Robotics</title>
+<meta name="description" content="The Advanced level of Robot Explorer is coming soon.">
+<meta name="theme-color" content="#fff7ec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Robot Explorer: Advanced is coming soon">
+<meta property="og:description" content="The Advanced level of Robot Explorer is coming soon.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/learn.css">
+</head>
+<body>
+
+<template id="exaFace">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="14" stroke="#1f2638" stroke-width="3"/><circle cx="32" cy="6" r="4.5" fill="#1fa04a"/><rect x="8" y="14" width="48" height="40" rx="16" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="15" y="22" width="34" height="22" rx="10" fill="#fff4e6"/><circle cx="25" cy="33" r="4" fill="#1f2638"/><circle cx="39" cy="33" r="4" fill="#1f2638"/><path d="M27 39 q5 4 10 0" stroke="#1f2638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+</template>
+
+<nav class="robots" aria-label="Choose your robot"><span class="ask-robot">Choose your robot</span><div><a href="planar.html">📐 Planar robot</a><a href="./" class="on" aria-current="true">🦾 SO-101 arm</a></div></nav>
+<div class="top"><div class="wrap">
+  <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><circle cx="32" cy="8" r="5" fill="#1fa04a"/></svg>Robot Explorer <small>· Exacta</small></a>
+  <span class="sp"></span>
+  <nav class="levels" aria-label="Level"><a href="./">🌱 Basic</a><a href="intermediate.html">🌿 Inter<span class="long">mediate</span></a><a href="advanced.html" class="on" aria-current="true">🌳 Adv<span class="long">anced</span></a></nav>
+  <a class="account" id="account" href="account.html" hidden></a>
+  <a class="go" href="missions.html" aria-label="Go to the missions">🤖 <span class="lbl">Missions →</span></a>
+</div></div>
+<main class="wrap soon-page"><div>
+  <div class="arm-box" id="hero-arm"><img src="/arm.webp" alt="The SO-101 robot arm" width="954" height="882"></div>
+  <h1>Coming soon…</h1>
+  <p>We are working on that. 🛠️<br>Until then, collect all the badges of the Intermediate level.</p>
+  <div class="buttons" style="justify-content:center;margin-top:22px"><a class="go" href="intermediate.html">🌿 Go to Intermediate</a><a class="go ghost" href="./">🌱 Go to Basic</a></div>
+</div></main>
+<footer>Robot Explorer · Exacta Robotics · <a href="licenses.txt">Licences</a></footer>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="/src/levels/advanced-page.ts"></script>
+</body>
+</html>

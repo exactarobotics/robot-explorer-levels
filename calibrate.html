@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibrate your arm · Robot Explorer · Exacta Robotics</title>
+<meta name="description" content="Calibrate an SO-101 robot arm in the browser, in four steps. Nothing to install.">
+<meta name="theme-color" content="#fff7ec">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/learn.css">
+<link rel="stylesheet" href="/src/calibrate.css">
+</head>
+<body class="l2">
+<template id="exaFace">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="14" stroke="#1f2638" stroke-width="3"/><circle cx="32" cy="6" r="4.5" fill="#1fa04a"/><rect x="8" y="14" width="48" height="40" rx="16" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="15" y="22" width="34" height="22" rx="10" fill="#fff4e6"/><circle cx="25" cy="33" r="4" fill="#1f2638"/><circle cx="39" cy="33" r="4" fill="#1f2638"/><path d="M27 39 q5 4 10 0" stroke="#1f2638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+</template>
+
+<nav class="robots" aria-label="Choose your robot"><span class="ask-robot">Choose your robot</span><div><a href="planar.html">📐 Planar robot</a><a href="./" class="on" aria-current="true">🦾 SO-101 arm</a></div></nav>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><circle cx="32" cy="8" r="5" fill="#1fa04a"/></svg>Calibrate <small>· Exacta</small></a>
+    <span class="sp"></span>
+    <div class="levels" role="group" aria-label="How deep should the explanations go?">
+      <button data-l="1">🌱 Basic</button><button data-l="2">🌿 Inter<span class="long">mediate</span></button><button data-l="3">🌳 Adv<span class="long">anced</span></button>
+    </div>
+    <a class="account" id="account" href="account.html" hidden></a>
+    <a class="pill home" href="./">📘 Guide</a>
+    <a class="go" href="missions.html" aria-label="Go to the missions">🤖 <span class="lbl">Missions →</span></a>
+  </div>
+</div>
+
+<main class="wrap">
+<section class="stage" style="--c:#ff6a1c">
+  <div class="stage-head"><div class="big">📐</div><div><div class="no">ONCE FOR EACH REAL ARM</div><h1>Calibrate your arm</h1></div><div class="meta">⏱ 5 min<br>🌐 Chrome or Edge</div></div>
+  <div class="map" id="steps"><div class="nodes"><div class="node" style="--c:#3b82f6"><span class="dot" aria-hidden="true">🔌</span><span class="no">STEP 1</span><span class="lbl">Connect</span></div><div class="node" style="--c:#b87503"><span class="dot" aria-hidden="true">📐</span><span class="no">STEP 2</span><span class="lbl">Middle pose</span></div><div class="node" style="--c:#0c9468"><span class="dot" aria-hidden="true">↔️</span><span class="no">STEP 3</span><span class="lbl">Move every joint</span></div><div class="node" style="--c:#8b5cf6"><span class="dot" aria-hidden="true">✅</span><span class="no">STEP 4</span><span class="lbl">Try it</span></div></div></div>
+
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>A new arm is like someone waking up in the dark. It doesn’t know where its hands are!</p><p>You show it <b>the middle</b> of each joint and <b>how far</b> each one can turn. Then it knows.</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p>Every arm is put together a little differently, so the same motor number can mean a different angle on two arms.</p><p><b>Calibration</b> measures each joint’s middle and its two ends. After that, 0° means the same pose on every arm.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>Each servo stores a <b>homing offset</b>, chosen so that the middle pose reads step 2047, plus a minimum and a maximum position.</p><div class="math">offset = reading - 2047</div><div class="math">θ = (step - (min + max) / 2) × 360 / 4095</div><p>These numbers live in the motor’s memory, so they are still there after the power is off.</p></div>
+      </div></div>
+      <div class="remember">On this page the motors are <u>off</u>. You move the arm. It never moves by itself.</div>
+    </div>
+
+    <div class="card lab steps-card">
+      <div id="view" class="arm-box"><span class="hint">Drag to look around</span><span id="caption"></span></div>
+
+      <div id="p-start" class="step">
+        <h2>1. Connect the <span class="kind">follower</span> arm</h2>
+        <div class="row" id="which" role="group" aria-label="Which arm?" style="margin:0 0 12px"><button class="pill" data-kind="follower">🟠 Follower arm</button><button class="pill" data-kind="leader">🎮 Leader arm</button></div>
+        <p>Plug in the USB cable and switch on the power. Then choose the arm’s USB port.</p>
+        <div class="row"><button class="go act" id="connect"><span>🔌 Connect the <span class="kind">follower</span></span></button></div>
+      </div>
+
+      <div id="p-middle" class="step" hidden>
+        <h2>2. Put every joint in the middle</h2>
+        <p>The motors are off. With your hands, make the arm look like the picture: <b>every joint halfway</b>, forearm level, gripper half open. Hold it still and press the button.</p>
+        <div class="row"><button class="go sun act" id="setmid">📐 This is the middle</button><button class="go ghost act cancel">Cancel</button></div>
+      </div>
+
+      <div id="p-sweep" class="step" hidden>
+        <h2>3. Move every joint from end to end</h2>
+        <p>One joint at a time, slowly. Stop when you feel the end. <b>Don’t force it.</b></p>
+        <p id="left" role="status"></p>
+        <div id="joints"></div>
+        <div class="row"><button class="go mint act" id="save">💾 Save the calibration</button><button class="go ghost act" id="again">↺ Set the middle again</button><button class="go ghost act cancel">Cancel</button></div>
+      </div>
+
+      <div id="p-done" class="step" hidden>
+        <h2>4. The <span class="kind">follower</span> arm is calibrated 🎉</h2>
+        <p><b>Try it:</b> move the arm gently by hand. The picture should move the same way. If a joint doesn’t match, calibrate again.</p>
+        <p>The motors remember this, even without power. The arm is still loose, so lay it down before you let go.</p>
+        <div class="row"><a class="go" id="nomove" href="missions.html?m=b1">🤖 Move it with mission 1 →</a><button class="go ghost act" id="other"><span>📐 Calibrate the <span class="otherkind">leader</span></span></button></div>
+        <details class="teacher"><summary>💻 Also using LeRobot in the terminal?</summary>
+          <p>LeRobot reads the calibration from the motors, but it also keeps a file. Download it, name it after your arm’s LeRobot ID, and put it in LeRobot’s calibration folder, so LeRobot doesn’t ask you to calibrate again.</p>
+          <button class="pill" id="file">⬇️ Download the LeRobot file</button>
+        </details>
+      </div>
+
+      <p id="problem" role="alert" hidden></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Robot Explorer · Exacta Robotics · <a href="./">Guide</a> · <a href="missions.html">Missions</a> · <a href="https://exactarobotics.github.io/so101-starter/">Set up your SO-101</a><br>Adapted from <a href="https://github.com/ailab-kr/webrobot">WebRobot</a> by ailab-kr (MIT). Robot arm model: <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100</a> by TheRobotStudio (Apache-2.0). <a href="licenses.txt">Licences</a></footer>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="/src/calibrate.ts"></script>
+</body>
+</html>

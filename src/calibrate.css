@@ -1,0 +1,36 @@
+/* The calibration page. Everything else comes from the guide's styles. */
+[hidden] { display: none !important; }
+.stage { margin-top: 36px; }
+.stage-head h1 { margin: 2px 0 0; font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.03em; line-height: 1.15; }
+.top .home { text-decoration: none; white-space: nowrap; }
+#steps { margin: 0 0 22px; }
+#steps .nodes { grid-template-columns: repeat(4, 1fr); }
+#steps .nodes::before { left: 12%; right: 12%; display: block; }
+#steps .node:not(.now):not(.done) { opacity: .6; }
+#steps .node .dot { position: relative; background: #fff; }
+#steps .node.done .dot { background: var(--c); }
+#steps .node.now .dot { transform: scale(1.08); outline: 5px solid color-mix(in srgb, var(--c) 25%, #fff); }
+#steps .node.done .dot::after { top: -6px; right: -6px; }
+#view { height: 330px; border-radius: 16px; background: radial-gradient(circle at 50% 30%, #1e3a6b, #0b1220); }
+#view canvas { background: transparent; border: 0; border-radius: 0; }
+#view .hint { position: absolute; left: 12px; top: 10px; color: #cfe0ff; font-size: 13px; font-weight: 600; pointer-events: none; }
+#caption { position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 16px; font-weight: 800; font-size: 14.5px; white-space: nowrap; pointer-events: none; }
+.step { margin-top: 18px; } .step[hidden] { display: none; }
+.step h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+.step p { margin: 0 0 10px; }
+#left { font-weight: 700; background: #ecfdf5; border: 2px solid var(--mint); border-radius: 14px; padding: 8px 14px; font-size: 15.5px; }
+#joints { display: grid; gap: 9px; margin: 14px 0 6px; }
+.jrow { display: grid; grid-template-columns: 128px 1fr 142px; gap: 12px; align-items: center; font-size: 14.5px; font-weight: 700; }
+.track { position: relative; height: 16px; border-radius: 999px; background: #f1e6d4; }
+.track i { position: absolute; top: 0; height: 100%; border-radius: 999px; }
+.fill { background: var(--sun); min-width: 4px; } .jrow.ok .fill { background: var(--mint); }
+.track .needle { top: -4px; width: 5px; height: 24px; margin-left: -2px; background: var(--ink); }
+.jd { font-size: 13.5px; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; } .jrow.ok .jd { color: #047857; }
+#problem { margin: 16px 0 0; background: #ffe4e6; border: 2px solid var(--coral); border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
+#problem[hidden] { display: none; }
+@media (max-width: 560px) {
+  .top .home { display: none; }
+  #steps { padding: 16px 12px; } #steps .node .dot { width: 54px; height: 54px; font-size: 25px; } #steps .nodes::before { top: 27px; } #steps .nodes { gap: 4px; }
+  #view { height: 250px; }
+  .jrow { grid-template-columns: 1fr auto; gap: 4px 10px; } .jrow .track { grid-column: 1 / -1; grid-row: 2; }
+}

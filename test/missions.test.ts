@@ -1,0 +1,106 @@
+// Runs every mission's Python with the lowest and highest value of every
+// control, on a simulated arm and a clock that jumps ahead.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { before, test } from 'node:test';
+import { loadPyodide } from 'pyodide';
+import { HOME, MOTORS, MOTOR_INFO, type Motor, type Pose } from '../src/arm.ts';
+import { Cube } from '../src/cube.ts';
+import { fk, ik } from '../src/kin.ts';
+import { getParam, PARAMS, setParam } from '../src/missions/params.ts';
+import { empty, fromStudent } from '../src/progress.ts';
+import { guard, ScreenArm } from '../src/robot.ts';
+
+const dir = new URL('../src/missions/', import.meta.url);
+const source = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.py')).map((f) => [f.split('_')[0], readFileSync(new URL(f, dir), 'utf8')]));
+const key = (q: Partial<Pose>) => Object.fromEntries((Object.keys(q) as Motor[]).map((m) => [MOTOR_INFO[m].key, q[m]]));
+const unkey = (a: Record<string, number>) => Object.fromEntries(MOTORS.filter((m) => a[MOTOR_INFO[m].key] !== undefined).map((m) => [m, a[MOTOR_INFO[m].key]])) as Partial<Pose>;
+let clock = 0, arm = new ScreenArm(), cube = new Cube(), tilt = 40, teach = 0, fastest = 0, out: string[] = [];
+let run: (code: string) => Promise<[number, string] | null>;
+
+const asks: Record<string, (...a: any[]) => unknown> = {
+  move(a, s) { const to = unkey(a); guard(arm, arm.q, to); clock += Math.max(0.05, s); arm.q = { ...arm.q, ...to }; cube.arm(arm.q); },
+  step(a) {
+    const to = unkey(a); guard(arm, arm.q, to);
+    for (const m of MOTORS) if (to[m] !== undefined) fastest = Math.max(fastest, Math.abs(to[m]! - arm.q[m]));
+    arm.q = { ...arm.q, ...to }; cube.arm(arm.q);
+  },
+  track(a) { asks.step(a); return true; },
+  read: () => key(arm.q),
+  leader: () => key({ ...HOME, shoulder_pan: 30 * Math.sin(clock), shoulder_lift: -20 }),
+  teach() { const a = 0.9 * teach++, q = ik({ x: 22 * Math.cos(a % 1.2 - 0.6), y: 22 * Math.sin(a % 1.2 - 0.6), z: 6 + (teach * 5) % 14 })!.q; arm.q = { ...arm.q, ...q }; return key(arm.q); },
+  ik(x, y, z, t) { const r = ik({ x, y, z }, t ?? tilt); if (!r) throw new Error(`out of reach ${x} ${y} ${z}`); tilt = r.tilt; return key(r.q); },
+  fk: (a) => Object.values(fk({ ...HOME, ...unkey(a) })),
+  cube: (x, y) => cube.put(x, y),
+  target: (x, y) => cube.aim(x, y),
+  photo() {
+    const c = [(20 - cube.at.y) * 2, (35 - cube.at.x) * 2], raw: number[] = [];
+    for (let r = 0; r < 60; r++) for (let k = 0; k < 80; k++) raw.push(...(Math.abs(k + 0.5 - c[0]) < 2.5 && Math.abs(r + 0.5 - c[1]) < 2.5 ? [20, 60, 215 + 20] : [220, 225, 230]));
+    return raw;
+  },
+};
+before(async () => {
+  const py = await loadPyodide({ stdout: (t: string) => { out.push(t); } });
+  py.registerJsModule('bridge', {
+    to_js: (v: any) => v.toJs({ dict_converter: Object.fromEntries }),
+    sleep: async (s: number) => { clock += Math.max(s, 0.001); },
+    call: async (name: string, args: any[]) => { try { return py.toPy([true, asks[name]?.(...args) ?? null]); } catch (e) { return py.toPy([false, (e as Error).message]); } },
+  });
+  py.registerJsModule('testclock', { now: () => clock });
+  py.FS.writeFile('/home/pyodide/so101.py', readFileSync(new URL('../src/py/so101.py', import.meta.url), 'utf8'));
+  py.runPython('import time, testclock\ntime.perf_counter = testclock.now');
+  const so101 = py.pyimport('so101');
+  run = async (code) => { const r = await so101.run(code); return r?.toJs?.() ?? null; };
+});
+async function play(k: string, set: Record<string, string | number>) {
+  let code = source[k];
+  for (const [v, x] of Object.entries(set)) code = setParam(code, v, x);
+  arm = new ScreenArm(); cube = new Cube(); tilt = 40; teach = 0; fastest = 0; out = [];
+  return { error: await run(code), code };
+}
+
+test('every control finds its variable, and setting it changes only that line', () => {
+  assert.deepEqual(Object.keys(PARAMS).sort(), Object.keys(source).sort());
+  for (const [k, list] of Object.entries(PARAMS)) for (const p of list) {
+    const now = getParam(source[k], p.v);
+    assert.ok(now !== null, `${k} ${p.v}`);
+    if ('options' in p) assert.ok(p.options.some(([, v]) => String(v) === now), `${k} ${p.v} ${now}`);
+    else assert.ok(+now >= p.min && +now <= p.max, `${k} ${p.v} ${now}`);
+    const value = 'options' in p ? p.options[1][1] : p.max, changed = setParam(source[k], p.v, value);
+    assert.equal(getParam(changed, p.v), String(value));
+    assert.equal(changed.split('\n').filter((l, i) => l !== source[k].split('\n')[i]).length <= 1, true);
+  }
+});
+for (const k of Object.keys(PARAMS)) test(`mission ${k} works at the ends of all its controls`, async () => {
+  const sets: Record<string, string | number>[] = [{}];
+  for (const p of PARAMS[k]) for (const v of 'options' in p ? p.options.map((o) => o[1]) : [p.min, p.max]) sets.push({ [p.v]: v });
+  if (k === 'b1') for (const j of ['shoulder', 'elbow', 'wrist', 'twist', 'gripper']) sets.push({ JOINT: j, ANGLE: 45 });
+  if (k === 'b2') for (const s of ['star', 'circle', 'square', 'triangle', 'infinity']) sets.push({ SHAPE: s, SIZE: 7 });
+  if (k === 'b4') for (const path of ['line', 'curve', 'wave']) for (const COUNT of [2, 5, 8]) for (const POINTS of ['ready', 'mine']) sets.push({ PATH: path, COUNT, POINTS });
+  if (k === 'b5') for (const CUBE_X of [14, 19, 24]) for (const CUBE_Y of [0, 5, 14]) sets.push({ CUBE_X, CUBE_Y });
+  if (k === 'i4') for (const a of [[14, 14], [24, -14], [24, 14], [14, -14], [24, 0]]) for (const b of [[24, 8], [14, -4], [18, 4]]) sets.push({ OBJECT_X: a[0], OBJECT_Y: a[1], TARGET_X: b[0], TARGET_Y: b[1] });
+  if (k === 'i5') sets.push({ SPEED: 20, ACCEL: 60 }, { SPEED: 2, ACCEL: 2 });
+  if (k === 'i7') sets.push({ MODE: 'closed', GAIN: 40 }, { MODE: 'open', WEAK: 60, BUMP: 40 });
+  for (const set of sets) {
+    const { error } = await play(k, set), about = `${k} ${JSON.stringify(set)}: ${error}\n${out.slice(-4).join('\n')}`;
+    // some angles and places are impossible on purpose, and the program says why
+    if (error && /^i[23]$/.test(k)) assert.match(error[1], /table|reached/, about);
+    else assert.equal(error, null, about);
+    if (/^(b5|i4)$/.test(k)) assert.ok(cube.good, `the cube is on the target: ${about}`);
+    if (/^i[23]$/.test(k) && !error) assert.match(out.join('\n'), /: 0\.0\d cm from|tip is 0\.0\d cm/, about);
+    if (k === 'i10') { const off = Number(/was (\d+\.\d) cm off/.exec(out.join('\n'))?.[1]); assert.ok(off < 0.8, about); }
+    if (k === 'i5') assert.ok(fastest < 3, `${about} fastest step ${fastest}`);
+  }
+});
+test('open loop misses the goal, closed loop reaches it', async () => {
+  await play('i7', { MODE: 'open' });
+  assert.match(out.join('\n'), /never knew/);
+  await play('i7', { MODE: 'closed' });
+  assert.match(out.join('\n'), /kept looking/);
+});
+test('a student of the first site starts with their planar progress, and this site keeps its own', () => {
+  const old = { name: 'Ada', level: 1, badges: { 1: 5, p1: 7 }, stars: { 3: 1, p2: 9 }, code: { 1: 'x', p1: 'y' } };
+  assert.deepEqual(fromStudent(old), { ...empty(), name: 'Ada', level: 1, badges: { p1: 7 }, stars: { p2: 9 }, code: { p1: 'y' } });
+  const p = { ...empty(), badges: { b1: 3 } };
+  assert.deepEqual(fromStudent({ ...old, code: { ...old.code, levels: JSON.stringify(p) } }), { ...p, name: 'Ada' });
+});

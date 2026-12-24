@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planar robot · Robot Explorer · Exacta Robotics</title>
+<meta name="description" content="The basics of robotics with a flat, three-joint robot, for ages 14 to 18: joints, coordinates, forward and inverse kinematics, workspace and paths, in six stages you can try in the browser.">
+<meta name="theme-color" content="#fff7ec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Robotics basics with a planar robot · Exacta Robotics">
+<meta property="og:description" content="Six hands-on stages, quizzes and badges, and eight Python missions for a three-joint planar robot.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/learn.css">
+<link rel="stylesheet" href="/src/planar/planar.css">
+</head>
+<body class="l2">
+
+<template id="exaFace">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="14" stroke="#1f2638" stroke-width="3"/><circle cx="32" cy="6" r="4.5" fill="#1fa04a"/><rect x="8" y="14" width="48" height="40" rx="16" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="15" y="22" width="34" height="22" rx="10" fill="#fff4e6"/><circle cx="25" cy="33" r="4" fill="#1f2638"/><circle cx="39" cy="33" r="4" fill="#1f2638"/><path d="M27 39 q5 4 10 0" stroke="#1f2638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+</template>
+
+<nav class="robots" aria-label="Choose your robot"><span class="ask-robot">Choose your robot</span><div><a href="planar.html" class="on" aria-current="true">📐 Planar robot</a><a href="./">🦾 SO-101 arm</a></div></nav>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="planar.html"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><circle cx="32" cy="8" r="5" fill="#1fa04a"/></svg>Robot Explorer <small>· Exacta</small></a>
+    <span class="sp"></span>
+    <div class="levels" role="group" aria-label="How deep should the explanations go?">
+      <button data-l="1">🌱 Basic</button><button data-l="2">🌿 Inter<span class="long">mediate</span></button><button data-l="3">🌳 Adv<span class="long">anced</span></button>
+    </div>
+    <span class="badges" title="Badges you have earned">🏅 <span id="badgeCount">0</span>/6</span>
+    <button class="usb" id="usb"></button>
+    <a class="account" id="account" href="account.html" hidden></a>
+    <a class="go" href="planar-missions.html" aria-label="Go to the missions">🤖 <span class="lbl">Missions →</span></a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Start with a<br><span class="hl">flat robot</span> 📐</h1>
+      <p>Three joints, one pen and a mat with a grid. This <b>planar robot</b> moves only left, right, forward and back, so you can see the maths of robotics happen. Six stages, six badges, one certificate.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="go sun" href="#s1">Start exploring ✨</a>
+        <a class="go ghost" href="planar-missions.html">Program it in Python</a>
+      </div>
+      <p style="font-size:14.5px;margin-top:18px">Pick your <b>level</b> at the top and the explanations change. 🌱 Basic uses everyday comparisons, 🌿 Intermediate explains the ideas, and 🌳 Advanced adds the maths.</p>
+      <p style="font-size:14px;margin-top:8px">🔌 Got the real planar robot? Choose <b>Connect my planar robot</b>. The first time, you do a <a href="planar-setup.html"><b>short setup</b></a>. No robot? Everything also works on screen.</p>
+    </div>
+    <div class="exa-stage">
+      <div class="bubble">Hi, I’m <b>Exa</b> 👋<br>Everything here lies flat, like a drawing!</div>
+      <canvas id="hero" width="640" height="370" role="img" aria-label="The planar robot, seen from above, draws a flower on its mat"></canvas>
+    </div>
+  </div>
+  <div class="wrap one">
+    <nav class="map" aria-label="Explorer map">
+      <h2>🗺️ Explorer map</h2>
+      <p>Go in order, because each stage uses the one before. A circle gets its ✓ when you solve that stage’s quiz.</p>
+      <div class="nodes">
+        <a class="node" href="#s1" data-s="1" style="--c:#3b82f6"><span class="dot">🦾</span><span class="no">STAGE 1</span><span class="lbl">Meet the<br>robot</span></a>
+        <a class="node" href="#s2" data-s="2" style="--c:#0e8ba5"><span class="dot">🗺️</span><span class="no">STAGE 2</span><span class="lbl">Read<br>the map</span></a>
+        <a class="node" href="#s3" data-s="3" style="--c:#0c9468"><span class="dot">🎯</span><span class="no">STAGE 3</span><span class="lbl">Angles in,<br>point out</span></a>
+        <a class="node" href="#s4" data-s="4" style="--c:#b87503"><span class="dot">🟦</span><span class="no">STAGE 4</span><span class="lbl">Where can<br>it reach?</span></a>
+        <a class="node" href="#s5" data-s="5" style="--c:#f43f5e"><span class="dot">📐</span><span class="no">STAGE 5</span><span class="lbl">Point in,<br>angles out</span></a>
+        <a class="node" href="#s6" data-s="6" style="--c:#8b5cf6"><span class="dot">✏️</span><span class="no">STAGE 6</span><span class="lbl">Draw a<br>line</span></a>
+        <a class="node" href="#cert" data-s="cert" style="--c:#1f2638"><span class="dot">🏆</span><span class="no">FINAL</span><span class="lbl">Certificate and<br>next robot</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="stage" id="s1" style="--c:#3b82f6">
+  <div class="stage-head"><div class="big">🦾</div><div><div class="no">STAGE 1 · STRUCTURE</div><h2>Meet the planar robot</h2></div><div class="meta">⏱ 10 min<br>🧩 Sliders</div></div>
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>Put your forearm flat on the table and slide your hand around. Your shoulder, elbow and wrist turn, but your hand never leaves the table. This robot works the same way.</p><p>The stiff parts are <b>links</b>. The places where it turns are <b>joints</b>.</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p><b>Planar</b> means that everything moves in one flat surface. The robot has three <b>joints</b>, base, elbow and wrist, and three <b>links</b> of about <span data-len="0"></span>, <span data-len="1"></span> and <span data-len="2"></span> cm.</p><p>Turning a joint moves every link after it, and none before it.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>Each joint adds one <b>degree of freedom</b> (DOF). In a plane, a pose has three numbers: x, y and the heading φ. Three joints can choose all three.</p><div class="math">φ = θ₁ + θ₂ + θ₃</div><p>If you only care about x and y, one freedom is left over. The robot is then <b>redundant</b>: many poses put the pen on the same point.</p></div>
+      </div></div>
+      <div class="remember">Turn one joint and <u>everything after it</u> moves.</div>
+    </div>
+    <div class="card lab">
+      <h3>🧪 Try it: move the three joints</h3>
+      <canvas id="joints" class="" width="640" height="370" role="img" aria-label="The planar robot on its mat, seen from above"></canvas>
+      <div class="sliders three" id="sliders"></div>
+      <div class="row"><span class="goal" id="j-goal">🎯 Challenge: put the <b>orange pen</b> on the star.</span><button class="pill" id="j-reset">↺ Start position</button></div>
+      <div class="real-note" id="j-real" hidden>🔌 This picture now follows <b>your robot</b>. <button class="pill" id="j-relax" style="margin-left:6px">✋ Let me move it by hand</button></div>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="card quiz" data-stage="1"><h3>❓ Quiz</h3></div>
+    <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
+      <div class="m"><span class="n">M1</span><div><b>Move the joints</b>One joint at a time, then all three together.</div><a href="planar-missions.html?m=1">Open →</a></div>
+      <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Start without a computer: students lay an arm on the desk and move only one joint at a time.</li><li>Turn the real robot’s joints by hand only while its power is off.</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="s2" style="--c:#0e8ba5">
+  <div class="stage-head"><div class="big">🗺️</div><div><div class="no">STAGE 2 · COORDINATES</div><h2>Read the map</h2></div><div class="meta">⏱ 10 min<br>🧩 Find the place</div></div>
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>The mat is a map. Two numbers name every place, like in Battleship.</p><p><b>x</b> says how far to the right (or left, with a minus). <b>y</b> says how far forward. The base of the robot is at 0, 0.</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p><b>Cartesian coordinates</b> count along the grid: x to the side and y forward. The base is the origin (0, 0).</p><p><b>Polar coordinates</b> use the red lines instead: the angle of the line and the distance from the base. Both name the same place.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>A robot joint naturally works in polar coordinates, people and grids in Cartesian ones. Converting is trigonometry:</p><div class="math">x = r·cos φ,  y = r·sin φ</div><div class="math">r = √(x² + y²),  φ = atan2(y, x)</div><p><code>atan2</code> knows the difference between left and right. Plain arctan(y/x) doesn’t.</p></div>
+      </div></div>
+      <div class="remember">One place, two names: <u>x and y</u>, or <u>distance and angle</u>.</div>
+    </div>
+    <div class="card lab">
+      <h3>🧪 Try it: find the place</h3>
+      <div class="ask"><span id="c-goal"></span><span id="c-score"></span></div>
+      <canvas id="map" class="tap" width="640" height="370" role="img" aria-label="The printed mat with its grid and angle lines. Tap the place you are asked for"></canvas>
+      <div class="row"><button class="pill on" data-coord="xy">▦ x and y</button><button class="pill" data-coord="polar">🎯 Distance and angle</button><button class="pill" id="c-skip">Another one →</button></div>
+      <p class="say" id="c-say" aria-live="polite">Start at the base. Go sideways first, then forward.</p>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="card quiz" data-stage="2"><h3>❓ Quiz</h3></div>
+    <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
+      <div class="m"><span class="n">M2</span><div><b>Map the stars</b>Turn distances and angles into x and y, and let the robot mark them.</div><a href="planar-missions.html?m=2">Open →</a></div>
+      <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Works on the real mat: one student calls out coordinates, another puts a coin there.</li><li>Ask which way is easier for the point straight ahead, and which for the grid corner.</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="s3" style="--c:#0c9468">
+  <div class="stage-head"><div class="big">🎯</div><div><div class="no">STAGE 3 · FORWARD KINEMATICS</div><h2>Angles in, point out</h2></div><div class="meta">⏱ 15 min<br>🧩 Predict the pen</div></div>
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>Follow the arm like a treasure map: “turn, walk <span data-len="0"></span> steps, turn, walk <span data-len="1"></span> steps…”. At the end you know where you are.</p><p>If you know <b>how far each joint is turned</b>, you can find <b>where the pen is</b>. Try to guess it!</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p><b>Forward kinematics</b> goes from joint angles to the position of the pen. Draw one arrow for each link and put them end to end.</p><p>The turns <b>add up</b>: the second link points to base + elbow, the third to base + elbow + wrist.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>Each link is a vector. Add them:</p><div class="math">x = L₁cos θ₁ + L₂cos(θ₁+θ₂) + L₃cos(θ₁+θ₂+θ₃)</div><div class="math">y = L₁sin θ₁ + L₂sin(θ₁+θ₂) + L₃sin(θ₁+θ₂+θ₃)</div><p>There is always exactly <b>one</b> answer. Remember that for stage 5.</p></div>
+      </div></div>
+      <div class="remember">Put the links <u>end to end</u>, and the last one ends at the pen.</div>
+    </div>
+    <div class="card lab">
+      <h3>🧪 Try it: where will the pen be?</h3>
+      <canvas id="fk" class="tap" width="640" height="370" role="img" aria-label="The mat. Tap where you think the pen will be"></canvas>
+      <p class="say" id="f-say" aria-live="polite"></p>
+      <div class="row" style="margin-top:0"><button class="go mint" id="f-go" disabled>▶ Move the robot</button><button class="pill" id="f-new">🎲 New angles</button></div>
+      <table class="links" id="f-table"></table>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="card quiz" data-stage="3"><h3>❓ Quiz</h3></div>
+    <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
+      <div class="m"><span class="n">M3</span><div><b>Predict the pen</b>Write forward kinematics in Python and check it against the robot.</div><a href="planar-missions.html?m=3">Open →</a></div>
+      <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Let students draw the three links on squared paper with a ruler and a protractor first.</li><li>The faint robot shows the start: straight ahead. Count every turn from there.</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="s4" style="--c:#b87503">
+  <div class="stage-head"><div class="big">🟦</div><div><div class="no">STAGE 4 · WORKSPACE</div><h2>Where can it reach?</h2></div><div class="meta">⏱ 10 min<br>🧩 Design an arm</div></div>
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>Stand still and stretch out your arm. You can touch some things and not others. All the places you can touch are your <b>workspace</b>.</p><p>Let the robot try lots of poses and see the shape appear.</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p>The <b>workspace</b> is every point the pen can reach. Its outer edge is a circle: the arm is straight and <span data-len="all"></span> cm long.</p><p>There can also be a <b>hole</b> close to the base, because the joints can’t fold completely.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>Outer radius: L₁ + L₂ + L₃. For two links whose elbow turns freely, the inner radius is |L₁ − L₂|. Joint limits cut more away.</p><p>Look at the random dots. Equal steps in the angles don’t give equal steps on the mat: the dots crowd together where the pen moves little for a turn. Near the edge the arm is almost <b>singular</b>: straight, it can’t move further out.</p></div>
+      </div></div>
+      <div class="remember">Before you move a robot, ask: <u>can it reach that point?</u></div>
+    </div>
+    <div class="card lab">
+      <h3>🧪 Try it: design an arm</h3>
+      <canvas id="space" class="" width="640" height="370" role="img" aria-label="The mat with the points the robot can reach"></canvas>
+      <div class="row"><button class="go sun" id="w-dots">🎲 Try 1500 random poses</button><button class="pill" id="w-area">🟦 Show the whole area</button><button class="pill" id="w-reset">↺ Our robot</button></div>
+      <div class="sliders three" id="w-links"></div>
+      <p class="readout" id="w-read" style="margin:10px 0 0"></p>
+      <p class="goal" id="w-goal" style="margin:8px 0 0"></p>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="card quiz" data-stage="4"><h3>❓ Quiz</h3></div>
+    <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
+      <div class="m"><span class="n">M4</span><div><b>Find the workspace</b>Discover the edge with random poses, a real research method.</div><a href="planar-missions.html?m=4">Open →</a></div>
+      <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>On the real mat, stretch the arm out straight with the power off and walk the pen along the outer edge.</li><li>Discuss: where would you put a box of parts, and where never?</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="s5" style="--c:#f43f5e">
+  <div class="stage-head"><div class="big">📐</div><div><div class="no">STAGE 5 · INVERSE KINEMATICS</div><h2>Point in, angles out</h2></div><div class="meta">⏱ 15 min<br>🧩 Drag the pen</div></div>
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>When you grab a cup, you don’t think about your elbow. You think about the <b>cup</b>, and your arm sorts itself out.</p><p>The robot does the same: you choose the <b>place</b>, and it works out how far to turn each joint.</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p><b>Inverse kinematics</b> goes backwards: from the point to the joint angles. The first link, the rest of the arm and the line to the point form a <b>triangle</b>.</p><p>There are usually <b>two answers</b>, elbow left or elbow right. If the point is too far away, there is none.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>Keep the wrist straight and let L = L₂ + L₃. The law of cosines gives the elbow:</p><div class="math">cos θ₂ = (x² + y² − L₁² − L²) / (2·L₁·L)</div><div class="math">θ₁ = atan2(y, x) − atan2(L·sin θ₂, L₁ + L·cos θ₂)</div><p>θ₂ can be positive or negative, which gives the two solutions. Close to the base, our robot also folds its wrist.</p></div>
+      </div></div>
+      <div class="remember">Angles → point has <u>one</u> answer. Point → angles can have <u>two, or none</u>.</div>
+    </div>
+    <div class="card lab">
+      <h3>🧪 Try it: drag the pen</h3>
+      <canvas id="ik" class="grab" width="640" height="370" role="img" aria-label="The planar robot. Drag anywhere on the mat and the pen goes there"></canvas>
+      <div class="row"><b style="font-size:15px">Elbow</b><button class="pill" data-bend="left">↰ left</button><button class="pill" data-bend="right">↱ right</button></div>
+      <p class="readout" id="i-read" style="margin:10px 0 0;min-height:3.2em"></p>
+      <p class="goal" id="i-goal" style="margin:4px 0 0">🎯 Challenge: drag the pen over the <b>three coins</b>. Watch the elbow near the base.</p>
+      <div class="real-note" id="i-real" hidden>🔌 Send <b>your robot</b> to the same point: <button class="pill" id="i-go" style="margin-left:6px">🦾 Move it there</button></div>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="card quiz" data-stage="5"><h3>❓ Quiz</h3></div>
+    <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
+      <div class="m"><span class="n">M5</span><div><b>Solve the triangle</b>Write inverse kinematics yourself with the law of cosines.</div><a href="planar-missions.html?m=5">Open →</a></div>
+      <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Two students, one string each side of a triangle: the two elbow positions become obvious.</li><li>The faint robot is the other solution. Ask when the two become one (arm straight).</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="s6" style="--c:#8b5cf6">
+  <div class="stage-head"><div class="big">✏️</div><div><div class="no">STAGE 6 · PATHS</div><h2>Draw a straight line</h2></div><div class="meta">⏱ 10 min<br>🧩 Two ways to B</div></div>
+  <div class="cols">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble">
+        <div class="lv l1"><span class="lvtag">🌱 Basic</span><p>Turn only your elbow and slide your finger on the table: it draws a <b>curve</b>. To draw a straight line, all your joints must work together.</p><p>The robot does it by taking many <b>tiny steps</b>.</p></div>
+        <div class="lv l2"><span class="lvtag">🌿 Intermediate</span><p>In a <b>joint move</b>, every joint simply turns from its first angle to its last. That is easy and quick, but the pen makes a curve.</p><p>For a <b>straight line</b>, the robot cuts the way into small steps and uses inverse kinematics for each one.</p></div>
+        <div class="lv l3"><span class="lvtag">🌳 Advanced</span><p>Joint move: θ(s) = θ<sub>A</sub> + s·(θ<sub>B</sub> − θ<sub>A</sub>). Straight line: P(s) = A + s·(B − A), then θ(s) = IK(P(s)).</p><p>Industrial robots have both, often called <b>MoveJ</b> and <b>MoveL</b>. MoveL can fail between two reachable points, because the line may leave the workspace. MoveJ stays within the joint limits.</p></div>
+      </div></div>
+      <div class="remember">Same start, same end, <u>different way</u>. Drawing and welding need the straight one.</div>
+    </div>
+    <div class="card lab">
+      <h3>🧪 Try it: from A to B, two ways</h3>
+      <canvas id="path" class="grab" width="640" height="370" role="img" aria-label="The mat with the points A and B"></canvas>
+      <div class="row"><button class="go" id="l-joint" style="background:#e11d48;box-shadow:0 4px 0 #9f1239">↷ Turn the joints</button><button class="go mint" id="l-line">→ Straight line</button></div>
+      <p class="say" id="l-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="card quiz" data-stage="6"><h3>❓ Quiz</h3></div>
+    <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
+      <div class="m"><span class="n">M6</span><div><b>Two squares</b>Only one of them has straight sides.</div><a href="planar-missions.html?m=6">Open →</a></div>
+      <div class="m"><span class="n">M7</span><div><b>Draw a flower</b>One formula, as many petals as you like.</div><a href="planar-missions.html?m=7">Open →</a></div>
+      <div class="m"><span class="n">M8</span><div><b>Waypoints</b>Choose how many, show the robot each one, and it drives through them.</div><a href="planar-missions.html?m=8">Open →</a></div>
+      <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Ask for predictions before pressing the buttons: which way will the curve bend?</li><li>Move A and B close together. The curve almost becomes a line, and that is the trick.</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="cert" style="--c:#1f2638">
+  <div class="stage-head"><div class="big" style="background:#fde68a">🏆</div><div><div class="no">FINAL · EVERYTHING TOGETHER</div><h2>Certificate and your next robot</h2></div></div>
+  <div class="cert-wrap">
+    <div class="card">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble"><p style="margin:0">You made it, explorer! 🎉 You know the maths behind every robot arm. The <b>SO-101</b> uses the same ideas in three dimensions, with a gripper.</p></div></div>
+      <div class="mission" style="margin-top:16px">
+        <div class="m"><span class="n">🦾</span><div><b>Go on with the SO-101 arm</b>Six motors, 3D, and AI that learns from you.</div><a href="./">Open →</a></div>
+      </div>
+      <p style="margin:18px 0 8px;font-weight:700"><label for="c-name">Name on the certificate</label></p>
+      <input class="name-in" id="c-name" placeholder="Your name" maxlength="28" autocomplete="off">
+      <div class="row" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
+      <p style="font-size:14px;color:var(--dim)">Your name and badges are kept in this browser, and in your account if you sign in. Collect all six badges for the gold border.</p>
+    </div>
+    <div class="cert" id="certCard">
+      <div class="t">CERTIFICATE</div>
+      <h3>📐 Planar Robot</h3>
+      <div class="name" id="c-show">Explorer</div>
+      <p id="c-text"></p>
+      <div class="stamps" id="c-stamps"></div>
+      <p>Joints · Coordinates · Forward kinematics · Workspace · Inverse kinematics · Paths</p>
+      <p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p>
+      <p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="safety" style="--c:#f43f5e">
+  <div class="stage-head"><div class="big">🦺</div><div><div class="no">ALWAYS</div><h2>Five rules for the real robot</h2></div></div>
+  <p style="color:var(--dim);margin:0">On screen you can try anything. At the <b>real robot</b>, keep to these rules.</p>
+  <div class="safety">
+    <div class="rule"><div class="e">🧹</div><b>Clear the mat</b><span>Nothing on it but the robot and its paper</span></div>
+    <div class="rule"><div class="e">✋</div><b>Fingers out</b><span>Links close like scissors. Keep fingers away from the joints</span></div>
+    <div class="rule"><div class="e">🔌</div><b>Know how to stop</b><span>The red Stop button or the Esc key. In an emergency, cut the power</span></div>
+    <div class="rule"><div class="e">💪</div><b>Never force it</b><span>Turn a joint by hand only while the power is off</span></div>
+    <div class="rule"><div class="e">🧑‍🏫</div><b>Not alone</b><span>Use the real robot with a teacher or another adult</span></div>
+  </div>
+  <div class="mission" style="margin-top:18px"><div class="m"><span class="n">📐</span><div><b>Set up your planar robot</b>Do this once for each real robot, before you connect it for the first time.</div><a href="planar-setup.html">Open →</a></div></div>
+</section>
+
+<section class="stage" id="words" style="--c:#0e8ba5">
+  <div class="stage-head"><div class="big">📚</div><div><div class="no">TAP A CARD TO TURN IT OVER</div><h2>Robot word cards</h2></div></div>
+  <div class="flips" id="flips"></div>
+</section>
+</main>
+
+<footer>Robot Explorer · Exacta Robotics · <a href="planar-missions.html">Planar missions</a> · <a href="./">SO-101 arm</a><br>Look adapted from <a href="https://github.com/ailab-kr/webrobot">WebRobot</a> by ailab-kr (MIT). <a href="licenses.txt">Licences</a></footer>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="/src/planar/guide.ts"></script>
+</body>
+</html>

@@ -1,1 +1,63 @@
-# robot-explorer-levels
+# Robot Explorer: Basic, Intermediate and Advanced
+
+A website for students of 14 to 18 who learn robotics with an SO-101 robot arm (or a planar robot), together with a teacher. Everything runs in the browser. A real arm is optional.
+
+- **🌱 Basic**: Meet the Robot · Reach Any Point · Teach a Robot · Path of a Robot · Let's Do a Robotic Operation · Teleoperation. Six stages, six missions.
+- **🌿 Intermediate**: degrees of freedom · forward kinematics · inverse kinematics · pick and place by numbers · velocity and acceleration · smooth motion · open and closed loop · ROS 2 intro · teleoperation with cameras · computer vision · imitation learning · words for advanced topics. Twelve stages, eleven missions.
+- **🌳 Advanced**: coming soon.
+- **📐 Planar robot**: the flat three-joint robot, with its own guide and missions.
+
+Each stage has a video, theory, a simulation, a quiz (three right answers earn the badge) and a mission.
+
+## Add your videos
+
+Open [`src/videos.ts`](src/videos.ts). Every video has one line. Put the link between the quotes:
+
+```ts
+'basic-1': 'https://www.youtube.com/watch?v=XXXXXXXXXXX',
+```
+
+For a file of your own, put it in `public/videos/` and write `'videos/my-file.mp4'` (GitHub takes files up to 100 MB). Until a line has a link, the page shows a "Video coming soon" box there. You can edit the file on github.com: the site updates by itself a few minutes after you save.
+
+## Change the lessons
+
+| What | Where |
+|---|---|
+| Texts and quizzes of the stages | `src/levels/basic.ts`, `src/levels/middle.ts` |
+| Names of the stages | `src/levels/names.ts` |
+| Simulations | `src/levels/basic-page.ts`, `src/levels/middle-page.ts` |
+| Missions: titles and texts | `src/missions/index.ts` |
+| Missions: Python programs | `src/missions/*.py` |
+| Missions: buttons, number boxes and their limits | `src/missions/params.ts` |
+
+A mission's control changes the line `NAME = value` at the top of its Python program.
+
+## Run it on your computer
+
+Needs [Node.js](https://nodejs.org) 24.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm test` runs every mission with the lowest and highest value of each control on a simulated arm. `npm run build` makes the website in `dist/`.
+
+## Publish
+
+Every push to `main` tests, builds and publishes the site. Once, on GitHub: **Settings → Pages → Source: GitHub Actions**.
+
+## Real robots
+
+Chrome or Edge on a computer talks to the SO-101 over USB. Calibrate each new arm once (`calibrate.html`); the file stays on that computer. Missions limit the speed, keep the arm above the table and have a red Stop button (or the Esc key). Two missions need care:
+
+- *Teleoperation with cameras* can show two USB cameras in place of the on-screen ones.
+- *Seek the cube* always uses the on-screen camera's picture, so put a real cube at the same place.
+
+## Accounts
+
+Students can sign in to keep their progress (Firebase, project settings in `src/firebase.ts`, access rules in `firestore.rules`). The account is the same as on the first Robot Explorer site, but this site keeps its own progress.
+
+## Credits
+
+Look and structure adapted from [WebRobot](https://github.com/ailab-kr/webrobot) by ailab-kr (MIT). Robot arm model: [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) by TheRobotStudio (Apache-2.0). See `LICENSE` and `public/licenses.txt`.

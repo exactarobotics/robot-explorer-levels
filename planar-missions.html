@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planar missions · Robot Explorer · Exacta Robotics</title>
+<meta name="description" content="Eight Python missions for a three-joint planar robot, in the browser.">
+<meta name="theme-color" content="#fff7ec">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/missions.css">
+<link rel="stylesheet" href="/src/planar/planar.css">
+</head>
+<body class="l2">
+<template id="exaFace">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="14" stroke="#1f2638" stroke-width="3"/><circle cx="32" cy="6" r="4.5" fill="#1fa04a"/><rect x="8" y="14" width="48" height="40" rx="16" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="15" y="22" width="34" height="22" rx="10" fill="#fff4e6"/><circle cx="25" cy="33" r="4" fill="#1f2638"/><circle cx="39" cy="33" r="4" fill="#1f2638"/><path d="M27 39 q5 4 10 0" stroke="#1f2638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+</template>
+
+<nav class="robots" aria-label="Choose your robot"><span class="ask-robot">Choose your robot</span><div><a href="planar-missions.html" class="on" aria-current="true">📐 Planar robot</a><a href="missions.html">🦾 SO-101 arm</a></div></nav>
+
+<div class="top"><div class="in">
+  <a class="brand" href="planar.html"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><circle cx="32" cy="8" r="5" fill="#1fa04a"/></svg>Missions <small>· Exacta</small></a>
+  <span class="pill status" id="status" role="status"><i></i><span id="statusText">Loading Python…</span></span>
+  <span class="sp"></span>
+  <div class="levels" role="group" aria-label="How deep should the explanations go?"><button data-l="1">🌱 Basic</button><button data-l="2">🌿 Inter<span class="long">mediate</span></button><button data-l="3">🌳 Adv<span class="long">anced</span></button></div>
+  <span class="pill" title="Missions completed">⭐ <span id="stars">0</span>/8</span>
+    <button class="usb" id="usb"></button>
+    <a class="account" id="account" href="account.html" hidden></a>
+  <a class="pill hide-sm" href="planar.html">📘 Guide</a>
+</div></div>
+
+<nav class="map" aria-label="Mission map"><div class="box">
+  <div class="title">🗺️ Mission map<small>Pick any mission</small></div>
+  <div class="nodes" id="nodes"></div>
+</div></nav>
+
+<main>
+  <section class="card stage">
+    <div class="head"><h3>📐 Robot mat</h3><span class="sp"></span><span class="pill" id="where"></span></div>
+    <div id="viewWrap" class="flat">
+      <canvas id="view" width="640" height="370" role="img" aria-label="The planar robot on its mat, seen from above"></canvas>
+      <div id="tip">pen</div>
+      <div id="viewTools"><button class="chipbtn" id="clear" title="Wipe lines and dots off the mat">🧽 Wipe</button></div>
+      <div id="viewBanner" hidden role="status"><div class="b"></div><div class="s"></div></div>
+    </div>
+    <div id="teach" hidden><span id="teachHow"></span><button class="btn sun" id="teachSave"></button></div>
+    <details class="hands" open>
+      <summary>✋ Move it by hand</summary>
+      <div class="note" id="handsNote"></div>
+      <button class="btn soft" id="loosen" hidden style="margin:0 4px 10px">✋ Loosen the motors</button>
+      <div class="sliders" id="sliders"></div>
+    </details>
+    <details class="hands">
+      <summary>📖 What the robot understands</summary>
+      <div class="note"><p><code>arm.move(base=90, elbow=30, wrist=0, seconds=1)</code><br>Turn the joints.</p><p><code>arm.go_to(x, y)</code> · <code>arm.line_to(x, y)</code><br>Go to a point, on a curve or in a straight line. Add <code>elbow="left"</code> or <code>"right"</code> to choose the side.</p><p><code>fk(angles)</code> · <code>ik(x, y)</code> · <code>arm.read()</code><br>Angles to point, point to angles, and the angles now.</p><p><code>pen("red")</code> · <code>pen("rainbow")</code> · <code>pen("up")</code> · <code>dot(x, y, "blue")</code> · <code>clear()</code><br>Draw on the mat, or wipe it.</p></div>
+    </details>
+  </section>
+
+  <div class="side">
+    <section class="card mission" id="mission"></section>
+    <section class="card code">
+      <div class="bar">
+        <button class="btn go" id="run" disabled>▶ Run</button>
+        <button class="btn stop" id="stop" disabled>■ Stop</button>
+        <button class="btn soft" id="reset" title="Throw away your changes">↺ Original code</button>
+        <span class="sp" style="flex:1"></span>
+        <span class="edited" id="edited" hidden>✏️ changed</span>
+        <span class="file" id="fileName"></span>
+        <span class="kbd">Ctrl + Enter</span>
+      </div>
+      <div class="talk"><div class="face exa-face"></div><div class="bubble" id="exa" aria-live="polite"></div></div>
+      <div id="editor"></div>
+    </section>
+    <section class="card out">
+      <h3 style="margin-bottom:8px">💬 What the program says</h3>
+      <pre id="out" tabindex="0"></pre>
+    </section>
+  </div>
+</main>
+<footer class="foot">Robot Explorer · Exacta Robotics · Adapted from <a href="https://github.com/ailab-kr/webrobot">WebRobot</a> by ailab-kr (MIT). <a href="licenses.txt">Licences</a></footer>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="/src/planar/missions-page.ts"></script>
+</body>
+</html>

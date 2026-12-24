@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account · Robot Explorer · Exacta Robotics</title>
+<meta name="description" content="Sign in to Robot Explorer, or make a free account that keeps your badges, missions and programs.">
+<meta name="theme-color" content="#fff7ec">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/learn.css">
+<link rel="stylesheet" href="/src/account.css">
+</head>
+<body class="l2">
+<template id="exaFace">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="14" stroke="#1f2638" stroke-width="3"/><circle cx="32" cy="6" r="4.5" fill="#1fa04a"/><rect x="8" y="14" width="48" height="40" rx="16" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="15" y="22" width="34" height="22" rx="10" fill="#fff4e6"/><circle cx="25" cy="33" r="4" fill="#1f2638"/><circle cx="39" cy="33" r="4" fill="#1f2638"/><path d="M27 39 q5 4 10 0" stroke="#1f2638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+</template>
+
+<nav class="robots" aria-label="Choose your robot"><span class="ask-robot">Choose your robot</span><div><a href="planar.html">📐 Planar robot</a><a href="./">🦾 SO-101 arm</a></div></nav>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><circle cx="32" cy="8" r="5" fill="#1fa04a"/></svg>Robot Explorer <small>· Exacta</small></a>
+    <span class="sp"></span>
+    <a class="pill home" href="./">📘 Guide</a>
+    <a class="go" href="missions.html" aria-label="Go to the missions">🤖 <span class="lbl">Missions →</span></a>
+  </div>
+</div>
+
+<main class="wrap">
+<section class="stage" id="off" hidden><div class="card"><h1>Accounts are coming soon</h1><p>You can already use everything without one. Your progress is kept in this browser.</p><a class="go" href="./">📘 Back to the guide</a></div></section>
+
+<section class="stage" id="door" hidden>
+  <div class="door">
+    <div class="pitch">
+      <div class="talk"><div class="face exa-face"></div><div class="bubble"><p id="pitchText"></p></div></div>
+      <ul class="keeps"><li><span>🏅</span>Your badges and certificates for every level</li><li><span>⭐</span>The missions you finished, and when</li><li><span>🐍</span>The Python programs you changed</li><li><span>💻</span>The same on any computer</li></ul>
+    </div>
+    <div class="card forms">
+      <div class="tabs" role="group" aria-label="Sign in or sign up"><button data-go="signin">Sign in</button><button data-go="signup">Sign up</button></div>
+
+      <form id="signin" hidden>
+        <h1>Welcome back 👋</h1>
+        <label for="in-email">Email</label><input id="in-email" type="email" autocomplete="email" required>
+        <label for="in-pass">Password</label><div class="pw"><input id="in-pass" type="password" autocomplete="current-password" required ><button type="button" class="eye" aria-label="Show the password">👁</button></div>
+        <label class="tick"><input type="checkbox" class="stay"><span>Stay signed in<small>Only on your own computer, not at school.</small></span></label><label class="tick bring" hidden><input type="checkbox" checked><span>Add the progress already on this computer: <b class="what"></b><small>Untick this if it belongs to someone else.</small></span></label>
+        <p class="wrong" role="alert" hidden></p>
+        <button class="go wide">Sign in</button>
+        <button type="button" class="linkish" data-go="reset">Forgot your password?</button>
+      </form>
+
+      <form id="signup" hidden>
+        <h1>Make your account 🚀</h1>
+        <label for="up-name">First name or nickname</label><input id="up-name" maxlength="28" autocomplete="given-name" required>
+        <label for="up-email">Email</label><input id="up-email" type="email" autocomplete="email" required>
+        <label for="up-pass">Password</label><div class="pw"><input id="up-pass" type="password" autocomplete="new-password" required minlength="8" aria-describedby="up-hint"><button type="button" class="eye" aria-label="Show the password">👁</button></div><small id="up-hint">At least 8 characters. Three random words work well.</small>
+        <label class="tick"><input type="checkbox" id="up-ok" required><span>I’m 18 or older, or my parent or guardian agrees that I make this account.</span></label>
+        <label class="tick"><input type="checkbox" class="stay"><span>Stay signed in<small>Only on your own computer, not at school.</small></span></label><label class="tick bring" hidden><input type="checkbox" checked><span>Add the progress already on this computer: <b class="what"></b><small>Untick this if it belongs to someone else.</small></span></label>
+        <p class="wrong" role="alert" hidden></p>
+        <button class="go sun wide">Sign up</button>
+      </form>
+
+      <form id="reset" hidden>
+        <h1>New password 🔑</h1>
+        <p>We’ll send you an email with a link to choose a new one.</p>
+        <label for="re-email">Email</label><input id="re-email" type="email" autocomplete="email" required>
+        <p class="wrong" role="alert" hidden></p>
+        <button class="go wide">Send the link</button>
+        <button type="button" class="linkish" data-go="signin">← Back to sign in</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="mine" style="--c:#0c9468" hidden>
+  <div class="stage-head"><div class="big">🎒</div><div><div class="no">MY PROGRESS</div><h1 id="hello"></h1></div><div class="meta"><span id="saving" role="status"></span></div></div>
+  <div class="tiles">
+    <div class="card tile"><b id="t-badges"></b><span>🏅 badges</span><div class="bar"><i id="b-badges"></i></div></div>
+    <div class="card tile"><b id="t-stars"></b><span>⭐ missions</span><div class="bar"><i id="b-stars"></i></div></div>
+    <div class="card tile next"><span>Up next</span><b id="next"></b><a class="go sun" id="nextGo">Go on →</a></div>
+  </div>
+  <h2 class="which">🌱 Robot arm · Basic <small id="n-basic"></small></h2>
+  <div class="cols even">
+    <div class="card"><h2>🗺️ Stages</h2><div class="list" id="stages-basic"></div></div>
+    <div class="card"><h2>🚀 Missions</h2><div class="list" id="missions-basic"></div></div>
+  </div>
+  <h2 class="which">🌿 Robot arm · Intermediate <small id="n-middle"></small></h2>
+  <div class="cols even">
+    <div class="card"><h2>🗺️ Stages</h2><div class="list" id="stages-middle"></div></div>
+    <div class="card"><h2>🚀 Missions</h2><div class="list" id="missions-middle"></div></div>
+  </div>
+  <h2 class="which">📐 Planar robot <small id="n-planar"></small></h2>
+  <div class="cols even">
+    <div class="card"><h2>🗺️ Stages</h2><div class="list" id="stages-planar"></div></div>
+    <div class="card"><h2>🚀 Missions</h2><div class="list" id="missions-planar"></div></div>
+  </div>
+  <div class="card mineacc">
+    <h2>👤 Account</h2>
+    <p>Signed in as <b id="mail"></b></p>
+    <div class="row"><button class="go" id="out">Sign out</button><button class="go ghost" id="newpass">🔑 Change password</button><button class="go ghost" id="del">🗑 Delete my account</button></div>
+  </div>
+</section>
+
+<details class="teacher privacy" id="privacy" hidden><summary>🔒 What is kept, and who can see it</summary>
+  <ul><li>Your name or nickname, email, level, badges, finished missions with their dates, and the programs you changed. Nothing else: no answers, no camera, no location.</li><li>It is stored with Firebase, a service from Google. Your password is stored scrambled, so nobody can read it.</li><li>Other students can’t see your progress. Exacta Robotics, who runs this site, can.</li><li>“Delete my account” removes everything straight away.</li></ul>
+</details>
+</main>
+
+<footer>Robot Explorer · Exacta Robotics · <a href="./">Guide</a> · <a href="missions.html">Missions</a> · <a href="https://exactarobotics.github.io/so101-starter/">Set up your SO-101</a><br>Adapted from <a href="https://github.com/ailab-kr/webrobot">WebRobot</a> by ailab-kr (MIT). Robot arm model: <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100</a> by TheRobotStudio (Apache-2.0). <a href="licenses.txt">Licences</a></footer>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="/src/account-page.ts"></script>
+</body>
+</html>

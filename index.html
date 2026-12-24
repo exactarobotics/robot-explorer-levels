@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Explorer · Basic · Exacta Robotics</title>
+<meta name="description" content="Start with a real robot arm, for ages 14 to 18: joints, reaching, teaching, paths, pick and place and teleoperation. Videos, simulations, quizzes and missions in the browser.">
+<meta name="theme-color" content="#fff7ec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Explore a real robot arm · Exacta Robotics">
+<meta property="og:description" content="Start with a real robot arm, for ages 14 to 18: joints, reaching, teaching, paths, pick and place and teleoperation. Videos, simulations, quizzes and missions in the browser.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/learn.css">
+</head>
+<body>
+
+<template id="exaFace">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="14" stroke="#1f2638" stroke-width="3"/><circle cx="32" cy="6" r="4.5" fill="#1fa04a"/><rect x="8" y="14" width="48" height="40" rx="16" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="15" y="22" width="34" height="22" rx="10" fill="#fff4e6"/><circle cx="25" cy="33" r="4" fill="#1f2638"/><circle cx="39" cy="33" r="4" fill="#1f2638"/><path d="M27 39 q5 4 10 0" stroke="#1f2638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+</template>
+
+<div id="app"></div>
+<noscript><p style="padding:40px;text-align:center">Robot Explorer needs JavaScript.</p></noscript>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="/src/levels/basic-page.ts"></script>
+</body>
+</html>

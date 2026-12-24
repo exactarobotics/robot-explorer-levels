@@ -1,0 +1,69 @@
+/* What both pages share and the original did not have: the 3D box, the real-arm button, the stop button. */
+@import '@fontsource-variable/inter';
+.arm-box { position: relative; overflow: hidden; }
+.arm-box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .4s; }
+.arm-box[data-arm='on'] > img { opacity: 0; }
+.arm-box > .arm-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; background: transparent; border: 0; border-radius: 0; opacity: 0; transition: opacity .4s; cursor: grab; touch-action: pan-y; }
+.arm-box[data-arm='on'] > .arm-canvas { opacity: 1; }
+.arm-box .hint { z-index: 2; }
+
+.usb { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 800; font-size: 14.5px; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; padding: 5px 13px; white-space: nowrap; }
+.usb i { width: 10px; height: 10px; border-radius: 50%; background: #a8b0c0; }
+.usb[data-state='ready'] { border-color: var(--mint); } .usb[data-state='ready'] i { background: var(--mint); }
+.usb[data-state='connecting'] i { background: var(--sun); } .usb[data-state='error'] i { background: var(--coral); }
+dialog.usb-box { border: 3px solid var(--ink); border-radius: 24px; box-shadow: 8px 8px 0 var(--ink); padding: 22px 24px; width: min(500px, calc(100vw - 32px)); background: #fffaf2; color: var(--ink); }
+dialog.usb-box::backdrop { background: #1f263866; }
+.usb-box h3 { margin: 0 0 8px; font-size: 21px; } .usb-box p { margin: 0 0 12px; }
+.usb-box ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; font-weight: 600; }
+.usb-box .bad { background: #ffe4e6; border: 2px solid var(--coral); border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
+.usb-box .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.usb-box button { font: inherit; font-weight: 800; border-radius: 14px; padding: 9px 16px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
+.usb-box button.yes { background: #047857; border-color: #047857; color: #fff; }
+
+#halt { position: fixed; right: 22px; bottom: 22px; z-index: 95; background: #be123c; color: #fff; border: 4px solid #fff; border-radius: 999px; padding: 16px 28px; font: inherit; font-weight: 900; font-size: 20px; box-shadow: 0 6px 24px #0000004d; }
+#halt[hidden] { display: none; }
+.real-note { margin-top: 12px; background: #ecfdf5; border: 2px solid var(--mint); border-radius: 14px; padding: 10px 14px; font-size: 15px; font-weight: 600; }
+.real-note[hidden] { display: none; }
+#toast { max-width: calc(100vw - 32px); }
+@media (max-width: 760px) { .usb .word { display: none; } .usb { padding: 9px 11px; } }
+.usb-box .number { display: flex; gap: 10px; justify-content: center; margin: 8px 0; }
+.usb-box .number input { font: inherit; font-size: 30px; font-weight: 900; width: 110px; text-align: center; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); appearance: textfield; }
+.usb-box .number input::-webkit-inner-spin-button { display: none; }
+.usb-box .number button { font-size: 26px; width: 58px; line-height: 1; } .usb-box .range { text-align: center; color: var(--dim); font-size: 15px; }
+.account { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14.5px; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; padding: 5px 13px; white-space: nowrap; text-decoration: none; }
+.account[hidden] { display: none; } .account .word { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.account[data-saving='saved'] { border-color: var(--mint); } .account[data-saving='waiting'] { border-color: var(--sun); }
+@media (max-width: 1480px) { .top .brand small { display: none; } }
+@media (max-width: 1390px) { .account .word { display: none; } .account { padding: 5px 10px; } }
+/* tablets: shorter words, so the top bar fits */
+@media (max-width: 1180px) { .usb .word { display: none; } .usb { padding: 9px 11px; } }
+@media (max-width: 900px) { .top .brand { font-size: 0; gap: 0; } .top .go .lbl { display: none; } }
+@media (max-width: 759px) { .top .wrap, .top .in { height: auto; min-height: 62px; flex-wrap: wrap; padding-block: 8px; } }
+/* Which robot: a strip above the top bar, on every page. */
+.robots { background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 7px 12px; font-size: 14.5px; font-weight: 700; }
+.robots > div { display: flex; gap: 4px; background: #ffffff1f; border-radius: 999px; padding: 3px; }
+.robots a { color: #e6ebf5; text-decoration: none; border-radius: 999px; padding: 4px 16px; white-space: nowrap; font-weight: 800; }
+.robots a:hover { background: #ffffff26; } .robots a.on { background: var(--sun); color: var(--ink); } .robots a:focus-visible { outline-color: #fff; }
+@media (max-width: 560px) { .robots .ask-robot { display: none; } .robots > div { flex: 1; } .robots a { flex: 1; text-align: center; padding: 5px 8px; } }
+@media print { .robots { display: none; } }
+
+/* arrow buttons that drive a gripper */
+.jog { display: grid; grid-template-columns: auto auto auto; gap: 8px 20px; justify-content: start; align-items: center; padding: 8px 4px; } .jog[hidden] { display: none; }
+.jog button { font: inherit; font-weight: 800; font-size: 15px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 8px 12px; min-height: 42px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 3px 0 var(--line); }
+.jog button.on { background: #dbeafe; border-color: var(--sky); transform: translateY(2px); box-shadow: none; } .jog button:disabled { opacity: .5; }
+.jog .cross { display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; } .jog .cross button { padding: 0; } .jog .cross button:nth-child(1), .jog .cross button:nth-child(4) { grid-column: 2; } .jog .cross button:nth-child(2) { grid-column: 1; } .jog .cross button:nth-child(3) { grid-column: 3; }
+.jog .two { display: grid; gap: 6px; } .jog small { grid-column: 1 / -1; color: var(--dim); font-size: 13.5px; }
+@media (max-width: 480px) { .jog { gap: 8px 10px; } .jog button { font-size: 13.5px; padding: 8px; } .jog .cross { grid-template-columns: repeat(3, 40px); } }
+/* two camera pictures side by side */
+.feeds { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; pointer-events: none; } .feeds[hidden] { display: none; }
+.feeds > div { position: relative; overflow: hidden; } .feeds > div + div { border-left: 4px solid var(--ink); margin-left: -4px; }
+.feeds video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.feeds span { position: absolute; left: 10px; bottom: 10px; background: #0b1220c0; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 3px 10px; }
+.feeds button { position: absolute; right: 10px; bottom: 8px; pointer-events: auto; }
+@media (max-width: 1500px) { .feeds button { bottom: 42px; right: auto; left: 10px; } }
+#cam-pick { font: inherit; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); max-width: 100%; }
+/* Basic, Intermediate, Advanced */
+.levels a { text-decoration: none; padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--dim); white-space: nowrap; }
+.levels a.on { background: var(--paper); color: var(--ink); box-shadow: 0 2px 6px #0000001a; }
+@media (max-width: 1240px) { .levels a .long { display: none; } }
+@media (max-width: 560px) { .levels a { padding: 5px 9px; font-size: 13px; } }
