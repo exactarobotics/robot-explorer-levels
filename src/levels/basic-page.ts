@@ -1,7 +1,7 @@
 // The Basic guide and its simulations.
 import { HOME, MOTOR_INFO, MOTORS, type Motor, type Pose } from '../arm.ts';
 import { animate, fit, FONT, pointer } from '../canvas.ts';
-import { $, confetti, onRealArm, relaxReal, toast } from '../common.ts';
+import { $, confetti, endSlide, onRealArm, relaxReal, slideGoal, slideTo, toast } from '../common.ts';
 import { Cube, pickAndPlace, STEPS } from '../cube.ts';
 import { fk, ik, type Point } from '../kin.ts';
 import { follow, sleep, smooth, usb, type Robot } from '../robot.ts';
@@ -78,10 +78,10 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   scene.send({ type: 'balls', at: [{ ...ball, state: 'next' }] });
   let touched = false;
   const run = runner(), tell = (m: Motor) => { $('a1-say').innerHTML = `${MOTOR_INFO[m].emoji} Motor ${MOTOR_INFO[m].n}: ${WHAT[m]}`; };
-  const show = jointSliders('a1-sliders', MOTORS, arm.q, (m, v) => { run.stop(); tell(m); arm.set({ [m]: v }); });
+  const show = jointSliders('a1-sliders', MOTORS, arm.q, (m, v) => { run.stop(); tell(m); if (usb.arm) slideTo(m, v); else arm.set({ [m]: v }); });
   arm.onPose = (q) => {
     scene.send({ type: 'pose', role: 'follower', q });
-    show(q);
+    show(q, slideGoal);
     if (!touched && !run.on && dist(fk(q), ball) < 2.6) {
       touched = true;
       scene.send({ type: 'balls', at: [{ ...ball, state: 'hit' }] });
@@ -105,7 +105,6 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
     const real = !!usb.arm;
     run.stop();
     $('a1-real').hidden = !real;
-    show.off(real);
     $('a1-show').querySelectorAll('button').forEach((b) => (b.disabled = real));
     $('a1-reset').hidden = real;
     stop?.();
@@ -171,10 +170,10 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   const START: Pose = { ...HOME, shoulder_lift: -25, elbow_flex: 15, wrist_flex: 25 };
   const { scene, arm } = robot('a3', START), marks: Pose[] = [], A = $<HTMLButtonElement>('a3-a'), B = $<HTMLButtonElement>('a3-b'), go = $<HTMLButtonElement>('a3-go');
   const say = (html: string) => ($('a3-goal').innerHTML = html);
-  const run = runner((on) => { show?.off(on || !!usb.arm); buttons(on); });
+  const run = runner((on) => { show?.off(on); buttons(on); });
   const buttons = (busy = false) => { A.disabled = busy; B.disabled = busy || !marks[0]; go.disabled = busy || marks.length < 2; };
-  const show = jointSliders('a3-sliders', ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex'], arm.q, (m, v) => arm.set({ [m]: v }));
-  arm.onPose = (q) => { scene.send({ type: 'pose', role: 'follower', q }); show(q); };
+  const show = jointSliders('a3-sliders', ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex'], arm.q, (m, v) => { if (usb.arm) slideTo(m, v); else arm.set({ [m]: v }); });
+  arm.onPose = (q) => { scene.send({ type: 'pose', role: 'follower', q }); show(q, slideGoal); };
   const balls = (state: ('next' | 'hit')[] = []) => scene.send({ type: 'balls', at: marks.map((q, i) => ({ ...fk(q), state: state[i] ?? 'next', label: 'AB'[i] })) });
   const clear = () => { scene.send({ type: 'trail', mode: 'off' }); scene.send({ type: 'trail', mode: 'clear' }); };
   function reset() {
@@ -190,6 +189,7 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   $('a3-reset').onclick = reset;
   const mark = async (i: number) => {
     try {
+      await endSlide();
       const q = usb.arm ? await usb.arm.pose() : { ...arm.q }, p = fk(q);
       if (p.z < 1.5) { toast('⚠️ That point is in the table. Lift the arm a little.', 4000); return; }
       if (i && dist(p, fk(marks[0])) < 4) { toast('A and B are almost the same place. Move the arm further.', 4000); return; }
@@ -219,18 +219,21 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   go.onclick = async () => {
     if (!usb.arm) return void run((signal) => drive(arm, signal));
     buttons(true);
+    show.off(true);
+    await endSlide();
     if (!(await onRealArm(drive))) say('Stopped. Press <b>Go</b> to try again.');
+    show.off(false);
     buttons();
   };
   let stop: (() => void) | null = null;
   usb.addEventListener('change', () => {
     const real = !!usb.arm;
     $('a3-real').hidden = !real;
-    show.off(real);
+    show.off(false);
     stop?.();
     stop = real ? follow((q) => arm.set(q)) : null;
     reset();
-    if (real) say('1️⃣ Loosen your arm, move it by hand, then press <b>Mark A</b>.');
+    if (real) say('1️⃣ Move your real arm with the sliders, or loosen it and use your hands. Then press <b>Mark A</b>.');
   });
   loosen('a3-relax', '✋ The arm is loose. Put it at point A.');
 }

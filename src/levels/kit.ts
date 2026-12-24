@@ -16,9 +16,10 @@ export function robot(id: string, start: Partial<Pose> = {}, look: Partial<Look>
 export function jointSliders(host: string, motors: readonly Motor[], q: Pose, changed: (m: Motor, v: number) => void, label = (m: Motor) => `${MOTOR_INFO[m].emoji} ${MOTOR_INFO[m].name}`) {
   $(host).innerHTML = motors.map((m) => `<label>${label(m)}<span></span><input type="range" min="${MOTOR_INFO[m].range[0]}" max="${MOTOR_INFO[m].range[1]}" value="${Math.round(q[m])}" data-m="${m}" aria-label="${MOTOR_INFO[m].name}"></label>`).join('');
   const inputs = [...$(host).querySelectorAll('input')];
-  const show = (now: Pose) => inputs.forEach((x) => {
+  const show = (now: Pose, goal: (m: Motor) => number | undefined = () => undefined) => inputs.forEach((x) => {
     const m = x.dataset.m as Motor;
-    if (document.activeElement !== x || Math.abs(Number(x.value) - now[m]) > 1) x.value = String(Math.round(now[m]));
+    const at = goal(m) ?? now[m];
+    if (document.activeElement !== x || Math.abs(Number(x.value) - at) > 1) x.value = String(Math.round(at));
     x.parentElement!.querySelector('span')!.textContent = `${Math.round(now[m])}${unit(m)}`;
   });
   inputs.forEach((x) => (x.oninput = () => changed(x.dataset.m as Motor, Number(x.value))));

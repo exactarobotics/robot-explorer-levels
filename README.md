@@ -49,7 +49,7 @@ Every push to `main` tests, builds and publishes the site. Once, on GitHub: **Se
 
 ## Real robots
 
-Chrome or Edge on a computer talks to the SO-101 over USB. Calibrate each new arm once (`calibrate.html`); the file stays on that computer. Missions limit the speed, keep the arm above the table and have a red Stop button (or the Esc key). Two missions need care:
+Chrome or Edge on a computer talks to the SO-101 over USB. Calibrate each new arm once (`calibrate.html`); the file stays on that computer. The sliders move the real arm too, at 45° a second at most. Missions limit the speed, keep the arm above the table and have a red Stop button (or the Esc key). Two missions need care:
 
 - *Teleoperation with cameras* can show two USB cameras in place of the on-screen ones.
 - *Seek the cube* always uses the on-screen camera's picture, so put a real cube at the same place.

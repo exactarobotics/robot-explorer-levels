@@ -21,7 +21,7 @@ let run: (code: string) => Promise<[number, string] | null>;
 const asks: Record<string, (...a: any[]) => unknown> = {
   move(a, s) { const to = unkey(a); guard(arm, arm.q, to); clock += Math.max(0.05, s); arm.q = { ...arm.q, ...to }; cube.arm(arm.q); },
   step(a) {
-    const to = unkey(a); guard(arm, arm.q, to);
+    const to = unkey(a); guard(arm, arm.q, to, true);
     for (const m of MOTORS) if (to[m] !== undefined) fastest = Math.max(fastest, Math.abs(to[m]! - arm.q[m]));
     arm.q = { ...arm.q, ...to }; cube.arm(arm.q);
   },

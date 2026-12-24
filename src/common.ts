@@ -2,8 +2,9 @@
 // button that connects a real arm.
 import { accountButton, keep, leave, load, rename, user } from './account.ts';
 import { changes, copy, merge, type Progress } from './progress.ts';
+import type { Motor, Pose } from './arm.ts';
 import { usb, type RealArm, type Usb } from './robot.ts';
-import { Stopped } from './usb/robot.ts';
+import { sleep, Stopped } from './usb/robot.ts';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -218,6 +219,62 @@ export async function onRealArm(job: (arm: RealArm, signal: AbortSignal) => Prom
     $('halt').hidden = true;
   }
 }
+
+let agreed = false;
+/** Asked once per visit, before the real arm moves for the first time. */
+export async function readyToMove() {
+  agreed ||= await ask('🦺 The real arm is about to move', '<ul><li>🧹 Is the space around it clear?</li><li>✋ Keep your hands out while it moves.</li><li>⏹️ Stop with the red button or <b>Esc</b>.</li><li>🧑‍🏫 Is a teacher or another adult with you?</li></ul>', 'Yes, start');
+  return agreed;
+}
+
+// ---- sliders that move the real arm ----
+/** How fast the arm follows a slider, in ° (or % for the gripper) per second. */
+const SLIDE_SPEED = 45;
+let wanted: Partial<Pose> = {}, sliding: Promise<void> | null = null, ending = false;
+/** After Stop, the table or a question, a slider that is still held does nothing until it is let go. */
+let letGo = false;
+for (const e of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(e, () => { letGo = false; }, true);
+addEventListener('keydown', (e) => { if (!e.repeat && e.key !== 'Escape') letGo = false; }, true);
+/** Where a slider sent this joint of the real arm, if one did. */
+export const slideGoal = (m: Motor) => wanted[m];
+/** A slider asks the real arm to go to `v`. `changed` is called when the arm starts and stops following. */
+export async function slideTo(m: Motor, v: number, changed: () => void = () => {}) {
+  if (!usb.arm || letGo || ending) return;
+  if (!agreed) {
+    letGo = true;
+    if (await readyToMove()) toast('👍 Now move the slider. The arm follows.');
+    letGo = true;
+    return;
+  }
+  wanted[m] = v;
+  if (sliding) return;
+  let finish = () => {};
+  sliding = new Promise((r) => (finish = r));
+  const fine = await onRealArm(async (arm, signal) => {
+    try {
+      for (let there = performance.now(); !ending && performance.now() - there < 800;) {
+        if (signal.aborted) throw new Stopped();
+        if (!(await arm.nudge(wanted, SLIDE_SPEED))) there = performance.now();
+        await sleep(20, signal);
+      }
+    } catch (e) {
+      if (e instanceof Stopped) await arm.hold().catch(() => undefined);
+      throw e;
+    }
+  });
+  if (!fine) { wanted = {}; letGo = true; }
+  sliding = null;
+  finish();
+  changed();
+}
+/** Ends following the sliders, before something else moves the arm. */
+export async function endSlide() {
+  ending = true;
+  await sliding;
+  ending = false;
+  wanted = {};
+}
+usb.addEventListener('change', () => { endSlide(); });
 export function stopButton(alsoStop: () => void = () => {}) {
   const b = document.createElement('button');
   b.id = 'halt';
@@ -230,8 +287,9 @@ export function stopButton(alsoStop: () => void = () => {}) {
 }
 
 /** The real arm's motors go loose, after the person says they are holding it. */
-export async function relaxReal(arm: RealArm) {
-  if (!(await ask('✋ Hold the arm first', '<p>The motors are about to let go, and a raised arm will drop. Hold it with one hand, then continue.</p>', 'I’m holding it', 'Cancel'))) return false;
+export async function relaxReal(arm: RealArm, no = 'Cancel') {
+  await endSlide();
+  if (!(await ask('✋ Hold the arm first', '<p>The motors are about to let go, and a raised arm will drop. Hold it with one hand, then continue.</p>', 'I’m holding it', no))) return false;
   await arm.relax();
   return true;
 }

@@ -1,7 +1,7 @@
 // The missions page: a Python program on the right, the robot on the left.
 // Layout adapted from WebRobot's classroom (MIT, Copyright (c) 2026 ailab-kr contributors).
 import { HOME, MOTORS, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
-import { $, account, ask, askNumber, confetti, faces, news, notConnected, progress, relaxReal, save, stopButton, toast, usbButton } from './common.ts';
+import { $, account, ask, askNumber, confetti, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
 import { chain, fk, ik } from './kin.ts';
 import { Cube } from './cube.ts';
@@ -45,7 +45,10 @@ $('sliders').innerHTML = MOTORS.map((m) => {
 
 function sliders(q: Pose) {
   for (const m of MOTORS) {
-    if (document.activeElement !== input(m) || input(m).disabled) input(m).value = String(q[m]);
+    // on a real arm a slider stays where it was put, and the number beside it shows where the joint is
+    const goal = usb.arm && !teleop() ? slideGoal(m) ?? q[m] : null;
+    if (goal !== null) input(m).value = String(goal);
+    else if (document.activeElement !== input(m) || input(m).disabled) input(m).value = String(q[m]);
     $(`v-${m}`).textContent = `${Math.round(q[m])}${unit(m)}`;
   }
 }
@@ -61,7 +64,20 @@ function onPose(q: Pose) {
 }
 for (const m of MOTORS) input(m).oninput = () => {
   if (teleop()) onLeader({ ...leader.q, [m]: Number(input(m).value) });
+  else if (usb.arm) slideTo(m, Number(input(m).value), controls);
   else screen.set({ [m]: Number(input(m).value) });
+};
+/** While a program runs: it let go of the real arm, so the sliders may move it. */
+let free = false;
+/** The program moves the real arm again. */
+async function taken() {
+  if (!free) return;
+  free = false;
+  await endSlide();
+  controls();
+}
+$('loosen').onclick = async () => {
+  try { if (usb.arm && (await relaxReal(usb.arm))) toast('✋ The arm is loose. Move it by hand.'); } catch (e) { toast(`⚠️ ${(e as Error).message}`, 6000); }
 };
 
 // ---- the leader, in the teleoperation mission: a real one, or the sliders ----------
@@ -79,7 +95,7 @@ function leaderChanged() {
   $('leaderText').innerHTML = real ? 'Leader: <b>your leader arm</b>. Move it: the grey arm in the picture should move too.' : 'Leader: <b>the arrow buttons or sliders below</b>. Got a real leader arm? Connect it too.';
   $('leaderUsb').textContent = real ? 'Disconnect' : state === 'connecting' ? 'Connecting…' : '🔌 Connect my leader';
   $<HTMLButtonElement>('leaderUsb').disabled = state === 'connecting' || (real && !!running);
-  $('handsTitle').textContent = teleop() ? 'The leader’s joints' : 'Move it by hand';
+  $('handsTitle').textContent = teleop() ? 'The leader’s joints' : 'Move the arm';
 }
 let unfollowLeader: (() => void) | null = null;
 leaderUsb.addEventListener('change', () => {
@@ -315,13 +331,14 @@ function controls() {
   $<HTMLButtonElement>('run').disabled = !ready || !!running;
   $<HTMLButtonElement>('stop').disabled = !running;
   $('halt').hidden = !(running && usb.arm);
-  const slide = teleop() ? !leaderUsb.arm : !usb.arm && (!running || screen.loose);
+  const slide = teleop() ? !leaderUsb.arm : !running || (usb.arm ? free : screen.loose);
+  $('loosen').hidden = teleop() || !usb.arm || !slide;
   MOTORS.forEach((m) => (input(m).disabled = !slide));
   $('jog').hidden = !teleop() || !!leaderUsb.arm;
   steer(slide);
   readParams();
   leaderChanged();
-  $('handsNote').textContent = teleop() ? (leaderUsb.arm ? 'These follow your leader arm.' : 'Press Run, then move these. The follower copies them.') : usb.arm ? 'These follow your real arm. The program relaxes it when you may move it.' : slide ? 'Move the sliders to move the arm.' : 'The motors are holding the arm. The sliders come back when it relaxes.';
+  $('handsNote').textContent = teleop() ? (leaderUsb.arm ? 'These follow your leader arm.' : 'Press Run, then move these. The follower copies them.') : usb.arm ? (slide ? 'Move a slider and your real arm follows, slowly. Stop with the red button or Esc.' : 'The program is moving your real arm. The sliders come back when it is done.') : slide ? 'Move the sliders to move the arm.' : 'The motors are holding the arm. The sliders come back when it relaxes.';
 }
 function boot() {
   ready = false;
@@ -343,13 +360,14 @@ function print(text: string) {
   while (out.childNodes.length > 600) out.firstChild!.remove();
   out.scrollTop = out.scrollHeight;
 }
-let agreed = false; // to the real arm moving, once per visit
 async function run() {
   if (!ready || running) return;
-  if (usb.arm && mission.moves && !agreed) {
-    agreed = await ask('🦺 The real arm is about to move', '<ul><li>🧹 Is the space around it clear?</li><li>✋ Keep your hands out while it moves.</li><li>⏹️ Stop with the red button or <b>Esc</b>.</li><li>🧑‍🏫 Is a teacher or another adult with you?</li></ul>', 'Yes, start');
-    if (!agreed || running) return;
+  if (usb.arm) {
+    if (mission.moves && !(await readyToMove())) return;
+    await endSlide();
+    if (!ready || running) return;
   }
+  free = false;
   $('wake').hidden = true;
   $('out').textContent = '';
   editor.mark(0);
@@ -385,6 +403,7 @@ function finished(error: [number, string] | null) {
   if (!running) return;
   const stopped = running.abort.signal.aborted;
   running = null;
+  free = false;
   banner('');
   scene.send({ type: 'trail', mode: 'off' });
   if (!usb.arm) screen.loose = true;
@@ -461,6 +480,7 @@ const asks: Record<string, (...a: any[]) => unknown> = {
     if (arm && (await arm.web.isStiff()) && !(await relaxReal(arm))) throw new Fail('The leader was not relaxed, so the program ended.');
   },
   async track(a: Angles) {
+    await taken();
     try {
       await robot().step(fromKeys(a));
       if (blocked) banner('');
@@ -476,6 +496,7 @@ const asks: Record<string, (...a: any[]) => unknown> = {
   async teach(text: string) {
     const { signal } = running!.abort;
     await pressed(text, signal);
+    await endSlide();
     const r = robot(), now = await r.pose(), taught = running!.taught;
     const q = Object.fromEntries(MOTORS.map((m) => [m, within(r, m, now[m])])) as Pose;
     const c = chain(q);
@@ -489,17 +510,22 @@ const asks: Record<string, (...a: any[]) => unknown> = {
     running!.taught = q;
     return toKeys(q);
   },
-  move: (a: Angles, seconds: number, even: boolean) => robot().move(fromKeys(a), Math.max(0, seconds), !even, running!.abort.signal),
-  step: (a: Angles) => robot().step(fromKeys(a)),
+  async move(a: Angles, seconds: number, even: boolean) {
+    const { signal } = running!.abort;
+    await taken();
+    await robot().move(fromKeys(a), Math.max(0, seconds), !even, signal);
+  },
+  async step(a: Angles) { await taken(); await robot().step(fromKeys(a)); },
   // while copying a leader, the reading the picture just used is fresh enough: more copies per second
   read: async () => toKeys(teleop() && performance.now() - poseAt < 60 ? pose : await robot().pose()),
   async relax() {
     const r = robot();
-    if (usb.arm) { if (!(await relaxReal(usb.arm))) throw new Fail('The arm was not relaxed, so the program ended.'); }
+    // from here on the arm can be placed by hand or, if the person prefers, with the sliders
+    if (usb.arm) { await relaxReal(usb.arm, 'Use the sliders instead'); free = true; }
     else await r.relax();
     controls();
   },
-  async hold() { await robot().hold(); controls(); },
+  async hold() { await taken(); await robot().hold(); controls(); },
   ik(x: number, y: number, z: number, tilt?: number | null) {
     const r = ik({ x, y, z }, tilt ?? running!.tilt);
     if (!r) throw new Fail(`${LOST}: ${x.toFixed(1)} forward, ${y.toFixed(1)} left, ${z.toFixed(1)} up.`);
