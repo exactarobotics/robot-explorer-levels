@@ -1,6 +1,6 @@
 // The missions page: a Python program on the right, the robot on the left.
 // Layout adapted from WebRobot's classroom (MIT, Copyright (c) 2026 ailab-kr contributors).
-import { HOME, MOTORS, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
+import { HOME, MOTORS, jointName, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
 import { $, account, ask, askNumber, confetti, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
 import { chain, fk, ik } from './kin.ts';
@@ -40,7 +40,7 @@ let pose: Pose = { ...HOME }, poseAt = 0;
 const input = (m: Motor) => $<HTMLInputElement>(`s-${m}`);
 $('sliders').innerHTML = MOTORS.map((m) => {
   const { name, emoji, range } = MOTOR_INFO[m];
-  return `<label>${emoji} ${name}<span id="v-${m}"></span><input type="range" id="s-${m}" min="${range[0]}" max="${range[1]}" aria-label="${name}"></label>`;
+  return `<label><i class="jname" data-m="${m}" data-emoji="${emoji} ">${emoji} ${name}</i><span id="v-${m}"></span><input type="range" id="s-${m}" min="${range[0]}" max="${range[1]}" aria-label="${name}"></label>`;
 }).join('');
 
 function sliders(q: Pose) {
@@ -125,7 +125,7 @@ function remember(q: Pose) {
   history.push({ t, q: { ...q }, lead: teleop() ? { ...leader.q } : undefined });
   if (history.length > 20000) history.splice(0, 5000);
 }
-$('graphs').innerHTML = MOTORS.map((m) => `<figure><figcaption>${MOTOR_INFO[m].name}<span id="n-${m}"></span></figcaption><canvas id="g-${m}" role="img" aria-label="${MOTOR_INFO[m].name}: angle over the last ${SPAN} seconds"></canvas></figure>`).join('');
+$('graphs').innerHTML = MOTORS.map((m) => `<figure><figcaption><i class="jname" data-m="${m}">${MOTOR_INFO[m].name}</i><span id="n-${m}"></span></figcaption><canvas id="g-${m}" role="img" aria-label="${MOTOR_INFO[m].name}: angle over the last ${SPAN} seconds"></canvas></figure>`).join('');
 const plots = MOTORS.map((m) => {
   const cv = $<HTMLCanvasElement>(`g-${m}`);
   cv.onpointermove = (e) => { pointed = e.offsetX / cv.clientWidth; };
@@ -306,6 +306,9 @@ function open(key: string) {
     <div class="nav">${n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${n < list.length ? '<button class="btn soft" id="next">Next →</button>' : ''}<a href="${guide}#s${m.n}">📘 Read about this in the guide</a></div>`;
   document.getElementById('prev')?.addEventListener('click', () => open(list[n - 2].key));
   document.getElementById('next')?.addEventListener('click', () => open(list[n].key));
+  // Basic says “fingertip”, Intermediate says “gripper”
+  document.querySelectorAll<HTMLElement>('.jname').forEach((e) => (e.textContent = (e.dataset.emoji ?? '') + jointName(e.dataset.m as Motor, m.track === 'basic')));
+  for (const j of MOTORS) { input(j).setAttribute('aria-label', jointName(j, m.track === 'basic')); $(`g-${j}`).setAttribute('aria-label', `${jointName(j, m.track === 'basic')}: angle over the last ${SPAN} seconds`); }
   drawParams();
   $('fileName').textContent = m.file;
   setCode(progress.code[m.key] ?? m.code);

@@ -13,7 +13,7 @@ import { middle, TERMS } from './middle.ts';
 import { build } from './page.ts';
 
 build(middle, [
-  ['🔓', 'Degree of freedom', 'One independent way to move. Our arm has five, plus the gripper'],
+  ['🔓', 'Degree of freedom', 'One independent way to move. Our arm has five, plus the gripper (the “fingertip” from Basic)'],
   ['🎯', 'Forward kinematics', 'Joint angles in, place of the hand out (FK)'],
   ['📐', 'Inverse kinematics', 'Place of the hand in, joint angles out (IK)'],
   ['✈️', 'Roll, pitch, yaw', 'α, β and γ: the three ways to turn an object in space'],

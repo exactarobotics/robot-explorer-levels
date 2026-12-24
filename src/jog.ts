@@ -8,7 +8,7 @@ const SPEED = 11; // cm per second
 export function jog(host: HTMLElement, get: () => Pose, set: (q: Pose) => void, view: HTMLElement) {
   host.className = 'jog';
   const b = (go: string, text: string, label: string) => `<button data-go="${go}" aria-label="${label}">${text}</button>`;
-  host.innerHTML = `<div class="cross">${b('x+', '▲', 'Forward')}${b('y+', '◀', 'Left')}${b('y-', '▶', 'Right')}${b('x-', '▼', 'Back')}</div><div class="two">${b('z+', '⤒ Up', 'Up')}${b('z-', '⤓ Down', 'Down')}</div><div class="two">${b('g+', '👐 Open', 'Open the gripper')}${b('g-', '🤏 Close', 'Close the gripper')}</div><small>Hold a button. Or use the keys: arrows, <b>W</b> up, <b>S</b> down, <b>O</b> open, <b>C</b> close.</small>`;
+  host.innerHTML = `<div class="cross">${b('x+', '▲', 'Forward')}${b('y+', '◀', 'Left')}${b('y-', '▶', 'Right')}${b('x-', '▼', 'Back')}</div><div class="two">${b('z+', '⤒ Up', 'Up')}${b('z-', '⤓ Down', 'Down')}</div><div class="two">${b('g+', '👐 Open', 'Open the fingers')}${b('g-', '🤏 Close', 'Close the fingers')}</div><small>Hold a button. Or use the keys: arrows, <b>W</b> up, <b>S</b> down, <b>O</b> open, <b>C</b> close.</small>`;
   const held = new Set<string>();
   let timer = 0, before = 0, want: Point | null = null, tilt = 75;
   function tick() {

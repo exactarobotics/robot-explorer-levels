@@ -1,7 +1,7 @@
 // The Basic level: six stages in everyday words.
 import type { Level } from './page.ts';
 
-const motors = [['1', '🙆 Base', 'turns the whole arm left and right'], ['2', '💪 Shoulder', 'leans the arm forward and back'], ['3', '🦾 Elbow', 'folds and stretches the arm'], ['4', '✋ Wrist bend', 'nods the hand up and down'], ['5', '🔄 Wrist twist', 'rolls the hand, like turning a key'], ['6', '🤏 Gripper', 'opens and closes the fingers']];
+const motors = [['1', '🙆 Base', 'turns the whole arm left and right'], ['2', '💪 Shoulder', 'leans the arm forward and back'], ['3', '🦾 Elbow', 'folds and stretches the arm'], ['4', '✋ Wrist bend', 'nods the hand up and down'], ['5', '🔄 Wrist twist', 'rolls the hand, like turning a key'], ['6', '🤏 Fingertip', 'opens and closes to hold things']];
 
 export const basic: Level = {
   track: 'basic', name: '🌱 Basic', cert: 'Basic level', topics: 'Joints · Reaching · Teaching · Paths · Pick and place · Teleoperation',
@@ -20,15 +20,15 @@ export const basic: Level = {
       theory: `<p>Bend your elbow. Now turn your wrist. Every place where your arm bends or turns is a <b>joint</b>. The robot has joints too, and in each one sits a small <b>motor</b>.</p><table class="motors">${motors.map(([n, name, what]) => `<tr><td>${n}</td><td><b>${name}</b></td><td>${what}</td></tr>`).join('')}</table>`,
       remember: 'One joint, one motor. Turn the motor and <u>everything after it</u> moves too.',
       labTitle: 'Try it: drag a slider, move a joint',
-      lab: '<div id="a1" class="arm-box dark"><span class="hint">Drag to look around</span></div><div class="reply said" id="a1-say" aria-live="polite">👇 Drag a slider. I’ll tell you what that motor does.</div><div class="sliders" id="a1-sliders"></div><div class="row"><b>▶ Show me motor</b><span id="a1-show"></span><button class="pill" id="a1-reset">↺ Start position</button></div><p class="goal" id="a1-goal">🎯 Challenge: touch the <b>yellow ball</b> with the tip of the gripper.</p><div class="real-note" id="a1-real" hidden>🔌 The sliders now move <b>your real arm</b>, slowly. Stop with the red button or Esc. <button class="pill" id="a1-relax">✋ Let me move it by hand</button></div>',
+      lab: '<div id="a1" class="arm-box dark"><span class="hint">Drag to look around</span></div><div class="reply said" id="a1-say" aria-live="polite">👇 Drag a slider. I’ll tell you what that motor does.</div><div class="sliders" id="a1-sliders"></div><div class="row"><b>▶ Show me motor</b><span id="a1-show"></span><button class="pill" id="a1-reset">↺ Start position</button></div><p class="goal" id="a1-goal">🎯 Challenge: touch the <b>yellow ball</b> with the fingertip.</p><div class="real-note" id="a1-real" hidden>🔌 The sliders now move <b>your real arm</b>, slowly. Stop with the red button or Esc. <button class="pill" id="a1-relax">✋ Let me move it by hand</button></div>',
       quiz: [
-        { q: 'What makes a joint of the robot turn?', o: ['A spring', 'A motor', 'The weight of the arm', 'The gripper'], a: 1, why: 'Every joint has its own motor.' },
-        { q: 'You turn only the base. What moves?', o: ['Only the gripper', 'Only the base', 'The whole arm above it', 'Nothing'], a: 2, why: 'Everything that comes after a joint moves with it.' },
-        { q: 'Which motor holds a ball?', o: ['Gripper', 'Shoulder', 'Wrist twist', 'Base'], a: 0, why: 'The gripper closes its fingers around things.' },
-        { q: 'The hand looks straight ahead and should look down at the table. Which motor does that?', o: ['Base', 'Wrist twist', 'Wrist bend', 'Gripper'], a: 2, why: 'The wrist bend nods the hand up and down.' },
+        { q: 'What makes a joint of the robot turn?', o: ['A spring', 'A motor', 'The weight of the arm', 'The fingertip'], a: 1, why: 'Every joint has its own motor.' },
+        { q: 'You turn only the base. What moves?', o: ['Only the fingertip', 'Only the base', 'The whole arm above it', 'Nothing'], a: 2, why: 'Everything that comes after a joint moves with it.' },
+        { q: 'Which motor holds a ball?', o: ['Fingertip', 'Shoulder', 'Wrist twist', 'Base'], a: 0, why: 'The fingertip opens and closes to hold things.' },
+        { q: 'The hand looks straight ahead and should look down at the table. Which motor does that?', o: ['Base', 'Wrist twist', 'Wrist bend', 'Fingertip'], a: 2, why: 'The wrist bend nods the hand up and down.' },
         { q: 'You turn the shoulder by 10°, then the wrist bend by 10°. Why does the tip travel further with the shoulder?', o: ['The shoulder motor is faster', 'The shoulder is further away from the tip', 'The wrist is weaker', 'The base helps the shoulder'], a: 1, why: 'The same angle on a longer arm makes a bigger circle.' },
       ],
-      mission: 'Choose a joint and wake up its motor.', tips: ['Start with a game: students move their own arm and the class names the joint.', 'Ask for a prediction before each slider: where will the gripper go?'] },
+      mission: 'Choose a joint and wake up its motor.', tips: ['Start with a game: students move their own arm and the class names the joint.', 'Ask for a prediction before each slider: where will the fingertip go?'] },
     { emoji: '⭐', color: '#b87503', kick: 'POINT AND GO', time: '10 min', tag: '🧩 Star hunt',
       lead: 'You point at a place, and the robot finds out by itself how to bend its joints.<br>It is what your brain does each time you reach for a glass.',
       video: 'How a robot gets its hand to a point: a triangle made of its upper arm, its forearm and the way to the goal.',
@@ -37,7 +37,7 @@ export const basic: Level = {
       labTitle: 'Try it: tap, and the arm goes there',
       lab: '<canvas id="a2" width="640" height="400" role="img" aria-label="A two-part robot arm. Tap to send its tip somewhere."></canvas><div class="row"><span class="goal" id="a2-goal" aria-live="polite"></span><button class="pill" id="a2-reset">↺ Again</button></div>',
       quiz: [
-        { q: 'You choose the point. Who works out the joint angles?', o: ['You do, with the sliders', 'The robot’s computer', 'The gripper', 'Each motor for itself'], a: 1, why: 'The robot calculates them from the lengths of its arm parts.' },
+        { q: 'You choose the point. Who works out the joint angles?', o: ['You do, with the sliders', 'The robot’s computer', 'The fingertip', 'Each motor for itself'], a: 1, why: 'The robot calculates them from the lengths of its arm parts.' },
         { q: 'A star is further away than the arm is long. What happens?', o: ['It bends the elbow more', 'It turns the base until it fits', 'It tries again faster', 'The robot can’t reach it'], a: 3, why: 'No joint angles can make an arm longer.' },
         { q: 'Which shape helps the robot to calculate?', o: ['A triangle', 'A circle', 'A square', 'A spiral'], a: 0, why: 'Upper arm, forearm and the way to the point are its three sides.' },
         { q: 'The two parts of an arm are 14 cm and 12 cm long. How far can it reach at most?', o: ['2 cm', '13 cm', '26 cm', '168 cm'], a: 2, why: 'Stretched out, the two lengths add up: 14 + 12 = 26.' },
@@ -77,15 +77,15 @@ export const basic: Level = {
     { emoji: '📦', color: '#0c9468', kick: 'A REAL JOB', time: '15 min', tag: '🧩 Pick and place',
       lead: 'Pick something up here, put it down there.<br>It sounds easy, but it is the most important job of robots in the world.',
       video: 'Pick and place in slow motion: the seven small steps behind one simple movement.',
-      theory: '<p>You pick up a pencil without thinking. The robot needs <b>small steps</b>:</p><ol><li>Open the gripper and go <b>above</b> the cube.</li><li>Go <b>down</b>.</li><li><b>Close</b> the gripper.</li><li><b>Lift</b> and carry it across.</li><li>Go down and <b>let go</b>.</li></ol><p>Why above first? If the hand came from the side, it would push the cube away.</p>',
+      theory: '<p>You pick up a pencil without thinking. The robot needs <b>small steps</b>:</p><ol><li>Open the fingertips and go <b>above</b> the cube.</li><li>Go <b>down</b>.</li><li><b>Close</b> the fingertips.</li><li><b>Lift</b> and carry it across.</li><li>Go down and <b>let go</b>.</li></ol><p>Why above first? If the hand came from the side, it would push the cube away.</p>',
       remember: 'First above, then down. Lift before you <u>move sideways</u>.',
       labTitle: 'Try it: put the cube anywhere',
       lab: '<div id="a5" class="arm-box dark"><span class="hint">Orange cube, blue target</span></div><div class="sliders"><label>x · forward<span id="a5-xv"></span><input type="range" id="a5-x" min="14" max="24" step="0.5" value="19"></label><label>y · left<span id="a5-yv"></span><input type="range" id="a5-y" min="0" max="14" step="0.5" value="8"></label></div><div class="row"><button class="go mint" id="a5-go">📦 Pick and place</button><button class="pill" id="a5-reset">↺ Put it back</button></div><ol class="steps7" id="a5-steps"></ol><p class="goal" id="a5-goal" aria-live="polite">🎯 Move the cube with the sliders. Can the robot find it every time?</p>',
       quiz: [
-        { q: 'Why does the gripper go above the cube first?', o: ['To rest the motors', 'Because that way is shorter', 'So that it doesn’t push the cube away', 'To weigh the cube'], a: 2, why: 'Coming from above, the open fingers fit around the cube.' },
-        { q: 'What must happen before the arm carries the cube across?', o: ['Close the gripper and lift', 'Open the gripper', 'Go further down', 'Turn the wrist'], a: 0, why: 'First hold it, then lift it off the table.' },
+        { q: 'Why does the fingertip go above the cube first?', o: ['To rest the motors', 'Because that way is shorter', 'So that it doesn’t push the cube away', 'To weigh the cube'], a: 2, why: 'Coming from above, the open fingertips fit around the cube.' },
+        { q: 'What must happen before the arm carries the cube across?', o: ['Close the fingertips and lift', 'Open the fingertips', 'Go further down', 'Turn the wrist'], a: 0, why: 'First hold it, then lift it off the table.' },
         { q: 'Where do robots pick and place all day long?', o: ['Only in science labs', 'In parcel centres and factories', 'Only on space stations', 'Nowhere yet'], a: 1, why: 'They sort parcels, pack food and build phones.' },
-        { q: 'What happens if the gripper is still closed when it comes down on the cube?', o: ['It picks the cube up faster', 'It bumps into the cube from above', 'The cube opens it', 'Nothing, it works the same'], a: 1, why: 'The fingers must be open so that the cube fits between them.' },
+        { q: 'What happens if the fingertips are still closed when the hand comes down on the cube?', o: ['It picks the cube up faster', 'It bumps into the cube from above', 'The cube opens it', 'Nothing, it works the same'], a: 1, why: 'The fingertips must be open so that the cube fits between them.' },
         { q: 'You move the cube with the sliders and the robot still finds it. Why?', o: ['It tries every place', 'It remembers the first place', 'The cube pulls the hand', 'It gets the new x and y and calculates new angles'], a: 3, why: 'The place goes in, and new joint angles come out. That is stage 2 at work.' },
       ],
       mission: 'Choose where the cube is, then run the whole job.', tips: ['Play it: one student is the robot with closed eyes, the others give the seven commands.', 'With a real arm, use a light 2.5 cm cube and mark its place with tape.'] },

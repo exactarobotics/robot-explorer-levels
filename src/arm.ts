@@ -14,6 +14,9 @@ export const MOTOR_INFO: Record<Motor, { n: number; name: string; key: string; e
   gripper: { n: 6, name: 'Gripper', key: 'gripper', emoji: '🤏', range: [0, 100] },
 };
 
+/** What a level calls a joint: beginners say “fingertip”, engineers say “gripper”. */
+export const jointName = (m: Motor, basic: boolean) => (basic && m === 'gripper' ? 'Fingertip' : MOTOR_INFO[m].name);
+
 export const HOME: Pose = { shoulder_pan: 0, shoulder_lift: 0, elbow_flex: 0, wrist_flex: 0, wrist_roll: 0, gripper: 20 };
 
 export const unit = (m: Motor) => (m === 'gripper' ? '%' : '°');

@@ -9,7 +9,7 @@ const make = (track: Mission['track'], letter: string) => (n: number, file: stri
 const b = make('basic', 'b'), i = make('middle', 'i');
 
 export const BASIC: Mission[] = [
-  b(1, 'b1_joints.py', '🦾', '#3b82f6', 'Wake up the joints', 'Joints', 'Choose one joint and press Run. Only that motor turns. Which parts of the arm move with it?', 'Before you press Run, point with your finger to where the gripper will go.'),
+  b(1, 'b1_joints.py', '🦾', '#3b82f6', 'Wake up the joints', 'Joints', 'Choose one joint and press Run. Only that motor turns. Which parts of the arm move with it?', 'Before you press Run, point with your finger to where the fingertip will go.'),
   b(2, 'b2_draw.py', '❤️', '#b87503', 'Draw in the air', 'Reach any point', 'Choose a <b>shape</b>. The robot draws it on an invisible wall, 25 cm in front of it. It finds the joint angles for every point by itself.', 'Draw the biggest star you can. Then make the robot draw it in 5 seconds.'),
   b(3, 'b3_waypoints.py', '📍', '#f43f5e', 'Teach me the way', 'Teach a robot', 'Choose <b>how many waypoints</b> you want. Then press Run, move the arm to each place and save it. The robot goes from point to point and draws its path.', 'Teach it to draw the first letter of your name with 5 waypoints.'),
   b(4, 'b4_paths.py', '🌊', '#0e8ba5', 'Three ways to get there', 'Paths', 'Choose the <b>path</b> and <b>how many waypoints</b>. Use ready-made points, or teach your own. The dashed line shows the plan and the blue line what the robot does.', 'Compare the distances. How much longer is the sinusoidal path than the straight one?'),

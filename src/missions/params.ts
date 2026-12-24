@@ -7,7 +7,7 @@ const num = (v: string, label: string, min: number, max: number, unit = '', step
 const pick = (v: string, label: string, ...options: [string, string | number][]): Param => ({ v, label, options });
 
 export const PARAMS: Record<string, Param[]> = {
-  b1: [pick('JOINT', 'Joint', ['🙆 Base', 'base'], ['💪 Shoulder', 'shoulder'], ['🦾 Elbow', 'elbow'], ['✋ Wrist bend', 'wrist'], ['🔄 Wrist twist', 'twist'], ['🤏 Gripper', 'gripper']), num('ANGLE', 'How far', 10, 45, '°', 5), num('TIMES', 'How often', 1, 5)],
+  b1: [pick('JOINT', 'Joint', ['🙆 Base', 'base'], ['💪 Shoulder', 'shoulder'], ['🦾 Elbow', 'elbow'], ['✋ Wrist bend', 'wrist'], ['🔄 Wrist twist', 'twist'], ['🤏 Fingertip', 'gripper']), num('ANGLE', 'How far', 10, 45, '°', 5), num('TIMES', 'How often', 1, 5)],
   b2: [pick('SHAPE', 'Shape', ['❤️ Heart', 'heart'], ['⭐ Star', 'star'], ['⚪ Circle', 'circle'], ['⬜ Square', 'square'], ['🔺 Triangle', 'triangle'], ['♾️ Infinity', 'infinity']), num('SIZE', 'Size', 3, 7, 'cm'), num('SECONDS', 'Time', 5, 20, 's')],
   b3: [num('COUNT', 'How many waypoints?', 2, 10), num('SECONDS', 'Time between them', 0.5, 5, 's', 0.5), num('ROUNDS', 'Rounds', 1, 5)],
   b4: [pick('PATH', 'Path', ['📏 Straight line', 'line'], ['🌈 Curved', 'curve'], ['🌊 Sinusoidal', 'wave']), num('COUNT', 'How many waypoints?', 2, 8), pick('POINTS', 'Who chooses them?', ['🤖 Ready-made', 'ready'], ['✋ I teach them', 'mine']), num('SPEED', 'Speed', 3, 15, 'cm/s')],

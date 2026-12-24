@@ -1,5 +1,5 @@
 // Small tools the simulations of both levels share.
-import { MOTOR_INFO, MOTORS, unit, type Motor, type Pose } from '../arm.ts';
+import { jointName, MOTOR_INFO, MOTORS, unit, type Motor, type Pose } from '../arm.ts';
 import { $, still, toast } from '../common.ts';
 import { ScreenArm, sleep, Stopped } from '../robot.ts';
 import { arm3d } from '../scene/scene.ts';
@@ -13,7 +13,7 @@ export function robot(id: string, start: Partial<Pose> = {}, look: Partial<Look>
   return { scene, arm };
 }
 /** One slider for each joint. Returns a function that shows a pose on them. */
-export function jointSliders(host: string, motors: readonly Motor[], q: Pose, changed: (m: Motor, v: number) => void, label = (m: Motor) => `${MOTOR_INFO[m].emoji} ${MOTOR_INFO[m].name}`) {
+export function jointSliders(host: string, motors: readonly Motor[], q: Pose, changed: (m: Motor, v: number) => void, label = (m: Motor) => `${MOTOR_INFO[m].emoji} ${jointName(m, true)}`) {
   $(host).innerHTML = motors.map((m) => `<label>${label(m)}<span></span><input type="range" min="${MOTOR_INFO[m].range[0]}" max="${MOTOR_INFO[m].range[1]}" value="${Math.round(q[m])}" data-m="${m}" aria-label="${MOTOR_INFO[m].name}"></label>`).join('');
   const inputs = [...$(host).querySelectorAll('input')];
   const show = (now: Pose, goal: (m: Motor) => number | undefined = () => undefined) => inputs.forEach((x) => {

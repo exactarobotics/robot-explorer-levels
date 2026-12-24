@@ -186,3 +186,4 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .code .bar.thin { padding: 6px 18px; } .code .talk { border-bottom: 0; } #codeBox { border-top: 2px solid var(--line); }
 .mission p code { background: #f1ecff; border-radius: 6px; padding: 1px 5px; font: 600 .9em var(--mono); }
 @media (max-width: 560px) { .params { grid-template-columns: minmax(0, 1fr); } }
+.jname { font-style: normal; }

@@ -17,7 +17,7 @@ def beside(x, y):
 
 cube_at(CUBE_X, CUBE_Y)
 cube, target = beside(CUBE_X, CUBE_Y), beside(*TARGET)
-print("1. above the cube, gripper open")
+print("1. above the cube, fingertips open")
 arm.go_to(*cube, SAFE, tilt=90, gripper=70, twist=0, seconds=1.6)
 print("2. down")
 arm.go_to(*cube, 1.4, tilt=90, seconds=1.2)
