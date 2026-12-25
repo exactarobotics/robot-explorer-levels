@@ -17,15 +17,20 @@ export const FLOOR = 0.8;
  *  that is calibrated a little off, or stands higher than its board, can look lower than it is. Kept on this computer. */
 export const DEEPER = [0, 3, 6, 10] as const;
 const KEY = 'so101-deeper';
-let deeper = 0;
-try { deeper = DEEPER.find((d) => String(d) === localStorage.getItem(KEY)) ?? 0; } catch { /* no storage: the usual limit */ }
-export const extraDepth = () => deeper;
-export function setExtraDepth(cm: number) {
-  deeper = DEEPER.find((d) => d === cm) ?? 0;
-  try { if (deeper) localStorage.setItem(KEY, String(deeper)); else localStorage.removeItem(KEY); } catch { /* lasts until the page closes */ }
+/** With a real leader a person drives by hand and sees the table, and the leader's own table stops their hand. */
+export const TELEOP_DEEPER = 6;
+let deeper: number | null = null, usualDepth = 0; // null: nobody has chosen, so the mission decides
+try { deeper = DEEPER.find((d) => String(d) === localStorage.getItem(KEY)) ?? null; } catch { /* no storage: the usual limit */ }
+export const extraDepth = () => deeper ?? usualDepth;
+export const depthChosen = () => deeper !== null;
+/** What the mission uses until a person chooses. */
+export function setUsualDepth(cm: number) { usualDepth = cm; }
+export function setExtraDepth(cm: number | null) {
+  deeper = DEEPER.find((d) => d === cm) ?? null;
+  try { if (deeper !== null) localStorage.setItem(KEY, String(deeper)); else localStorage.removeItem(KEY); } catch { /* lasts until the page closes */ }
 }
 /** The lowest height for this robot. The arm on the screen always keeps the usual one. */
-export const floorOf = (r: Pick<Robot, 'kind'>) => (r.kind === 'real' ? FLOOR - deeper : FLOOR);
+export const floorOf = (r: Pick<Robot, 'kind'>) => (r.kind === 'real' ? FLOOR - extraDepth() : FLOOR);
 
 export const smooth = (s: number) => s * s * s * (10 - 15 * s + 6 * s * s); // minimum jerk
 const PEAK = 1.875; // its top speed compared with constant speed

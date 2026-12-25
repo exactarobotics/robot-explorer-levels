@@ -228,7 +228,7 @@ $('save').onclick = () => doing(async () => {
   arm = await WebArm.open(bus!, `${kind} arm`);
   before = null;
   matched(false);
-  if (kind === 'follower') setExtraDepth(0); // a fresh calibration starts with the usual table limit
+  if (kind === 'follower') setExtraDepth(null); // a fresh calibration starts with the usual table limit
   go('done');
   confetti();
   toast(`🎉 The ${kind} arm is calibrated!`);

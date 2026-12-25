@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HOME, MOTORS, type Pose } from '../src/arm.ts';
 import { chain, ik } from '../src/kin.ts';
-import { extraDepth, FLOOR, RealArm, ScreenArm, setExtraDepth } from '../src/robot.ts';
+import { extraDepth, FLOOR, RealArm, ScreenArm, setExtraDepth, setUsualDepth, floorOf, TELEOP_DEEPER } from '../src/robot.ts';
 
 const low = (q: Pose) => { const c = chain(q); return Math.min(c.tip.z, c.wrist.z - 2); };
 const near: Pose = { ...HOME, ...ik({ x: 22, y: 0, z: 3 }, 80)!.q };
@@ -35,7 +35,7 @@ test('a slider moves one joint slowly, to its limit and no further', async () =>
   assert.deepEqual(MOTORS.filter((m) => web.q[m] !== HOME[m]), ['shoulder_pan']);
 });
 test('the real arm may go lower when asked, but only that far', async (t) => {
-  t.after(() => setExtraDepth(0));
+  t.after(() => setExtraDepth(null));
   setExtraDepth(500);
   assert.equal(extraDepth(), 0);
   setExtraDepth(3);
@@ -49,4 +49,13 @@ test('the real arm may go lower when asked, but only that far', async (t) => {
   screen.set(near);
   await assert.rejects(async () => { for (let i = 0; i < 300; i++) await screen.step({ shoulder_lift: screen.q.shoulder_lift + 0.3 }); }, /table/);
   assert.ok(low(screen.q) >= FLOOR - 1e-3);
+});
+test('teleoperation goes lower by itself, until a person chooses', (t) => {
+  t.after(() => { setExtraDepth(null); setUsualDepth(0); });
+  setExtraDepth(null);
+  setUsualDepth(TELEOP_DEEPER);
+  assert.equal(floorOf({ kind: 'real' }), FLOOR - TELEOP_DEEPER);
+  assert.equal(floorOf({ kind: 'screen' }), FLOOR);
+  setExtraDepth(0); // “Normal” is a choice too
+  assert.equal(floorOf({ kind: 'real' }), FLOOR);
 });

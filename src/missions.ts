@@ -10,7 +10,7 @@ import { jog } from './jog.ts';
 import { BASIC, MIDDLE, MISSIONS } from './missions/index.ts';
 import { getParam, setParam } from './missions/params.ts';
 import { mine } from './progress.ts';
-import { DEEPER, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
+import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
 import { arm3d } from './scene/scene.ts';
 import type { BallState, View } from './scene/worker.ts';
 
@@ -184,9 +184,10 @@ $('csv').onclick = () => {
 
 // ---- how low the real arm may go -------------------------------------------------------
 function depth() {
+  setUsualDepth(teleop() && leaderUsb.arm ? TELEOP_DEEPER : 0);
   $('depthBar').hidden = !usb.arm;
   $('depthBar').classList.toggle('low', extraDepth() > 0);
-  $('depthNote').textContent = extraDepth() ? `⚠️ The arm may go ${extraDepth()} cm lower than usual, so it can hit the table. Keep a hand near Stop.` : 'The arm stops just above the table. If it stops too early, calibrate it again or let it go lower.';
+  $('depthNote').textContent = extraDepth() ? `⚠️ ${depthChosen() ? 'The arm' : 'With a real leader, the follower'} may go ${extraDepth()} cm lower than usual, so it can hit the table. Move slowly and keep a hand near Stop.` : 'The arm stops just above the table. If it stops too early, calibrate it again or let it go lower.';
   document.querySelectorAll<HTMLButtonElement>('#depth button').forEach((b) => { const on = Number(b.dataset.cm) === extraDepth(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
 }
 $('depth').innerHTML = DEEPER.map((d) => `<button class="pill" data-cm="${d}">${d ? `${d} cm lower` : 'Normal'}</button>`).join('');
@@ -203,7 +204,6 @@ function robotChanged() {
   const real = !!usb.arm;
   unfollow?.();
   unfollow = real ? follow(onPose) : null;
-  depth();
   if (!real) onPose(screen.q);
   else $('wake').hidden = true;
   $('where').textContent = real ? '🔌 Your real arm' : '🖥️ On-screen arm';
@@ -357,6 +357,7 @@ function controls() {
   steer(slide);
   readParams();
   leaderChanged();
+  depth();
   $('handsNote').textContent = teleop() ? (leaderUsb.arm ? 'These follow your leader arm.' : 'Press Run, then move these. The follower copies them.') : usb.arm ? (slide ? 'Move a slider and your real arm follows, slowly. Stop with the red button or Esc.' : 'The program is moving your real arm. The sliders come back when it is done.') : slide ? 'Move the sliders to move the arm.' : 'The motors are holding the arm. The sliders come back when it relaxes.';
 }
 function boot() {
