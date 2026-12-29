@@ -5,7 +5,7 @@ import { config } from './firebase.ts';
 import { BASIC, MIDDLE } from './missions/index.ts';
 import { STAGES } from './levels/names.ts';
 import { MISSIONS as PLANAR } from './planar/missions/index.ts';
-import { missionOpen, stageLink, stageOpen } from './path.ts';
+import { backTo, missionOpen, stageLink, stageOpen } from './path.ts';
 import { keyOf, started, type Done, type Track } from './progress.ts';
 
 type Row = { key: string; emoji: string; title: string; href: string };
@@ -17,6 +17,8 @@ const ROBOTS: { robot: Track; stages: Row[]; missions: Row[]; end: string }[] = 
   { robot: 'basic', end: './#cert', missions: missions('basic', 'missions.html?m=', BASIC), stages: stages('basic', './', STAGES.basic) },
   { robot: 'middle', end: 'intermediate.html#cert', missions: missions('middle', 'missions.html?m=', MIDDLE), stages: stages('middle', 'intermediate.html', STAGES.middle) },
 ];
+/** The lesson that asked for an account. */
+const next = backTo(new URLSearchParams(location.search).get('next'), location.href);
 const cloud = () => import('./cloud.ts');
 faces();
 
@@ -52,7 +54,7 @@ function open(name: Form) {
   });
   const mail = $(name).querySelector<HTMLInputElement>('input[type=email]')!;
   if (from) mail.value = from;
-  $('pitchText').innerHTML = name === 'signup' ? 'Make a free account and I’ll <b>remember everything you do</b> here.' : 'Sign in and go on <b>where you stopped</b>.';
+  $('pitchText').innerHTML = name === 'signup' ? 'Make a free account and I’ll <b>remember everything you do</b> here.' : next ? '<b>Sign in to start learning.</b> New here? Choose <b>Sign up</b>. It’s free, and it remembers everything you do.' : 'Sign in and go on <b>where you stopped</b>.';
   history.replaceState(null, '', `#${name}`);
 }
 function doors() {
@@ -90,7 +92,7 @@ function doors() {
   };
   const stay = (f: Form) => $(f).querySelector<HTMLInputElement>('.stay')!.checked;
   const bring = (f: Form) => { const b = $(f).querySelector<HTMLElement>('.bring')!; return !b.hidden && b.querySelector('input')!.checked; };
-  const inside = () => { history.replaceState(null, '', location.pathname); location.reload(); };
+  const inside = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
   submit('signin', async () => { await (await cloud()).signIn(value('in-email').trim(), value('in-pass'), stay('signin'), bring('signin')); inside(); });
   submit('signup', async () => { await (await cloud()).signUp(value('up-name').trim() || 'Explorer', value('up-email').trim(), value('up-pass'), stay('signup'), bring('signup')); inside(); });
   submit('reset', async () => {
@@ -164,6 +166,7 @@ function mine() {
 if (!config) $('off').hidden = false;
 else {
   $('privacy').hidden = false;
-  if (user) mine();
+  if (user && next) location.replace(next);
+  else if (user) mine();
   else doors();
 }

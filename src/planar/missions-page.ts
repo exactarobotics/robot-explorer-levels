@@ -1,4 +1,5 @@
 // The planar robot's missions: a Python program on the right, the mat on the left.
+import { studyNeedsAccount } from '../account.ts';
 import { animate } from '../canvas.ts';
 import { $, account, ask, askNumber, confetti, faces, levels, news, progress, save, stopButton, toast } from '../common.ts';
 import { codeEditor } from '../editor.ts';
@@ -9,6 +10,8 @@ import { label, line, mat, paper, robot, spot } from './mat.ts';
 import { MISSIONS } from './missions/index.ts';
 import { ScreenPlanar } from './robot.ts';
 import { followPlanar, planarButton, planarUsb } from './usb.ts';
+
+studyNeedsAccount();
 
 faces();
 stopButton(() => stop());

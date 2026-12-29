@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { count, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf } from '../src/path.ts';
+import { backTo, count, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf } from '../src/path.ts';
 import { empty } from '../src/progress.ts';
 
 test('one level from start to end, in order', () => {
@@ -37,4 +37,10 @@ test('what students did before there were steps stays open', () => {
 test('a teacher opens everything, and half the questions pass', () => {
   assert.ok(missionOpen(empty(), 'middle', 11, true) && stageOpen(empty(), 'basic', 6, true));
   assert.deepEqual([4, 5, 6].map(needed), [2, 3, 3]);
+});
+test('after signing in only pages of this site are opened', () => {
+  const here = 'https://a.io/site/account.html?next=x';
+  assert.equal(backTo('./?stage=3&step=quiz', here), 'https://a.io/site/?stage=3&step=quiz');
+  assert.equal(backTo('missions.html?m=b2', here), 'https://a.io/site/missions.html?m=b2');
+  for (const bad of [null, '', 'https://evil.io/site/', '//evil.io', 'javascript:alert(1)', '../other/', '/', 'account.html?next=x']) assert.equal(backTo(bad, here), null);
 });

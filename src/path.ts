@@ -48,3 +48,10 @@ export function nextStage(p: Progress, t: Guide) {
 }
 export const home = (t: Guide) => (t === 'basic' ? './' : 'intermediate.html');
 export const stageLink = (t: Guide, n: number, step?: Step) => `${home(t)}?stage=${n}${step ? `&step=${step}` : ''}`;
+
+/** Where to go after signing in: only pages of this site, never an address somebody put in a link. */
+export function backTo(next: string | null, here: string): string | null {
+  if (!next || !URL.canParse(next, here)) return null;
+  const to = new URL(next, here), folder = new URL('./', here);
+  return to.origin === folder.origin && to.pathname.startsWith(folder.pathname) && !/\/account(\.html)?$/.test(to.pathname) ? to.href : null;
+}

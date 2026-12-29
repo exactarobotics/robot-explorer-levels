@@ -1,5 +1,6 @@
 // The missions page: a Python program on the right, the robot on the left.
 // Layout adapted from WebRobot's classroom (MIT, Copyright (c) 2026 ailab-kr contributors).
+import { studyNeedsAccount } from './account.ts';
 import { HOME, MOTORS, jointName, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
 import { $, account, askOpenAll, ask, askNumber, confetti, endSlide, faces, news, notConnected, openAll, progress, readyToMove, relaxReal, save, setOpenAll, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
@@ -14,6 +15,8 @@ import { mine } from './progress.ts';
 import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
 import { arm3d } from './scene/scene.ts';
 import type { BallState, View } from './scene/worker.ts';
+
+studyNeedsAccount();
 
 faces();
 usbButton();

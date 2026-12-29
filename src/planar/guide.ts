@@ -1,4 +1,5 @@
 // The planar robot's guide: six stages with an experiment each.
+import { studyNeedsAccount } from '../account.ts';
 import { animate } from '../canvas.ts';
 import { $, account, ask, confetti, faces, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
 import { keyOf, mine } from '../progress.ts';
@@ -8,6 +9,8 @@ import { bendOf, chain, fk, ik, ikAny, INFO, inside, JOINTS, LIMITS, LINKS, MAT,
 import { label, line, mat, paper, robot, spot } from './mat.ts';
 import { followPlanar, planarButton, planarUsb } from './usb.ts';
 import { QUIZ, WORDS } from './quiz.ts';
+
+studyNeedsAccount();
 
 const BLUE = '#2563eb', GREEN = '#0c9468', PURPLE = '#7c3aed', RED = '#e11d48';
 const onLevel: (() => void)[] = [];

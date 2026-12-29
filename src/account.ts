@@ -42,6 +42,15 @@ export function rename(name: string) {
   if (user && name && user.name !== name) { user.name = name; write(store, WHO, user); }
 }
 
+/** Studying needs an account: without one, a page sends the student to sign in and back here afterwards. */
+export const signedOut = !!config && !user;
+export function studyNeedsAccount() {
+  if (!signedOut) return;
+  document.documentElement.style.visibility = 'hidden'; // no flash of the lesson
+  const page = location.pathname.split('/').pop() || './';
+  location.replace(`account.html?next=${encodeURIComponent(page + location.search + location.hash)}`);
+}
+
 /** The "Sign in" button in the top bar, or the student's name. */
 export function accountButton() {
   const a = document.getElementById('account') as HTMLAnchorElement | null;

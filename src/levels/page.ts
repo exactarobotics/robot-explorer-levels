@@ -2,6 +2,7 @@
 // without anything is the map; ?stage=3 is one stage, one step at a time:
 // video, theory with its simulation, quiz, mission (the order is in path.ts). Structure adapted from WebRobot's
 // student guide (MIT, Copyright (c) 2026 ailab-kr contributors).
+import { signedOut, studyNeedsAccount } from '../account.ts';
 import type { Pose } from '../arm.ts';
 import { $, account, askOpenAll, confetti, faces, news, openAll, progress, save, setOpenAll, still, stopButton, toast, usbButton } from '../common.ts';
 import { BASIC, MIDDLE } from '../missions/index.ts';
@@ -32,6 +33,7 @@ export function build(level: Level, words: [string, string, string][]) {
   // links from before every stage had its own page
   const old = hash === 'robot' ? 0 : Number(/^s(\d+)$/.exec(hash)?.[1] ?? NaN);
   const here = asked !== null && /^\d+$/.test(asked) && Number(asked) <= N ? Number(asked) : asked === null && old >= 0 && old <= N ? old : null;
+  if (here !== null) studyNeedsAccount();
   const pages = [0, ...stages.map((_, i) => i + 1)];
   const title = (n: number) => (n ? names[n - 1][1] : intro.title), called = (n: number) => (n ? `Stage ${n}` : 'Start here');
 
@@ -71,6 +73,7 @@ export function build(level: Level, words: [string, string, string][]) {
       <h1>${hero.title}</h1>
       <p>${hero.text}</p>
       <div class="buttons"><a class="go sun" id="goOn" href="${stageLink(track, 0)}">Start exploring ✨</a><a class="go ghost" href="#safety">Read the safety rules first</a></div>
+      ${signedOut ? '<p class="small signin-note">👤 <b>Sign in to start.</b> <a href="account.html#signup">Make a free account</a> or <a href="account.html#signin">sign in</a>. It keeps your progress on every computer.</p>' : ''}
       <p class="small">🔌 Got an SO-101 on your desk? Choose <b>Connect my arm</b>. New arm? <a href="calibrate.html"><b>Calibrate it</b></a> first. No arm? Everything also works on screen.</p>
     </div>
     <div class="exa-stage"><div class="bubble">${hero.exa}</div><div class="arm-box" id="hero-arm"><img src="arm.webp" alt="The SO-101 follower arm: cream body, grey forearm and orange gripper" width="954" height="882"></div></div>
@@ -92,7 +95,7 @@ ${pages.map(stage).join('\n')}
       <p style="margin:18px 0 8px;font-weight:700"><label for="c-name">Name on the certificate</label></p>
       <input class="name-in" id="c-name" placeholder="Your name" maxlength="28" autocomplete="off">
       <div class="buttons" style="margin-top:14px"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
-      <p class="small">Your name and badges are kept in this browser, and in your account if you sign in. Collect all ${N} badges for the gold border.</p>
+      <p class="small">Your name and badges are kept in your account. Collect all ${N} badges for the gold border.</p>
     </div>
     <div class="cert" id="certCard"><div class="t">CERTIFICATE</div><h3>🤖 Robot Explorer</h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p></div>
   </div>
