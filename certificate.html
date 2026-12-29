@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate · Robot Explorer · Exacta Robotics</title>
+<meta name="description" content="Print the certificate of a finished Robot Explorer level.">
+<meta name="theme-color" content="#1f2638">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/common.css">
+<link rel="stylesheet" href="/src/certificate.css">
+</head>
+<body>
+<div class="tools">
+  <a id="back" href="./">← Back</a>
+  <span id="hint">Paper: A4, landscape. To keep a file, choose “Save as PDF” as the printer.</span>
+  <button id="print" hidden>🖨️ Print certificate</button>
+</div>
+<main id="sheet"></main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="/src/certificate.ts"></script>
+</body>
+</html>

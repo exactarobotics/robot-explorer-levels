@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { backTo, count, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf } from '../src/path.ts';
+import { backTo, count, finished, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf } from '../src/path.ts';
 import { empty } from '../src/progress.ts';
 
 test('one level from start to end, in order', () => {
@@ -8,6 +8,7 @@ test('one level from start to end, in order', () => {
     const p = empty(), L = t === 'basic' ? 'b' : 'i';
     for (let n = 0; n <= count(t); n++) {
       assert.equal(nextStage(p, t), n);
+      assert.equal(finished(p, t), null);
       if (n < count(t)) assert.ok(!stageOpen(p, t, n + 1), `${t} ${n + 1} is locked`);
       const steps = stepsOf(t, n);
       steps.forEach((s, i) => {
@@ -21,6 +22,7 @@ test('one level from start to end, in order', () => {
       assert.ok(stageDone(p, t, n));
     }
     assert.equal(nextStage(p, t), null);
+    assert.equal(finished(p, t), 1);
   }
 });
 test('the last Intermediate stage has no mission, and the start has no quiz', () => {
@@ -43,4 +45,9 @@ test('after signing in only pages of this site are opened', () => {
   assert.equal(backTo('./?stage=3&step=quiz', here), 'https://a.io/site/?stage=3&step=quiz');
   assert.equal(backTo('missions.html?m=b2', here), 'https://a.io/site/missions.html?m=b2');
   for (const bad of [null, '', 'https://evil.io/site/', '//evil.io', 'javascript:alert(1)', '../other/', '/', 'account.html?next=x']) assert.equal(backTo(bad, here), null);
+});
+test('the planar certificate needs its six badges, and shows the day of the last one', () => {
+  const badges: Record<string, number> = { p1: 5, p2: 9, p3: 7, p4: 1, p5: 1, b1: 99 };
+  assert.equal(finished({ ...empty(), badges }, 'planar'), null);
+  assert.equal(finished({ ...empty(), badges: { ...badges, p6: 8 } }, 'planar'), 9);
 });

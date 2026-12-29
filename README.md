@@ -26,6 +26,10 @@ Open [`src/videos.ts`](src/videos.ts). Every video has one line. Put the link be
 
 For a file of your own, put it in `public/videos/` and write `'videos/my-file.mp4'` (GitHub takes files up to 100 MB). Until a line has a link, the page shows a "Video coming soon" box there. You can edit the file on github.com: the site updates by itself a few minutes after you save.
 
+## Your logo on the certificate
+
+Students print an A4 certificate (`certificate.html`) when every stage of a level is finished, with its missions. Put your logo in `public/` and write its file name in `LOGO` at the top of [`src/certificate.ts`](src/certificate.ts).
+
 ## Change the lessons
 
 | What | Where |

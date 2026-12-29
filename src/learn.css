@@ -168,10 +168,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .brand { font-size: 0; gap: 0; } .top .wrap { gap: 8px; }
   .levels button { padding: 5px 9px; font-size: 13px; } .badges { padding: 4px 9px; font-size: 13.5px; }
 }
-@media print {
-  body { background: #fff; } body * { visibility: hidden; }
-  .cert, .cert * { visibility: visible; } .cert { position: fixed; left: 5%; right: 5%; top: 10%; box-shadow: none; }
-}
 @media (prefers-reduced-motion: reduce) { .exa, .exa .eye, .exa .arm-wave { animation: none; } html { scroll-behavior: auto; } }
 
 /* ---- our additions ---- */

@@ -2,6 +2,7 @@
 import { studyNeedsAccount } from '../account.ts';
 import { animate } from '../canvas.ts';
 import { $, account, ask, confetti, faces, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
+import { finished } from '../path.ts';
 import { keyOf, mine } from '../progress.ts';
 import { flips, quizzes } from '../quizzes.ts';
 import { smooth, Stopped } from '../robot.ts';
@@ -42,6 +43,9 @@ const count = () => mine(progress.badges, 'planar');
 function showBadges() {
   const n = count(), has = (s: string | number) => !!progress.badges[`p${s}`];
   $('badgeCount').textContent = String(n);
+  $('c-date').textContent = new Date(finished(progress, 'planar') ?? Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  $<HTMLButtonElement>('c-print').disabled = n < 6;
+  $('c-print').textContent = n < 6 ? '🔒 Print certificate' : '🖨️ Print certificate';
   document.querySelectorAll<HTMLElement>('.node[data-s]').forEach((a) => a.classList.toggle('done', has(a.dataset.s!)));
   $('c-stamps').textContent = [1, 2, 3, 4, 5, 6].map((s) => (has(s) ? '🏅' : '⚪')).join('');
   $('c-text').textContent = n === 6 ? 'completed all six stages of the Planar Robot guide.' : `has earned ${n} of 6 badges in the Planar Robot guide.`;
@@ -55,7 +59,7 @@ function earn(stage: number) {
   showBadges();
   confetti();
   const n = count();
-  toast(n === 6 ? '🏆 All six badges! Your certificate has its gold border.' : `🏅 Stage ${stage} badge earned (${n}/6)`);
+  toast(n === 6 ? '🏆 All six badges! Your certificate is ready to print.' : `🏅 Stage ${stage} badge earned (${n}/6)`);
 }
 showBadges();
 const nameIn = $<HTMLInputElement>('c-name');
@@ -68,8 +72,7 @@ news.addEventListener('progress', () => {
   showName();
   showBadges();
 });
-$('c-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-$('c-print').onclick = () => print();
+$('c-print').onclick = () => { location.href = 'certificate.html?level=planar&print'; };
 quizzes(QUIZ, earn);
 flips(WORDS);
 

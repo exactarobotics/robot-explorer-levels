@@ -55,3 +55,13 @@ export function backTo(next: string | null, here: string): string | null {
   const to = new URL(next, here), folder = new URL('./', here);
   return to.origin === folder.origin && to.pathname.startsWith(folder.pathname) && !/\/account(\.html)?$/.test(to.pathname) ? to.href : null;
 }
+
+/** The certificates. The planar robot has no locked steps: its six quizzes finish it. */
+export type Certified = Guide | 'planar';
+/** When a level was finished, or null if something is still missing. */
+export function finished(p: Progress, t: Certified): number | null {
+  if (t === 'planar' ? [1, 2, 3, 4, 5, 6].some((n) => !p.badges[keyOf(t, n)]) : nextStage(p, t) !== null) return null;
+  const own = (d: Progress['badges']) => Object.entries(d).filter(([k, v]) => k.startsWith(keyOf(t, 1)[0]) && typeof v === 'number').map(([, v]) => v as number);
+  const days = t === 'planar' ? own(p.badges) : [...own(p.badges), ...own(p.stars)];
+  return days.length ? Math.max(...days) : Date.now(); // from before the site kept dates
+}

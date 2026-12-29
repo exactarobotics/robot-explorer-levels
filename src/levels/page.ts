@@ -6,7 +6,7 @@ import { signedOut, studyNeedsAccount } from '../account.ts';
 import type { Pose } from '../arm.ts';
 import { $, account, askOpenAll, confetti, faces, news, openAll, progress, save, setOpenAll, still, stopButton, toast, usbButton } from '../common.ts';
 import { BASIC, MIDDLE } from '../missions/index.ts';
-import { done, home, missionOpen, needed, nextStage, nextStep, stageDone, stageLink, stageOpen, stepKey, stepOpen, stepsOf, type Step } from '../path.ts';
+import { done, finished, home, missionOpen, needed, nextStage, nextStep, stageDone, stageLink, stageOpen, stepKey, stepOpen, stepsOf, type Step } from '../path.ts';
 import { keyOf, mine } from '../progress.ts';
 import { flips, scoredQuizzes, type Question } from '../quizzes.ts';
 import { usb } from '../robot.ts';
@@ -95,7 +95,7 @@ ${pages.map(stage).join('\n')}
       <p style="margin:18px 0 8px;font-weight:700"><label for="c-name">Name on the certificate</label></p>
       <input class="name-in" id="c-name" placeholder="Your name" maxlength="28" autocomplete="off">
       <div class="buttons" style="margin-top:14px"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
-      <p class="small">Your name and badges are kept in your account. Collect all ${N} badges for the gold border.</p>
+      <p class="small">Your name and badges are kept in your account. <span id="c-hint"></span></p>
     </div>
     <div class="cert" id="certCard"><div class="t">CERTIFICATE</div><h3>🤖 Robot Explorer</h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p></div>
   </div>
@@ -251,20 +251,24 @@ ${pages.map(stage).join('\n')}
 
   const show = () => {
     const n = mine(progress.badges, track);
+    const ready = finished(progress, track) !== null;
     $('badgeCount').textContent = String(n);
+    $('c-date').textContent = new Date(finished(progress, track) ?? Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    $<HTMLButtonElement>('c-print').disabled = !ready;
+    $('c-print').textContent = ready ? '🖨️ Print certificate' : '🔒 Print certificate';
+    $('c-hint').textContent = ready ? 'Your certificate is ready: one A4 page, landscape.' : `Finish all ${N} stages, with their missions, to print your certificate.`;
     map();
     lesson();
     $('c-stamps').textContent = stages.map((_, i) => (progress.badges[key(i + 1)] ? '🏅' : '⚪')).join('');
-    $('c-text').textContent = n === N ? `completed all ${N} stages of the ${level.cert}.` : `has earned ${n} of ${N} badges in the ${level.cert}.`;
-    $('certCard').style.boxShadow = n === N ? '8px 8px 0 #f59e0b, 0 0 0 6px #fde68a' : '';
+    $('c-text').textContent = ready ? `completed all ${N} stages of the ${level.cert}.` : `has earned ${n} of ${N} badges in the ${level.cert}.`;
+    $('certCard').style.boxShadow = ready ? '8px 8px 0 #f59e0b, 0 0 0 6px #fde68a' : '';
   };
   const name = $<HTMLInputElement>('c-name');
   const showName = () => { $('c-show').textContent = progress.name || 'Explorer'; };
   name.value = progress.name;
   name.oninput = () => { progress.name = name.value.trim(); showName(); save(); };
   news.addEventListener('progress', () => { if (document.activeElement !== name) name.value = progress.name; showName(); show(); });
-  $('c-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('c-print').onclick = () => print();
+  $('c-print').onclick = () => { location.href = `certificate.html?level=${track}&print`; };
   show();
   showName();
   if (box && step) history.replaceState(null, '', stageLink(track, here!, step));
@@ -274,8 +278,7 @@ ${pages.map(stage).join('\n')}
     save();
     show();
     confetti();
-    const have = mine(progress.badges, track);
-    toast(have === N ? `🏆 All ${N} badges! Your certificate has its gold border.` : `🏅 Stage ${n} badge earned. ${all.some((m) => m.key === key(n)) ? 'The mission is open!' : ''}`, 4000);
+    toast(finished(progress, track) !== null ? '🏆 All stages finished! Your certificate is ready to print.' : `🏅 Stage ${n} badge earned. ${all.some((m) => m.key === key(n)) ? 'The mission is open!' : ''}`, 4000);
   });
 
   // ---- the hero: our follower waves ----
