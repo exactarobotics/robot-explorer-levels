@@ -71,9 +71,6 @@ main { max-width: 1500px; margin: 16px auto 24px; padding: 0 18px; display: grid
 #viewBanner { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); z-index: 2; min-width: 230px; max-width: 90%; text-align: center; background: #fffaf2; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 8px 18px 10px; box-shadow: 4px 4px 0 var(--ink); }
 #viewBanner .t { font-size: 13px; font-weight: 800; color: var(--dim); } #viewBanner .b { font-size: 26px; font-weight: 900; line-height: 1.25; } #viewBanner .s { font-size: 13px; color: var(--dim); font-weight: 600; }
 #viewBanner .t:empty, #viewBanner .s:empty { display: none; }
-.wake { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1e3a6bf2, #0b1220f8); color: #fff; padding: 20px; text-align: center; }
-.wake h2 { margin: 8px 0 4px; font-size: 26px; font-weight: 900; letter-spacing: -0.03em; }
-.wake p { margin: 0 0 18px; color: #cbd5e1; font-weight: 600; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 460px; margin: 0 auto; }
 .choice { border: 3px solid #fff; background: #ffffff12; border-radius: 20px; padding: 16px 12px; color: #fff; font-weight: 800; font-size: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .1s, background .2s; }
 .choice:hover { transform: translateY(-3px); background: #ffffff22; } .choice .e { font-size: 36px; } .choice small { font-weight: 600; color: #cbd5e1; font-size: 13px; }
@@ -139,10 +136,9 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; }
   .top .brand small, .top .hide-sm { display: none; }
 }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-/* a phone: the top bar wraps instead of pushing the page sideways; the wake-up choices scroll */
+/* a phone: the top bar wraps instead of pushing the page sideways */
 @media (max-width: 560px) {
   .brand { font-size: 0; gap: 0; } .top .in { gap: 6px; padding: 6px 10px; height: auto; min-height: 62px; flex-wrap: wrap; }
-  .wake { overflow: auto; }
   .levels button { padding: 5px 8px; font-size: 12.5px; } .pill { padding: 4px 9px; font-size: 12.5px; }
   .choices { grid-template-columns: 1fr; } .sliders { grid-template-columns: 1fr; }
 }
@@ -169,8 +165,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) { .exa-bob { animation: none; } }
 #teach { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; display: grid; justify-items: center; gap: 8px; }
 #teach span { background: #0b1220d0; color: #fff; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 3px 14px; white-space: nowrap; }
-#leaderBar { display: flex; align-items: center; gap: 10px; margin-top: 12px; background: #ecfeff; border: 2px solid #67cfe0; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; font-weight: 600; }
-#leaderText { flex: 1; } #leaderBar .btn { font-size: 14px; padding: 7px 12px; }
 
 #depthBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; background: #f6faf7; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 14.5px; }
 #depthBar[hidden] { display: none; }
@@ -193,3 +187,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .mission p code { background: #f1ecff; border-radius: 6px; padding: 1px 5px; font: 600 .9em var(--mono); }
 @media (max-width: 560px) { .params { grid-template-columns: minmax(0, 1fr); } }
 .jname { font-style: normal; }
+
+/* ---- the robot first: a big box before the mission, a small bar above it afterwards ---- */
+.connect, .closed { max-width: 1500px; margin: 16px auto 0; padding: 0 18px; } .connect .card { padding: 10px 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 26px; } .link { flex: 1 1 380px; min-width: 0; display: flex; align-items: center; gap: 12px; } .link .e { font-size: 24px; } .link .t { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.4; } .link .t b { margin-right: 8px; } .link .t small { display: none; color: var(--dim); font-weight: 600; font-size: 14px; }
+.link .btn { font-size: 14.5px; padding: 8px 14px; } :is(.link, .closed, #exa) .btn.sun { color: var(--ink); } .link .btn:disabled { opacity: .6; }
+.connect:not(.setup) :is(.intro, .screen, .foot2) { display: none; }
+.setup .card { max-width: 860px; margin: 0 auto; padding: 22px 28px; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.setup .intro .kick { font: 800 12.5px var(--mono); color: var(--c); letter-spacing: .06em; } .setup h1 { margin: 2px 0 4px; font-size: 30px; letter-spacing: -.03em; line-height: 1.2; } .setup .intro p { margin: 0 0 14px; color: var(--dim); }
+.setup .links { flex-direction: column; gap: 10px; } .setup .link { flex: none; border: 2px solid var(--line); border-radius: 18px; padding: 12px 16px; } .setup .link .e { font-size: 34px; } .setup .link .t b { display: block; font-size: 17px; } .setup .link .t small { display: inline; } .setup .link .btn { font-size: 16px; padding: 11px 18px; }
+.setup .link:not(.screen) { background: #fff8e6; border-color: #f5cf7a; }
+.setup .foot2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; } .setup .foot2 a { font-weight: 700; } .setup .foot2 .btn { font-size: 17px; } .setup .foot2 .btn:disabled { opacity: .45; filter: grayscale(1); }
+.closed .card { max-width: 700px; margin: 24px auto 60px; text-align: center; padding: 40px 24px; } .closed .em { font-size: 60px; line-height: 1; } .closed h1 { margin: 12px 0 6px; font-size: 30px; letter-spacing: -.03em; line-height: 1.2; } .closed p { margin: 0 0 20px; color: var(--dim); font-size: 17px; } a.btn { text-decoration: none; }
+.linky { border: 0; background: none; color: var(--dim); text-decoration: underline; font-size: 14.5px; margin-top: 20px; padding: 6px; }
+.node.locked .dot { filter: grayscale(1); opacity: .55; box-shadow: none; } .node.locked .dot::before { content: "🔒"; position: absolute; right: -8px; bottom: -6px; font-size: 17px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#exa .btn { margin-top: 10px; font-size: 15px; padding: 9px 16px; }
+@media (max-width: 700px) { .connect, .closed { padding: 0 10px; } .connecting .map { display: none; } .setup .card { padding: 16px; } .setup h1 { font-size: 25px; } .link { flex-wrap: wrap; } .link .btn { width: 100%; } .link { flex-basis: 100%; } .setup .foot2 .btn { width: 100%; } }

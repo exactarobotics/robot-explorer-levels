@@ -234,3 +234,34 @@ canvas.pixels { image-rendering: pixelated; aspect-ratio: 4 / 3; background: #0b
 .quiz { scroll-margin-top: 76px; }
 .quiz .opts button:disabled { opacity: .55; cursor: default; transform: none; }
 .quiz-end { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 40px; border-top: 2px dashed var(--line); padding-top: 12px; font-weight: 600; }
+
+/* ---- one stage on its own page: the steps, one at a time ---- */
+#app [hidden] { display: none !important; }
+.lesson { margin: 18px 0 40px; }
+.crumbs { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: var(--dim); margin-bottom: 12px; } .crumbs a { text-decoration: none; }
+.lesson .stage-head { margin-bottom: 14px; } .lesson .stage-head .big { width: 58px; height: 58px; font-size: 30px; border-radius: 18px; }
+.lesson .stage-head h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+.path { list-style: none; display: flex; gap: 10px; margin: 0 0 18px; padding: 0; } .path li { flex: 1; min-width: 0; }
+.path button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--paper); border: 2.5px solid var(--line); border-radius: 16px; padding: 8px 10px; color: var(--ink); font-size: 16px; }
+.path .mark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--mono); background: #f1e6d4; color: var(--dim); } .path .mark::before { content: attr(data-n); }
+.path .done .mark { background: #047857; color: #fff; } .path .done .mark::before { content: "✓"; }
+.path .locked { color: var(--dim); background: #f7f0e4; cursor: not-allowed; } .path .locked .mark { background: none; } .path .locked .mark::before { content: "🔒"; } .path .locked .e { opacity: .45; }
+.path .on { border-color: var(--ink); background: color-mix(in srgb, var(--c) 16%, #fff); box-shadow: 0 4px 0 var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.panel:focus { outline: none; } .panel .lead { margin-bottom: 12px; font-size: 17px; }
+/* the whole video and its Next button fit in the first window */
+.lesson .video.file, .lesson .video.on { width: min(100%, (100vh - 456px) * 16 / 9); min-width: min(100%, 560px); margin-inline: auto; } .lesson .video figcaption { display: none; }
+.onward { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-top: 18px; padding: 12px 0; background: linear-gradient(#fff7ec00, var(--bg) 14px); }
+.onward .todo { flex: 1 1 240px; font-weight: 700; color: var(--dim); font-size: 15.5px; } .onward .go { font-size: 17px; padding: 12px 22px; color: var(--ink); } .onward .go:disabled { background: #e6dcc9; box-shadow: 0 4px 0 #d3c6ad; filter: none; opacity: 1; color: #6b6351; }
+.quiz .rule-line { margin: -4px 0 18px; color: var(--dim); font-size: 15.5px; } .quiz-end.fail { color: #9f1239; }
+.mission.big { flex-direction: row; align-items: center; gap: 24px; padding: 34px; } .mission.big .em, .closed .em { font-size: 64px; line-height: 1; } .mission.big h2 { margin: 2px 0 8px; font-size: 30px; letter-spacing: -.03em; line-height: 1.2; } .mission.big p { margin: 0; font-size: 17.5px; } .mission.big p.small { margin-top: 12px; font-size: 15px; } .mission.big .no { font: 800 13px var(--mono); color: var(--c); letter-spacing: .08em; }
+.closed { text-align: center; padding: 50px 24px; } .closed h1 { margin: 12px 0 6px; font-size: 32px; letter-spacing: -.03em; line-height: 1.2; } .closed p { margin: 0 0 22px; color: var(--dim); font-size: 18px; } .closed .buttons { justify-content: center; }
+.linky { border: 0; background: none; color: var(--dim); text-decoration: underline; font-size: 14.5px; margin-top: 24px; padding: 6px; }
+.map .nodes.n6 { grid-template-columns: repeat(8, 1fr); } .map .nodes.n12 { grid-template-columns: repeat(7, 1fr); }
+.node .state { font-size: 12.5px; font-weight: 700; color: var(--dim); } .node.locked .dot { filter: grayscale(1); opacity: .5; box-shadow: none; } .node.now .state { background: var(--sun); color: var(--ink); border-radius: 999px; padding: 2px 10px; } .node.now .dot { box-shadow: 0 5px 0 var(--c), 0 0 0 6px #fde68a; }
+.map .teach-open { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; padding-top: 12px; border-top: 2px dashed var(--line); font-size: 14.5px; } .teach-open .pill { font-size: 14px; padding: 4px 13px; }
+@media (max-width: 900px) { .map .nodes.n6, .map .nodes.n12 { grid-template-columns: repeat(3, 1fr); row-gap: 16px; } .hero { padding-top: 24px; } }
+@media (max-width: 560px) {
+  .path { gap: 6px; } .path button { flex-direction: column; gap: 2px; padding: 7px 2px; font-size: 13px; } .path .e { display: none; }
+  .mission.big { flex-direction: column; align-items: flex-start; padding: 22px 18px; } .onward .go { width: 100%; justify-content: center; } .onward .todo { flex-basis: 100%; }
+}

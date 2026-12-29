@@ -1,5 +1,6 @@
 // The quizzes and word cards of both guides.
 import { $, progress } from './common.ts';
+import { needed } from './path.ts';
 
 export type Question = { q: string; o: string[]; a: number; why: string };
 
@@ -25,44 +26,41 @@ export function quizzes(all: Question[][], earn: (stage: number) => void) {
     });
   });
 }
-/** Basic and Intermediate: answers in a new order each time, a score for the first tries, and another go. */
-export function scoredQuizzes(all: Question[][], earn: (stage: number) => void) {
+/** Basic and Intermediate: one answer for each question, in a new order each time. `passed(stage)` is called when enough were right. */
+export function scoredQuizzes(all: Question[][], passed: (stage: number) => void) {
   const mixed = <T>(list: T[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   document.querySelectorAll<HTMLElement>('.quiz').forEach((box) => {
-    const stage = Number(box.dataset.stage), items = all[stage - 1], list = document.createElement('div'), end = document.createElement('div');
+    const stage = Number(box.dataset.stage), items = all[stage - 1], enough = needed(items.length), list = document.createElement('div'), end = document.createElement('div');
     end.className = 'quiz-end';
     end.innerHTML = '<span aria-live="polite"></span><button class="pill" hidden>↺ Try again</button>';
     box.append(list, end);
     const score = end.querySelector('span')!, again = end.querySelector('button')!;
     function start() {
-      let solved = 0, first = 0;
+      let answered = 0, right = 0;
+      const reveal: (() => void)[] = [];
       const show = () => {
-        const done = solved === items.length;
-        again.hidden = !done;
-        score.innerHTML = !done ? `${solved} of ${items.length} solved` : `${first === items.length ? '🌟 <b>Perfect!</b>' : '🎉 <b>Solved!</b>'} ${first} of ${items.length} right at the first try.`;
+        const over = answered === items.length, ok = right >= enough;
+        again.hidden = !over;
+        end.classList.toggle('fail', over && !ok);
+        score.innerHTML = !over ? `${answered} of ${items.length} answered` : ok ? `${right === items.length ? '🌟 <b>Perfect!</b>' : '🎉 <b>Passed!</b>'} ${right} of ${items.length} right.` : `<b>${right} of ${items.length} right.</b> You need ${enough}. Look at the theory once more, then try again.`;
       };
       list.replaceChildren(...items.map((item, n) => {
         const div = document.createElement('div');
-        let missed = false;
         div.className = 'q';
         div.innerHTML = `<b>Q${n + 1}. ${item.q}</b><div class="opts">${mixed(item.o.map((text, i) => ({ text, i }))).map(({ text, i }, k) => `<button data-i="${i}">${'ABCD'[k]}. ${text}</button>`).join('')}</div><div class="why" aria-live="polite"></div>`;
-        const buttons = [...div.querySelectorAll('button')], why = div.querySelector('.why')!;
+        const buttons = [...div.querySelectorAll('button')], why = div.querySelector('.why')!, answer = buttons.find((b) => Number(b.dataset.i) === item.a)!;
         buttons.forEach((b) => (b.onclick = () => {
-          if (Number(b.dataset.i) !== item.a) {
-            missed = true;
-            b.classList.add('wrong');
-            b.setAttribute('aria-disabled', 'true');
-            why.textContent = '❌ Not quite. Look at the theory above and try another answer.';
-            return;
-          }
-          if (b.classList.contains('right')) return;
-          b.classList.add('right');
-          buttons.forEach((x) => { if (x !== b) { x.classList.remove('wrong'); x.disabled = true; } });
-          why.textContent = `✅ Correct. ${item.why}`;
-          solved++;
-          if (!missed) first++;
+          const ok = b === answer;
+          b.classList.add(ok ? 'right' : 'wrong');
+          buttons.forEach((x) => { if (x !== b) x.disabled = true; x.onclick = null; });
+          b.setAttribute('aria-disabled', 'true');
+          why.textContent = ok ? `✅ Correct. ${item.why}` : '❌ Not quite.';
+          // the right answer to a missed question only shows once the quiz is passed
+          if (!ok) reveal.push(() => { answer.classList.add('right'); why.textContent = `❌ Not quite. ${item.why}`; });
+          answered++;
+          if (ok) right++;
           show();
-          if (solved === items.length) earn(stage);
+          if (answered === items.length && right >= enough) { reveal.forEach((f) => f()); passed(stage); }
         }));
         return div;
       }));

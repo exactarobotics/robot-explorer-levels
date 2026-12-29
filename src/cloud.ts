@@ -41,7 +41,7 @@ export async function signIn(email: string, password: string, stay: boolean, bri
   await persist(stay);
   const { user: u } = await signInWithEmailAndPassword(auth, email, password);
   const there = (await fetchProgress(u.uid)) ?? empty(), g = guest();
-  const p = bring ? { ...there, badges: both(there.badges, g.badges), stars: both(there.stars, g.stars), code: { ...g.code, ...there.code } } : there;
+  const p = bring ? { ...there, badges: both(there.badges, g.badges), stars: both(there.stars, g.stars), steps: both(there.steps, g.steps), code: { ...g.code, ...there.code } } : there;
   enter({ uid: u.uid, name: there.name || 'Explorer' }, stay, p, there);
   if (bring) clearGuest();
 }

@@ -31,6 +31,8 @@ export const VIDEOS: Record<string, string> = {
   'middle-12': 'videos/the-road-ahead.mp4', //    Gazebo, RViz and other advanced topics
 };
 
+import { WATCHED } from './path.ts';
+
 /** What to show for a link: a YouTube video, a file, or nothing yet. */
 export function source(link: string): { kind: 'youtube' | 'file'; src: string } | null {
   const url = link.trim();
@@ -45,6 +47,26 @@ export function videoBox(key: string, title: string, about: string) {
   if (!v) return `<div class="video soon" data-video="${key}"><span class="play" aria-hidden="true">🎬</span>${words}<span class="tagsoon">Video coming soon</span></div>`;
   if (v.kind === 'file') return `<figure class="video file" data-video="${key}"><video controls preload="metadata" playsinline src="${v.src}"></video><figcaption>${words}</figcaption></figure>`;
   return `<button class="video" data-video="${key}" data-src="${v.src}" aria-label="Play the video: ${title}"><span class="play" aria-hidden="true">▶</span>${words}</button>`;
+}
+/** Calls `seen` when a video was watched, and `broken` when it can't be. */
+export function watchVideo(box: HTMLElement, seen: () => void, broken: () => void) {
+  const v = box.querySelector('video');
+  if (!v) { // YouTube doesn't tell how much was played; a missing video can't be watched
+    if (box.matches('button')) box.addEventListener('click', seen);
+    else broken();
+    return;
+  }
+  const look = () => {
+    let sum = 0;
+    for (let i = 0; i < v.played.length; i++) sum += v.played.end(i) - v.played.start(i);
+    if (v.duration > 0 && sum >= v.duration * WATCHED) { v.removeEventListener('timeupdate', look); seen(); }
+  };
+  v.addEventListener('timeupdate', look);
+  v.addEventListener('ended', () => { look(); if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined); });
+  v.addEventListener('error', broken);
+  if (v.error) broken();
+  // blocked or very slow networks: no picture after a while
+  setTimeout(() => { if (!v.readyState) broken(); }, 15000);
 }
 export function playVideos() {
   document.querySelectorAll<HTMLElement>('button.video').forEach((b) => (b.onclick = () => {

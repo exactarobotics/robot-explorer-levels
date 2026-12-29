@@ -7,7 +7,14 @@ A website for students of 14 to 18 who learn robotics with an SO-101 robot arm (
 - **🌳 Advanced**: coming soon.
 - **📐 Planar robot**: the flat three-joint robot, with its own guide and missions.
 
-Each stage has a video, theory, a simulation, a quiz (five questions, all solved earns the badge) and a mission.
+Every stage has its own page (`?stage=3`) with four steps, one after the other: video → theory with a simulation → quiz → mission. A finished stage opens the next one.
+
+- The video counts when 90% of it was played. Skipping ahead doesn't count. If it can't be loaded, the student can go on.
+- The quiz has five questions, and the first answer counts. Half of them right (three) earns the badge and opens the mission. Students can try again as often as they like.
+- The mission page starts with connecting the follower, and the leader where a mission uses one. The on-screen arm does every mission too.
+- **Teachers** can open all stages on a computer: *Open all stages*, under the map on a level's first page. The locks guide students. They are not protection against someone who really wants to skip.
+
+These rules are in [`src/path.ts`](src/path.ts).
 
 ## Add your videos
 

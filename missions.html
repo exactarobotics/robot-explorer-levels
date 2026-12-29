@@ -29,13 +29,28 @@
 </div></div>
 
 <nav class="map" aria-label="Mission map"><div class="box">
-  <div class="title">🗺️ Mission map<small>Pick any mission</small></div>
+  <div class="title">🗺️ Mission map<small>A mission opens after its quiz</small></div>
   <div class="nodes" id="nodes"></div>
 </div></nav>
 
-<main>
+<section class="closed" id="closed" hidden><div class="card">
+  <div class="em" aria-hidden="true">🔒</div><h1 id="closedTitle"></h1><p id="closedText"></p>
+  <a class="btn sun" id="closedGo"></a><br><button class="linky" id="openHere">👩‍🏫 I’m a teacher: open all stages</button>
+</div></section>
+
+<section class="connect setup" id="connect" aria-labelledby="connectTitle"><div class="card">
+  <div class="intro"><div class="kick" id="connectFor"></div><h1 id="connectTitle">First, connect your robot</h1><p id="connectText"></p></div>
+  <div class="links">
+    <div class="link" id="followerBar"><span class="e" aria-hidden="true">🦾</span><div class="t"><b>Follower <small>the arm that works</small></b><span id="where"></span></div><button class="btn sun" id="followerUsb"></button></div>
+    <div class="link" id="leaderBar" hidden><span class="e" aria-hidden="true">🎮</span><div class="t"><b>Leader <small>the arm with the handle and trigger</small></b><span id="leaderText"></span></div><button class="btn sun" id="leaderUsb"></button></div>
+    <div class="link screen" id="screenBar"><span class="e" aria-hidden="true">🖥️</span><div class="t"><b>No robot here?</b><span>The on-screen arm does every mission too.</span></div><button class="btn soft" id="useScreen">Use the on-screen arm</button></div>
+  </div>
+  <div class="foot2"><a href="calibrate.html">📐 New arm? Calibrate it first</a><button class="btn go" id="begin" disabled>Start the mission →</button></div>
+</div></section>
+
+<main id="work" hidden>
   <section class="card stage">
-    <div class="head"><h3>🤖 Robot stage</h3><span class="sp"></span><span class="pill" id="where">On-screen arm</span></div>
+    <div class="head"><h3>🤖 Robot stage</h3></div>
     <div id="viewWrap">
       <div id="view" class="arm-box"></div>
       <div id="tip">tip</div>
@@ -47,20 +62,8 @@
       </div>
       <div id="teach" hidden><span>✋ Move the arm, then press</span><button class="btn sun" id="teachSave"></button></div>
       <div id="viewBanner" hidden role="status"><div class="b"></div><div class="s"></div></div>
-      <div class="wake" id="wake">
-        <div>
-          <h2>Which robot will you use?</h2>
-          <p>You can switch at any time.</p>
-          <div class="choices">
-            <button class="choice main" id="useScreen"><span class="e" aria-hidden="true">🖥️</span>On-screen arm<small>No robot needed</small></button>
-            <button class="choice" id="useReal"><span class="e" aria-hidden="true">🔌</span>My real arm (USB)<small>With a teacher or adult</small></button>
-          </div>
-          <p style="margin:14px 0 0"><a href="calibrate.html" style="color:#fff;font-weight:700">📐 New arm? Calibrate it first</a></p>
-        </div>
-      </div>
     </div>
     <div id="jog" hidden></div>
-    <div id="leaderBar" hidden><span aria-hidden="true">🎮</span><span id="leaderText"></span><button class="btn soft" id="leaderUsb"></button></div>
     <div id="depthBar" hidden><b id="depthTitle">🛡️ Lowest point</b><div id="depth" role="group" aria-labelledby="depthTitle"></div><span id="depthNote"></span></div>
     <details class="hands" open>
       <summary>✋ <span id="handsTitle">Move the arm</span></summary>
@@ -78,7 +81,6 @@
   <div class="side">
     <section class="card mission" id="mission"></section>
     <section class="card code">
-      <div class="params" id="params"></div>
       <div class="bar">
         <button class="btn go" id="run" disabled>▶ Run</button>
         <button class="btn stop" id="stop" disabled>■ Stop</button>
@@ -86,6 +88,7 @@
         <span class="sp" style="flex:1"></span>
         <span class="edited" id="edited" hidden>✏️ changed</span>
       </div>
+      <div class="params" id="params"></div>
       <div class="talk"><div class="face exa-face"></div><div class="bubble" id="exa" aria-live="polite"></div></div>
       <details id="codeBox"><summary>🐍 The Python program <small>your settings change it, and you can edit it yourself</small></summary>
         <div class="bar thin"><span class="file" id="fileName"></span><span class="sp" style="flex:1"></span><span class="kbd">Ctrl + Enter runs it</span></div>

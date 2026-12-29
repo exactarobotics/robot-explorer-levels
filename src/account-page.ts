@@ -1,14 +1,15 @@
 // Sign in, sign up, and "My progress".
 import { clearGuest, guest, user } from './account.ts';
-import { $, account, ask, faces, news, progress, send, toast, type Saving } from './common.ts';
+import { $, account, ask, faces, news, openAll, progress, send, toast, type Saving } from './common.ts';
 import { config } from './firebase.ts';
 import { BASIC, MIDDLE } from './missions/index.ts';
 import { STAGES } from './levels/names.ts';
 import { MISSIONS as PLANAR } from './planar/missions/index.ts';
+import { missionOpen, stageLink, stageOpen } from './path.ts';
 import { keyOf, started, type Done, type Track } from './progress.ts';
 
 type Row = { key: string; emoji: string; title: string; href: string };
-const stages = (track: Track, page: string, all: [string, string][]): Row[] => all.map(([emoji, title], i) => ({ key: keyOf(track, i + 1), emoji, title, href: `${page}#s${i + 1}` }));
+const stages = (track: Track, page: string, all: [string, string][]): Row[] => all.map(([emoji, title], i) => ({ key: keyOf(track, i + 1), emoji, title, href: track === 'planar' ? `${page}#s${i + 1}` : stageLink(track, i + 1) }));
 const missions = (track: Track, page: string, all: { n: number; emoji: string; title: string }[]): Row[] => all.map((m) => ({ key: keyOf(track, m.n), emoji: m.emoji, title: m.title, href: `${page}${track === 'planar' ? m.n : keyOf(track, m.n)}` }));
 const ROBOTS: { robot: Track; stages: Row[]; missions: Row[]; end: string }[] = [
   { robot: 'planar', end: 'planar.html#cert', missions: missions('planar', 'planar-missions.html?m=', PLANAR),
@@ -107,10 +108,12 @@ const day = (v: true | number | undefined) => (typeof v === 'number' ? new Date(
 function show() {
   $('hello').textContent = `Hi, ${progress.name || user!.name}!`;
   const { badges, stars } = progress, count = (d: Done, rows: Row[]) => rows.filter((r) => d[r.key]).length;
-  const list = (d: Done, rows: Row[]) => rows.map((r) => `<a href="${r.href}" class="${d[r.key] ? 'done' : ''}"><span class="e">${r.emoji}</span><span class="t">${r.title}</span><span class="d">${d[r.key] ? `✓ ${day(d[r.key])}` : 'Not yet'}</span></a>`).join('');
+  /** Planar stages and missions are all open. The arm's open one after the other. */
+  const locked = (key: string) => { const t = key[0] === 'b' ? 'basic' as const : key[0] === 'i' ? 'middle' as const : null; return (way: typeof stageOpen) => !!t && !way(progress, t, Number(key.slice(1)), openAll()); };
+  const list = (d: Done, rows: Row[], way: typeof stageOpen) => rows.map((r) => `<a href="${r.href}" class="${d[r.key] ? 'done' : ''}"><span class="e">${r.emoji}</span><span class="t">${r.title}</span><span class="d">${d[r.key] ? `✓ ${day(d[r.key])}` : locked(r.key)(way) ? '🔒 Locked' : 'Not yet'}</span></a>`).join('');
   for (const r of ROBOTS) {
-    $(`stages-${r.robot}`).innerHTML = list(badges, r.stages);
-    $(`missions-${r.robot}`).innerHTML = list(stars, r.missions);
+    $(`stages-${r.robot}`).innerHTML = list(badges, r.stages, stageOpen);
+    $(`missions-${r.robot}`).innerHTML = list(stars, r.missions, missionOpen);
     $(`n-${r.robot}`).textContent = `${count(badges, r.stages)} of ${r.stages.length} badges · ${count(stars, r.missions)} of ${r.missions.length} missions`;
   }
   for (const [id, d, rows] of [['badges', badges, ROBOTS.flatMap((r) => r.stages)], ['stars', stars, ROBOTS.flatMap((r) => r.missions)]] as const) {
@@ -121,7 +124,8 @@ function show() {
   // Up next: go on with the robot used last, then with the other one.
   const last = (r: (typeof ROBOTS)[0]) => Math.max(0, ...r.stages.map((x) => Number(badges[x.key] ?? 0)), ...r.missions.map((x) => Number(stars[x.key] ?? 0)));
   const order = [...ROBOTS].sort((a, b) => last(b) - last(a));
-  const todo = order.flatMap((r) => [...r.stages.filter((x) => !badges[x.key]), ...r.missions.filter((x) => !stars[x.key])])[0];
+  const todo = order.flatMap((r) => (r.robot === 'planar' ? [...r.stages.filter((x) => !badges[x.key]), ...r.missions.filter((x) => !stars[x.key])]
+    : r.stages.flatMap((x, i) => [...(badges[x.key] ? [] : [x]), ...r.missions.slice(i, i + 1).filter((m) => !stars[m.key])])))[0];
   $('next').textContent = todo ? `${todo.emoji} ${todo.title}` : 'You finished everything! 🎉';
   $<HTMLAnchorElement>('nextGo').href = todo ? todo.href : order[0].end;
   $('nextGo').textContent = todo ? 'Go on →' : '🏆 Your certificate';
