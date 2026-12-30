@@ -40,22 +40,15 @@ export function source(link: string): { kind: 'youtube' | 'file'; src: string } 
   const id = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(url)?.[1];
   return id ? { kind: 'youtube', src: `https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1` } : { kind: 'file', src: url };
 }
-const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2], SPEED = 'robot-explorer-levels.speed';
-const speedBar = `<div class="speeds" role="group" aria-label="Video speed"><span>⏩ Speed</span>${SPEEDS.map((s) => `<button type="button" data-speed="${s}" aria-pressed="${s === 1}">${s}×</button>`).join('')}</div>`;
-/** The speed buttons under each video. The choice stays for the next videos on this computer. */
-export function speedButtons() {
+const SPEED = 'robot-explorer-levels.speed';
+/** Students choose the speed in the video's own ⋮ menu. The choice stays for the next videos on this computer. */
+export function keepSpeed() {
   let speed = 1;
-  try { speed = SPEEDS.find((s) => String(s) === localStorage.getItem(SPEED)) ?? 1; } catch { /* normal speed */ }
-  document.querySelectorAll<HTMLElement>('.video.file').forEach((box) => {
-    const v = box.querySelector('video')!, all = box.querySelectorAll<HTMLButtonElement>('[data-speed]');
-    const show = () => all.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === v.playbackRate)));
-    v.addEventListener('ratechange', show); // also when it is changed in the browser's own menu
-    all.forEach((b) => (b.onclick = () => {
-      v.defaultPlaybackRate = v.playbackRate = Number(b.dataset.speed);
-      try { localStorage.setItem(SPEED, b.dataset.speed!); } catch { /* only this video */ }
-    }));
+  try { speed = Number(localStorage.getItem(SPEED)) || 1; } catch { /* normal speed */ }
+  if (speed < 0.25 || speed > 2) speed = 1;
+  document.querySelectorAll<HTMLVideoElement>('.video.file video').forEach((v) => {
     v.defaultPlaybackRate = v.playbackRate = speed;
-    show();
+    v.addEventListener('ratechange', () => { try { localStorage.setItem(SPEED, String(v.playbackRate)); } catch { /* only this video */ } });
   });
 }
 /** The box for one video. YouTube is only loaded when the student presses play. */
@@ -63,7 +56,7 @@ export function videoBox(key: string, title: string, about: string) {
   const v = source(VIDEOS[key] ?? '');
   const words = `<div><b>${title}</b><p>${about}</p></div>`;
   if (!v) return `<div class="video soon" data-video="${key}"><span class="play" aria-hidden="true">🎬</span>${words}<span class="tagsoon">Video coming soon</span></div>`;
-  if (v.kind === 'file') return `<figure class="video file" data-video="${key}"><video controls preload="metadata" playsinline src="${v.src}"></video>${speedBar}<figcaption>${words}</figcaption></figure>`;
+  if (v.kind === 'file') return `<figure class="video file" data-video="${key}"><video controls preload="metadata" playsinline src="${v.src}"></video><figcaption>${words}</figcaption></figure>`;
   return `<button class="video" data-video="${key}" data-src="${v.src}" aria-label="Play the video: ${title}"><span class="play" aria-hidden="true">▶</span>${words}</button>`;
 }
 /** Where a student is in a video: seconds never played yet, and, at the end, a way to the part that was skipped. */
