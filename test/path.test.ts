@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { backTo, count, finished, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf } from '../src/path.ts';
+import { backTo, count, finished, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf, toWatch } from '../src/path.ts';
 import { empty } from '../src/progress.ts';
 
 test('one level from start to end, in order', () => {
@@ -50,4 +50,10 @@ test('the planar certificate needs its six badges, and shows the day of the last
   const badges: Record<string, number> = { p1: 5, p2: 9, p3: 7, p4: 1, p5: 1, b1: 99 };
   assert.equal(finished({ ...empty(), badges }, 'planar'), null);
   assert.equal(finished({ ...empty(), badges: { ...badges, p6: 8 } }, 'planar'), 9);
+});
+test('30 seconds of a video open the theory, and less for a shorter video', () => {
+  assert.equal(toWatch(0, 60), 30);
+  assert.equal(toWatch(29, 200), 1);
+  assert.equal(toWatch(30, 60), 0);
+  assert.equal(toWatch(18, 20), 0);
 });

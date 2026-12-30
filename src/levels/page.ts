@@ -6,7 +6,7 @@ import { signedOut, studyNeedsAccount } from '../account.ts';
 import type { Pose } from '../arm.ts';
 import { $, account, askOpenAll, confetti, faces, news, openAll, progress, save, setOpenAll, still, stopButton, toast, usbButton } from '../common.ts';
 import { BASIC, MIDDLE } from '../missions/index.ts';
-import { done, finished, home, missionOpen, needed, nextStage, nextStep, stageDone, stageLink, stageOpen, stepKey, stepOpen, stepsOf, type Step } from '../path.ts';
+import { done, finished, home, missionOpen, needed, nextStage, nextStep, stageDone, stageLink, stageOpen, stepKey, stepOpen, stepsOf, type Step, WATCH } from '../path.ts';
 import { keyOf, mine } from '../progress.ts';
 import { flips, scoredQuizzes, type Question } from '../quizzes.ts';
 import { usb } from '../robot.ts';
@@ -141,7 +141,7 @@ ${pages.map(stage).join('\n')}
   };
 
   // ---- one stage, one step at a time ----
-  let step: Step | null = null, broken = false;
+  let step: Step | null = null, broken = false, left = WATCH;
   const box = here === null ? null : document.getElementById(here ? `s${here}` : 'robot')!;
   const can = (s: Step) => stepOpen(progress, track, here!, s, openAll());
   const lesson = () => {
@@ -188,7 +188,7 @@ ${pages.map(stage).join('\n')}
         b.hidden = false;
         b.disabled = !ok;
         b.textContent = `Next: ${STEP[after][0]} ${STEP[after][1]} →`;
-        todo.textContent = s === 'video' ? (ready ? '✅ Video watched' : broken ? 'The video can’t be played here. You can go on without it.' : 'Watch the video to the end to go on.')
+        todo.innerHTML = s === 'video' ? (ready ? '✅ The theory is open' : broken ? 'The video can’t be played here. You can go on without it.' : `Watch ${WATCH} seconds of the video to open the theory.${left < WATCH ? ` <b aria-hidden="true">${left} s to go</b>` : ''}`)
           : s === 'theory' ? (ready ? '✅ Theory done' : 'Read the theory and try the simulation. Ready for the quiz?')
           : ready ? '✅ Quiz passed' : `Answer all questions. ${needed(stages[n - 1].quiz.length)} right opens the mission.`;
         if (s === 'theory' && !n) todo.textContent = '';
@@ -222,7 +222,7 @@ ${pages.map(stage).join('\n')}
   const turn = (s: Step, remember = true) => {
     if (!can(s)) {
       const first = nextStep(progress, track, here!) ?? 'video';
-      return toast(`🔒 ${{ video: 'Watch the video', theory: 'Finish the theory', quiz: 'Pass the quiz', mission: 'Do the mission' }[first]} first.`);
+      return toast(`🔒 ${{ video: `Watch ${WATCH} seconds of the video`, theory: 'Finish the theory', quiz: 'Pass the quiz', mission: 'Do the mission' }[first]} first.`);
     }
     if (s === step) return;
     box!.querySelector('video')?.pause();
@@ -240,8 +240,8 @@ ${pages.map(stage).join('\n')}
     watchVideo(box.querySelector<HTMLElement>('[data-video]')!, () => {
       if (done(progress, track, here!, 'video')) return;
       mark('video');
-      toast('✅ Video watched. The theory is open!');
-    }, () => { broken = true; lesson(); });
+      toast('✅ The theory is open! You can watch the video to the end first.', 5000);
+    }, () => { broken = true; lesson(); }, (s) => { if (s !== left) { left = s; if (s) lesson(); } });
     addEventListener('popstate', () => { const s = new URLSearchParams(location.search).get('step') as Step; turn(stepsOf(track, here!).includes(s) ? s : 'video', false); });
   }
   const unlock = async () => { if (openAll()) setOpenAll(false); else if (await askOpenAll()) setOpenAll(true); show(); };

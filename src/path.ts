@@ -9,8 +9,10 @@ export type Step = 'video' | 'theory' | 'quiz' | 'mission';
 /** Half of the questions, right with the first answer, opens the mission. */
 export const PASS = 0.5;
 export const needed = (questions: number) => Math.ceil(questions * PASS);
-/** How much of a video has to be played. Skipping ahead doesn't count. */
-export const WATCHED = 0.9;
+/** So many seconds of a video open the theory. Skipping ahead doesn't count. */
+export const WATCH = 30;
+/** How many seconds are still to watch. A video shorter than that has to be played nearly to its end. */
+export const toWatch = (played: number, duration: number) => Math.max(0, Math.min(WATCH, duration * 0.9) - played);
 
 export const count = (t: Guide) => STAGES[t].length;
 /** Stage 0 is "Start here". It has no quiz, and the last Intermediate stage has no mission. */
