@@ -102,9 +102,19 @@ export function levels(onChange: () => void) {
   news.addEventListener('progress', () => set(progress.level));
 }
 
+/** Exa, the guide: a small robot arm that looks at the student. Its gripper points at the speech bubble. */
+const EXA = `<svg class="exa-arm" viewBox="2 1 73 62" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 61.5v-2a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v2z" fill="#1f2638" stroke="#1f2638" stroke-width="2"/>
+<path d="M20 51L11 31L28 19" fill="none" stroke="#1f2638" stroke-width="13"/><path d="M20 51L11 31L28 19" fill="none" stroke="#fff4e6" stroke-width="7.5"/>
+<circle cx="20" cy="51" r="6.5" fill="#ff6a1c" stroke="#1f2638" stroke-width="2.5"/><circle cx="20" cy="51" r="2" fill="#1f2638"/>
+<circle cx="11" cy="31" r="6" fill="#1fa04a" stroke="#1f2638" stroke-width="2.5"/><circle cx="11" cy="31" r="1.8" fill="#1f2638"/>
+<g class="exa-claw"><path d="M50 13.5L60 6.5L69.5 13" fill="none" stroke="#1f2638" stroke-width="8"/><path d="M50 13.5L60 6.5L69.5 13" fill="none" stroke="#ff6a1c" stroke-width="3.4"/></g>
+<g class="exa-claw low"><path d="M50 26.5L60 33.5L69.5 27" fill="none" stroke="#1f2638" stroke-width="8"/><path d="M50 26.5L60 33.5L69.5 27" fill="none" stroke="#ff6a1c" stroke-width="3.4"/></g>
+<rect x="22" y="5" width="30" height="30" rx="10" fill="#ff6a1c" stroke="#1f2638" stroke-width="3"/><rect x="26.5" y="10.5" width="21" height="19" rx="7.5" fill="#fff4e6"/>
+<g class="exa-eyes" fill="#1f2638"><circle cx="32.5" cy="18" r="2.9"/><circle cx="42" cy="18" r="2.9"/><g fill="#fff"><circle cx="33.5" cy="17" r="1"/><circle cx="43" cy="17" r="1"/></g></g>
+<path d="M33.5 23.5q3.75 3.5 7.5 0" fill="none" stroke="#1f2638" stroke-width="2.2"/></svg>`;
 export function faces() {
-  const face = $<HTMLTemplateElement>('exaFace').content;
-  document.querySelectorAll('.exa-face').forEach((el) => el.append(face.cloneNode(true)));
+  document.querySelectorAll('.exa-face').forEach((el) => (el.innerHTML = EXA));
 }
 
 let toastTimer = 0;

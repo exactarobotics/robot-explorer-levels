@@ -104,7 +104,7 @@ ${pages.map(stage).join('\n')}
       <div class="buttons" style="margin-top:14px"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
       <p class="small">Your name and progress are kept in your account. <span id="c-hint"></span></p>
     </div>
-    <div class="cert" id="certCard"><div class="t">CERTIFICATE <span id="c-kind"></span></div><h3><img class="logo" src="logo.svg" alt="Exacta Robotics" width="260" height="60"></h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps" role="img"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p></div>
+    <div class="cert" id="certCard"><div class="t">CERTIFICATE <span id="c-kind"></span></div><h3><img class="logo" src="logo.svg" alt="Exacta Robotics" width="260" height="60"></h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps" role="img"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🦾 · Exacta Robotics</p></div>
   </div>
 </section>
 <section class="stage" id="safety" style="--c:#f43f5e">

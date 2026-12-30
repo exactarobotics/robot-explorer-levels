@@ -118,3 +118,10 @@ body:has(.lesson:not([hidden]) .onward) .toast, body:has(#doneBar:not([hidden]))
 #doneBar { position: fixed; z-index: 80; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 18px; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; background: #fff; border: 3px solid #1f2638; border-radius: 20px; padding: 12px 18px; box-shadow: 6px 6px 0 #1f2638; font-size: 17px; } #doneBar[hidden] { display: none; }
 #cubeHint, #m9-goal { min-height: 1.5em; } #cubeHint { margin: 10px 4px 2px; padding: 9px 14px; border: 2px solid var(--line); border-radius: 12px; background: #f8fafc; font-weight: 700; } #cubeHint.ok { background: #dcfce7; border-color: #22c55e; } #cubeHint[hidden] { display: none; }
 .pbar { display: block; flex: 1; min-width: 60px; height: 12px; border-radius: 99px; background: #efe3cf; overflow: hidden; } .pbar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--c, #0c9468); transition: width .5s; } .pbar.full i { background: #0c9468; }
+/* Exa, the guide: a small robot arm that blinks and opens its gripper */
+.talk .face.exa-face { width: 74px; } @media (max-width: 560px) { .talk .face.exa-face { width: 50px; } .talk { gap: 11px; } }
+.exa-face svg { display: block; width: 100%; height: auto; overflow: visible; }
+.exa-eyes { transform-origin: 37px 18px; animation: exa-blink 4.5s infinite; } @keyframes exa-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+.exa-claw { transform-origin: 50px 13px; animation: exa-open 3s ease-in-out infinite; } .exa-claw.low { transform-origin: 50px 27px; animation-name: exa-open-low; }
+@keyframes exa-open { 50% { transform: rotate(9deg); } } @keyframes exa-open-low { 50% { transform: rotate(-9deg); } }
+@media (prefers-reduced-motion: reduce) { .exa-eyes, .exa-claw { animation: none; } }
