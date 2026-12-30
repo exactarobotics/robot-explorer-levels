@@ -11,7 +11,7 @@ import { keyOf } from '../progress.ts';
 import { flips, scoredQuizzes, type Question } from '../quizzes.ts';
 import { resume, usb } from '../robot.ts';
 import { arm3d } from '../scene/scene.ts';
-import { type Left, playVideos, videoBox, watchVideo } from '../videos.ts';
+import { type Left, playVideos, speedButtons, videoBox, watchVideo } from '../videos.ts';
 import { STAGES } from './names.ts';
 
 export interface Stage { emoji: string; color: string; kick: string; time: string; tag: string; lead: string; video: string; theory: string; remember: string; labTitle: string; lab: string; quiz: Question[]; mission?: string; tips: string[] }
@@ -120,6 +120,7 @@ ${pages.map(stage).join('\n')}
 
   faces();
   playVideos();
+  speedButtons();
   usbButton();
   resume([usb]);
   stopButton();
