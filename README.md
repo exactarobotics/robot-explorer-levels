@@ -28,9 +28,9 @@ Open [`src/videos.ts`](src/videos.ts). Every video has one line. Put the link be
 
 For a file of your own, put it in `public/videos/` and write `'videos/my-file.mp4'` (GitHub takes files up to 100 MB). Until a line has a link, the page shows a "Video coming soon" box there. You can edit the file on github.com: the site updates by itself a few minutes after you save.
 
-## Your logo on the certificate
+## The company logo and the certificate
 
-Students print an A4 certificate (`certificate.html`). It shows every stage, and says "of completion" when all of them are finished. Put your logo in `public/` and write its file name in `LOGO` at the top of [`src/certificate.ts`](src/certificate.ts).
+Students print an A4 certificate (`certificate.html`). It shows every stage, and says "of completion" when all of them are finished. The logo is `public/logo.svg` (a sharp vector version of the company logo). It is on the certificate and in the top bar of every page. `public/icon.svg` is the small picture in the browser tab.
 
 ## Change the lessons
 

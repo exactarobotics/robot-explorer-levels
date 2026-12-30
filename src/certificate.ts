@@ -7,10 +7,8 @@ import { $, account, news, progress } from './common.ts';
 import { badges, count, finished, home, levelPart, stagePart, stepPart, type Certified } from './path.ts';
 import { mine } from './progress.ts';
 
-// ⭐ YOUR LOGO GOES HERE. Put the file in the folder public/ and its name between
-// the quotes, for example 'exacta-logo.svg' or 'exacta-logo.png' (without a
-// background). Until then the certificate shows the company's name in letters.
-const LOGO = '';
+// The company logo: the file public/logo.svg (also in the top bar of every page).
+const LOGO = 'logo.svg';
 
 studyNeedsAccount();
 account();
@@ -68,10 +66,7 @@ function planarRobot() {
   const dot = (p: number[], c: string) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.7" fill="#fff"/><circle cx="${p[0]}" cy="${p[1]}" r="1.75" fill="${c}"/>`;
   return `<g filter="url(#soft)"><rect x="38.5" y="150" width="15" height="19" rx="4" fill="#232b3f"/>${bar(e, w, 13, '#9db0c8')}${bar(o, e, 12.4, '#c3cfdf')}</g>${bar(o, e, 9.4, '#262d3d')}${bar(w, t, 8.6, '#262d3d')}${dot(o, '#3b82f6')}${dot(e, '#0c9468')}${dot(w, '#8b5cf6')}<image href="medal.webp" x="88.5" y="78.5" width="31" height="49.8"/><circle cx="${t[0]}" cy="${t[1]}" r="2.4" fill="#ff6a1c" stroke="#fff" stroke-width=".8"/>`;
 }
-const brand = LOGO
-  ? `<image href="${LOGO}" x="22" y="21" width="62" height="17" preserveAspectRatio="xMinYMid meet"/>`
-  : `<g transform="translate(22 20.5) scale(.25)"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><path d="M32 14V8" stroke="${NAVY}" stroke-width="3"/><circle cx="32" cy="7" r="5" fill="#1fa04a"/></g>
-    <text x="39" y="29.6" font-size="7.4" font-weight="900" letter-spacing="1.1" fill="${NAVY}">EXACTA</text><text x="39.2" y="34.6" font-size="3.5" font-weight="700" letter-spacing="2.05" fill="#a86c14">ROBOTICS</text>`;
+const brand = `<image href="${LOGO}" x="21" y="20" width="84" height="19.6" preserveAspectRatio="xMinYMid meet"/>`;
 
 function draw(day: number | null) {
   const L = LEVEL[level], M = 202, whole = levelPart(progress, level), all = day !== null, N = level === 'planar' ? 6 : count(level), serif = 'font-family="Cinzel, serif"', mid = 'text-anchor="middle"', two = all && L.topics.length > 1 ? 4 : 0;

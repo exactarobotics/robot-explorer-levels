@@ -57,7 +57,7 @@ export function build(level: Level, words: [string, string, string][]) {
   $('app').innerHTML = `
 <nav class="robots" aria-label="Choose your robot"><span class="ask-robot">Choose your robot</span><div><a href="planar.html">📐 Planar robot</a><a href="./" class="on" aria-current="true">🦾 SO-101 arm</a></div></nav>
 <div class="top"><div class="wrap">
-  <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><circle cx="32" cy="8" r="5" fill="#1fa04a"/></svg>Robot Explorer <small>· Exacta</small></a>
+  <a class="brand" href="./"><img src="logo.svg" alt="Exacta Robotics" width="181" height="42"></a>
   <span class="sp"></span>
   <nav class="levels" aria-label="Level"><a href="./"${track === 'basic' ? ' class="on" aria-current="true"' : ''}>🌱 Basic</a><a href="intermediate.html"${track === 'middle' ? ' class="on" aria-current="true"' : ''}>🌿 Inter<span class="long">mediate</span></a><a href="advanced.html">🌳 Adv<span class="long">anced</span></a></nav>
   <span class="badges" title="Finished stages">🏅 <span id="badgeCount">0</span>/${N}</span>
@@ -104,7 +104,7 @@ ${pages.map(stage).join('\n')}
       <div class="buttons" style="margin-top:14px"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
       <p class="small">Your name and progress are kept in your account. <span id="c-hint"></span></p>
     </div>
-    <div class="cert" id="certCard"><div class="t">CERTIFICATE <span id="c-kind"></span></div><h3>🤖 Robot Explorer</h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps" role="img"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p></div>
+    <div class="cert" id="certCard"><div class="t">CERTIFICATE <span id="c-kind"></span></div><h3><img class="logo" src="logo.svg" alt="Exacta Robotics" width="260" height="60"></h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps" role="img"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p></div>
   </div>
 </section>
 <section class="stage" id="safety" style="--c:#f43f5e">

@@ -37,6 +37,14 @@ dialog.usb-box::backdrop { background: #1f263866; }
 @media (max-width: 1390px) { .account .word { display: none; } .account { padding: 5px 10px; } }
 /* tablets: shorter words, so the top bar fits */
 @media (max-width: 1180px) { .usb .word { display: none; } .usb { padding: 9px 11px; } }
+/* the company logo */
+.top .brand img { height: 42px; width: auto; flex: none; } .cert h3 .logo { max-width: 100%; height: auto; }
+@media (max-width: 900px) { .top .brand img { height: 34px; } }
+@media (max-width: 560px) {
+  .top .brand img { height: 26px; } .top .wrap { gap: 6px !important; } .top .wrap .sp { margin-right: -6px; }
+  .top .in .brand, .top .in .status { order: -2; } .top .in .account { order: -1; margin-left: auto; } .top .in .sp { display: none; }
+}
+@media (max-width: 385px) { .top .wrap .badges { display: none; } }
 @media (max-width: 900px) { .top .brand { font-size: 0; gap: 0; } .top .go .lbl { display: none; } }
 @media (max-width: 759px) { .top .wrap, .top .in { height: auto; min-height: 62px; flex-wrap: wrap; padding-block: 8px; } }
 /* Which robot: a strip above the top bar, on every page. */
