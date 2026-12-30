@@ -5,7 +5,7 @@ import { HOME, MOTORS, jointName, MOTOR_INFO, unit, type Motor, type Pose } from
 import { $, account, askOpenAll, ask, askNumber, confetti, endSlide, faces, news, notConnected, openAll, progress, readyToMove, relaxReal, save, setOpenAll, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
 import { chain, fk, ik } from './kin.ts';
-import { Cube } from './cube.ts';
+import { Cube, HINTS } from './cube.ts';
 import { feeds } from './feeds.ts';
 import { jog } from './jog.ts';
 import { BASIC, MIDDLE, MISSIONS } from './missions/index.ts';
@@ -61,12 +61,19 @@ function sliders(q: Pose) {
     zone(input(m), usb.arm && !teleop() ? reach(q, m, floorOf(usb.arm), true) : reach(q, m));
   }
 }
+/** Steering by hand: what to do next with the cube. */
+function cubeHint() {
+  const box = $('cubeHint'), text = running || cube.good ? HINTS[cube.hint] : '▶ Press <b>Run</b>, then steer the arm with the buttons.';
+  box.hidden = !(teleop() && hasCube()) || !!usb.arm; // a real cube is not where the one on the screen is
+  if (!box.hidden && box.dataset.now !== text) { box.innerHTML = box.dataset.now = text; box.classList.toggle('ok', (!!running || cube.good) && ['close', 'carry', 'drop', 'done'].includes(cube.hint)); }
+}
 /** Every new pose of the arm in use comes through here. */
 function onPose(q: Pose) {
   pose = { ...q };
   poseAt = performance.now();
   const t = fk(q);
   scene.send({ type: 'pose', role: 'follower', q: cube.arm(q) });
+  cubeHint();
   if (!teleop()) sliders(q);
   $('tip').textContent = `tip  x ${t.x.toFixed(1)}  y ${t.y.toFixed(1)}  z ${t.z.toFixed(1)} cm`;
   if (mission.key === 'i2') maths(q, performance.now() - moved.at < (usb.arm ? 9000 : 100) ? moved.m : null);
@@ -442,6 +449,7 @@ function controls() {
   $('loosen').hidden = teleop() || !usb.arm || !slide;
   MOTORS.forEach((m) => (input(m).disabled = !slide));
   $('jog').hidden = !teleop() || !!leaderUsb.arm;
+  cubeHint();
   steer(slide);
   readParams();
   leaderChanged();

@@ -1,5 +1,5 @@
 # Basic 5: a real robot job. Pick up the cube and put it on the blue target.
-# With a real arm: put a small cube (about 2.5 cm) at the same place.
+# With a real arm: put a small cube (about 3 cm) at the same place.
 import math
 
 CUBE_X = 18              # cm in front of the base motor

@@ -8,6 +8,7 @@ import type { Pose } from './arm.ts';
 import { MOTOR_INFO } from './arm.ts';
 
 export interface Point { x: number; y: number; z: number }
+export const SIDE = 3; // cm: the cube on the table
 
 const SHOULDER = { r: 3.04, z: 11.66 };
 // Each part as (forward, up) when every joint is at 0.

@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MOTORS, type Motor, type Pose } from '../arm.ts';
 import model from '../assets/arms.glb?url';
-import type { Point } from '../kin.ts';
+import { SIDE, type Point } from '../kin.ts';
 
 export type Role = 'follower' | 'leader';
 export type BallState = 'next' | 'idle' | 'hit' | 'miss';
@@ -28,7 +28,7 @@ export type ToScene =
   | { type: 'cloud'; at: Point[] }
   | { type: 'cams'; on: boolean }
   | { type: 'photo'; id: number }
-  | { type: 'cube'; at: Point | 'held'; good: boolean }
+  | { type: 'cube'; at: Point | { d: number; c: number; s: number }; good: boolean; /** Between the open fingers. */ ready?: boolean; /** Put there, not pushed. */ jump?: boolean }
   | { type: 'trail'; mode: 'on' | 'rainbow' | 'off' | 'clear' }
   | { type: 'run'; on: boolean };
 
@@ -46,7 +46,7 @@ const HOLDS: Record<Motor, string> = { shoulder_pan: 'base_link', shoulder_lift:
 const toModel = (role: Role, m: Motor, v: number) => T.MathUtils.degToRad(m !== 'gripper' ? v : role === 'follower' ? -10 + v * 1.1 : v * 0.45);
 const PAN_X = 0.03884; // the base motor's axis in the model, in metres
 const place = (o: T.Object3D, p: Point) => o.position.set(PAN_X + p.x / 100, p.y / 100, p.z / 100);
-const CUBE = 0.024;
+const CUBE = SIDE / 100;
 const BESIDE = 0.42; // the leader stands this far to the left of the follower, in metres
 export const PAD: Point = { x: 18, y: -9, z: 0 };
 const BALL: Record<BallState, [number, number]> = { idle: [0x58a6ff, 0.35], next: [0xffd33d, 1], hit: [0x3fb950, 1], miss: [0xf85149, 1] };
@@ -54,6 +54,14 @@ const BALL: Record<BallState, [number, number]> = { idle: [0x58a6ff, 0.35], next
 /** The picture from the camera above the table: straight down, 2 pixels per cm. */
 export const PHOTO = { w: 80, h: 60, perCm: 2, left: 20, far: 35 }; // left edge at y = 20 cm, top edge at x = 35 cm
 
+/** The quarter turns that come nearest to a rotation. */
+function quarter(q: T.Quaternion) {
+  const m = new T.Matrix4().makeRotationFromQuaternion(q), x = new T.Vector3(), y = new T.Vector3(), z = new T.Vector3();
+  m.extractBasis(x, y, z);
+  const main = (v: T.Vector3, not = -1) => { const a = v.toArray().map((n, i) => (i === not ? 0 : Math.abs(n))), i = a.indexOf(Math.max(...a)); return [i, new T.Vector3().setComponent(i, Math.sign(v.getComponent(i)) || 1)] as const; };
+  const [i, ax] = main(x), [, ay] = main(y, i);
+  return new T.Quaternion().setFromRotationMatrix(m.makeBasis(ax, ay, ax.clone().cross(ay)));
+}
 interface Joint { turn: T.Object3D; motor: T.MeshStandardMaterial; goal: number; seen: boolean; movedAt: number; ref: number }
 
 async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }>) {
@@ -143,7 +151,7 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
     world.add(grid, ring, pad, cube);
     lines.push(grid, ring, pad);
   }
-  let falling = false;
+  const rest = { at: new T.Vector3(), turn: new T.Quaternion(), going: false }; // where the cube glides to
   let balls: { mesh: T.Mesh<T.SphereGeometry, T.MeshStandardMaterial>; state: BallState }[] = [];
   function sign(text: string) {
     const c = new OffscreenCanvas(64, 64), g = c.getContext('2d')!;
@@ -264,9 +272,12 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
         }
       }
     }
-    if (falling) {
-      cube.position.z = Math.max(CUBE / 2, cube.position.z - step * 0.0009);
-      falling = cube.position.z > CUBE / 2;
+    if (rest.going) {
+      const p = cube.position, free = cube.parent === world, z = p.z;
+      p.lerp(rest.at, k);
+      if (free && z > rest.at.z) p.z = Math.max(rest.at.z, z - step * 0.0009); // it falls
+      cube.quaternion.slerp(rest.turn, k);
+      rest.going = p.distanceTo(rest.at) > 1e-5 || cube.quaternion.angleTo(rest.turn) > 1e-3;
       dirty = true;
     }
     for (const b of balls) if (b.state === 'next') { b.mesh.scale.setScalar(1 + 0.2 * Math.sin(now / 140)); dirty = true; }
@@ -367,16 +378,23 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
     else if (msg.type === 'photo') photo(msg.id);
     else if (msg.type === 'cube') {
       (pad.material as T.MeshStandardMaterial).color.set(msg.good ? 0x22c55e : 0x3b82f6);
-      if (msg.at === 'held') {
-        falling = false;
+      (cube.material as T.MeshStandardMaterial).emissive.set(msg.ready ? 0x15803d : 0);
+      const to = 'd' in msg.at ? arms.follower.tip : world;
+      if (cube.parent !== to) {
         world.updateMatrixWorld();
-        arms.follower.tip.attach(cube); // keeps its place between the fingers
-      } else {
-        world.add(cube);
-        cube.rotation.set(0, 0, 0);
-        place(cube, msg.at);
-        falling = msg.at.z > 1.2;
+        to.attach(cube);
       }
+      if ('d' in msg.at) rest.at.set(-msg.at.c, msg.at.s, msg.at.d).divideScalar(100);
+      else rest.at.set(PAN_X + msg.at.x / 100, msg.at.y / 100, CUBE / 2);
+      // a cube looks the same after a quarter turn: take the nearest one
+      const yaw = new T.Quaternion();
+      if (!('d' in msg.at)) {
+        yaw.setFromAxisAngle(new T.Vector3(0, 0, 1), Math.atan2(msg.at.y, msg.at.x));
+        if (msg.jump) cube.quaternion.copy(yaw);
+      }
+      rest.turn.copy(yaw).multiply(quarter(yaw.clone().invert().multiply(cube.quaternion)));
+      if (msg.jump) cube.position.copy(rest.at);
+      rest.going = true;
     } else if (msg.type === 'trail') {
       if (msg.mode === 'clear') {
         points = 0;

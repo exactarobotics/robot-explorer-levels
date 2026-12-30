@@ -2,7 +2,7 @@
 import { HOME, MOTOR_INFO, type Motor, type Pose } from '../arm.ts';
 import { animate, fit, FONT, pointer } from '../canvas.ts';
 import { $, confetti } from '../common.ts';
-import { Cube, goTo, pickAndPlace, STEPS } from '../cube.ts';
+import { Cube, goTo, HINTS, pickAndPlace, STEPS } from '../cube.ts';
 import { COLOR, equation, FIVE, THETA } from '../equation.ts';
 import { feeds } from '../feeds.ts';
 import { jog } from '../jog.ts';
@@ -463,12 +463,12 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
 // ---- 9: only two cameras ----
 {
   const start = (): Pose => ({ ...HOME, ...ik({ x: 18, y: 0, z: 14 }, 88)!.q, gripper: 80 }), { scene, arm } = robot('m9', start(), { table: true }), cube = new Cube((m) => scene.send(m)), cams = feeds($('m9'), scene);
-  let blind = true, won = 0, t0 = 0;
+  let blind = true, won = 0, t0 = 0, told = 'go';
   const say = (h: string) => ($('m9-goal').innerHTML = h), HELP = '🎯 Go above the cube, go down, close, lift, and put it on the blue target.';
   arm.onPose = (q) => {
     const was = cube.held;
     scene.send({ type: 'pose', role: 'follower', q: cube.arm(q) });
-    if (cube.held && !was) say('🤏 <b>You have it!</b> Lift it and bring it to the blue target.');
+    if (cube.hint !== told) { told = cube.hint; if (told !== 'done') say(told === 'go' ? HELP : HINTS[cube.hint]); }
     if (!cube.held && was) {
       if (cube.good) { won++; say(`🎉 <b>Delivered in ${Math.round((performance.now() - t0) / 1000)} seconds</b>${blind ? ', and only by camera!' : '. Now try it with the cameras only.'}`); confetti(); } else say('It isn’t on the target yet. Pick it up again.');
     }
