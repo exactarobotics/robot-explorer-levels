@@ -5,7 +5,7 @@ const motors = [['1', '🙆 Base', 'turns the whole arm left and right'], ['2', 
 
 export const basic: Level = {
   track: 'basic', name: '🌱 Basic', cert: 'Basic level', topics: 'Joints · Reaching · Teaching · Paths · Pick and place · Teleoperation',
-  hero: { title: 'Explore a real<br><span class="hl">robot arm</span> 🚀', text: 'Start with what a robot is, then make one move, draw, learn and work. Watch the video, try the simulation, solve the quiz and run the mission. Six badges earn you a <b>certificate</b>.', exa: 'Hi, I’m <b>Exa</b> 👋<br>Let’s find out what makes this arm move!' },
+  hero: { title: 'Explore a real<br><span class="hl">robot arm</span> 🚀', text: 'Start with what a robot is, then make one move, draw, learn and work. Watch, learn, check yourself and do a mission with the robot. Go in any order: your <b>certificate</b> grows with every step.', exa: 'Hi, I’m <b>Exa</b> 👋<br>Let’s find out what makes this arm move!' },
   intro: {
     title: 'What is a robot?', video: 'A robot in everyday words: what it feels, how it decides and what it does.',
     lead: 'A robot is a machine that can <b>sense</b>, <b>think</b> and <b>act</b>. If one of the three is missing, it is just a machine.',

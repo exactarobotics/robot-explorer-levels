@@ -2,7 +2,7 @@
 // Layout adapted from WebRobot's classroom (MIT, Copyright (c) 2026 ailab-kr contributors).
 import { studyNeedsAccount } from './account.ts';
 import { HOME, MOTORS, jointName, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
-import { $, account, askOpenAll, ask, askNumber, confetti, endSlide, faces, news, notConnected, openAll, progress, readyToMove, relaxReal, save, setOpenAll, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
+import { $, account, bar, ask, askNumber, confetti, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
 import { chain, fk, ik } from './kin.ts';
 import { Cube, HINTS } from './cube.ts';
@@ -10,7 +10,7 @@ import { feeds } from './feeds.ts';
 import { jog } from './jog.ts';
 import { BASIC, MIDDLE, MISSIONS } from './missions/index.ts';
 import { getParam, setParam } from './missions/params.ts';
-import { count, missionOpen, nextStage, nextStep, stageDone, stageLink, stageOpen } from './path.ts';
+import { count, nextStep, stageDone, stageLink, stagePart } from './path.ts';
 import { mine } from './progress.ts';
 import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
 import { COLOR, equation, FIVE } from './equation.ts';
@@ -250,17 +250,14 @@ let setup = true;
 /** The big connection box in place of the mission, or a small one above it. */
 function connecting(on: boolean) {
   setup = on;
-  const open = canOpen();
   $('connect').classList.toggle('setup', on);
-  $('connect').hidden = !open;
-  $('work').hidden = on || !open;
-  $('closed').hidden = open;
-  document.body.classList.toggle('connecting', on && open);
+  $('work').hidden = on;
+  document.body.classList.toggle('connecting', on);
   followerChanged();
 }
 const missing = () => (usb.arm ? teleop() && !leaderUsb.arm : true);
 /** Everything this mission can use is there: no need to press Start as well. */
-function allConnected() { if (setup && canOpen() && !missing()) connecting(false); }
+function allConnected() { if (setup && !missing()) connecting(false); }
 $('followerUsb').onclick = () => $('usb').click();
 $('begin').onclick = () => { connecting(false); scrollTo(0, 0); };
 usb.addEventListener('change', () => {
@@ -357,21 +354,13 @@ function readParams() {
 type Mood = '' | 'ok' | 'bad' | 'warn';
 function say(html: string, mood: Mood = '') { $('exa').innerHTML = html; $('exa').className = `bubble ${mood}`; }
 
-const canOpen = (m = mission) => missionOpen(progress, m.track, m.n, openAll());
-/** A locked mission says what opens it. */
-function closed() {
-  const { track, n } = mission, next = nextStage(progress, track) ?? n, stage = stageOpen(progress, track, n) ? n : next, step = nextStep(progress, track, stage) ?? 'quiz';
-  $('closedTitle').textContent = `Mission ${n} is still locked`;
-  $('closedText').innerHTML = stage === n ? 'First do its lesson: watch the video, read the theory and pass the quiz.' : `Finish ${stage ? `<b>stage ${stage}</b>` : '<b>Start here</b>'} first. Every stage opens the next one.`;
-  const a = $<HTMLAnchorElement>('closedGo');
-  a.href = stageLink(track, stage, step);
-  a.textContent = stage ? `📘 Go to stage ${stage} →` : '📘 Go to the start →';
-}
-$('openHere').onclick = async () => { if (await askOpenAll()) { setOpenAll(true); open(mission.key); } };
 function nodes() {
   const list = mission.track === 'basic' ? BASIC : MIDDLE;
-  $('stars').textContent = `${mine(progress.stars, mission.track)}/${list.length}`;
-  $('nodes').innerHTML = list.map((m) => `<button class="node${m === mission ? ' on' : ''}${progress.stars[m.key] ? ' done' : ''}${canOpen(m) ? '' : ' locked'}" data-m="${m.key}" style="--c:${m.color}"${m === mission ? ' aria-current="true"' : ''}><span class="dot">${m.emoji}</span><span class="no">${m.n}</span><span class="lbl">${m.title}${canOpen(m) ? '' : '<span class="sr"> (locked)</span>'}</span></button>`).join('');
+  const n = mine(progress.stars, mission.track);
+  $('stars').textContent = `${n}/${list.length}`;
+  bar($('missionBar'), Math.floor((n / list.length) * 100));
+  $('missionPct').textContent = `${n} of ${list.length} done`;
+  $('nodes').innerHTML = list.map((m) => `<button class="node${m === mission ? ' on' : ''}${progress.stars[m.key] ? ' done' : ''}" data-m="${m.key}" style="--c:${m.color}"${m === mission ? ' aria-current="true"' : ''}><span class="dot">${m.emoji}</span><span class="no">${m.n}</span><span class="lbl">${m.title}<span class="sr">${progress.stars[m.key] ? ' (done)' : ''}</span></span></button>`).join('');
   document.querySelectorAll<HTMLElement>('#nodes .node').forEach((b) => (b.onclick = () => open(b.dataset.m!)));
 }
 let first = true;
@@ -386,7 +375,7 @@ function open(key: string) {
   $('mission').style.setProperty('--c', m.color);
   $('mission').innerHTML = `<div class="kick">MISSION ${m.n} · ${m.short.toUpperCase()}</div><h2><span class="em">${m.emoji}</span>${m.title}</h2>
     <p>${m.text}</p><div class="try">${m.hint}</div>
-    <div class="nav">${n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${n < list.length && canOpen(list[n]) ? `<button class="btn soft" id="next">Mission ${n + 1} →</button>` : ''}<span id="way"></span><a href="${stageLink(m.track, n, 'theory')}">📘 Read about this in the guide</a></div>`;
+    <div class="nav">${n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${n < list.length ? `<button class="btn soft" id="next">Mission ${n + 1} →</button>` : ''}<span id="way"></span><a href="${stageLink(m.track, n, 'theory')}">📘 Read about this in the guide</a></div>`;
   way();
   document.getElementById('prev')?.addEventListener('click', () => open(list[n - 2].key));
   document.getElementById('next')?.addEventListener('click', () => open(list[n].key));
@@ -419,23 +408,22 @@ function open(key: string) {
   $('connectText').innerHTML = teleop() ? 'This mission uses <b>two arms</b>: you move the <b>leader</b>, and the <b>follower</b> copies it. Plug both into this computer and switch the power on. No leader arm? Connect only the follower.' : 'Plug the arm into this computer with its USB cable and switch its power on. Then press the button.';
   controls();
   nodes();
-  if (!canOpen()) closed();
   // ask again only when this mission can use an arm that isn't there yet
   connecting(first || setup || (teleop() && !!usb.arm && !leaderUsb.arm));
-  if (canOpen()) first = false;
+  first = false;
 }
-/** Beside the mission: the next stage once it is done, or what opens it. */
+/** Beside the mission: the way on once it is done. */
 function way(justDone = false) {
   const ready = !!progress.stars[mission.key];
-  $('way').innerHTML = ready ? onwards() : '🔒 Run the mission to open the next stage';
+  $('way').innerHTML = ready ? onwards() : '▶ Run the program to finish this mission';
   $('doneBar').hidden = !(ready && justDone);
   if (justDone) $('doneBar').innerHTML = `<b>⭐ Mission ${mission.n} is done!</b>${onwards()}`;
 }
 /** After the mission: the way back to the lessons. */
 function onwards() {
   const { track, n } = mission;
-  if (!stageDone(progress, track, n)) return `<a class="btn sun" href="${stageLink(track, n, nextStep(progress, track, n)!)}">📘 Finish stage ${n} →</a>`;
-  return n < count(track) ? `<a class="btn sun" href="${stageLink(track, n + 1)}">Next: stage ${n + 1} →</a>` : `<a class="btn sun" href="${track === 'basic' ? './#cert' : 'intermediate.html#cert'}">🏆 Your certificate →</a>`;
+  const rest = stageDone(progress, track, n) ? '' : `<a class="btn soft" href="${stageLink(track, n, nextStep(progress, track, n)!)}">📘 Finish stage ${n} (${stagePart(progress, track, n).percent} %)</a> `;
+  return rest + (n < count(track) ? `<a class="btn sun" href="${stageLink(track, n + 1)}">Next: stage ${n + 1} →</a>` : `<a class="btn sun" href="${track === 'basic' ? './#cert' : 'intermediate.html#cert'}">🏆 Your certificate →</a>`);
 }
 
 // ---- running a program ----------------------------------------------------------------------
@@ -478,7 +466,7 @@ function print(text: string) {
   out.scrollTop = out.scrollHeight;
 }
 async function run() {
-  if (!ready || running || setup || !canOpen()) return;
+  if (!ready || running || setup) return;
   if (usb.arm) {
     if (mission.moves && !(await readyToMove())) return;
     await endSlide();
@@ -681,13 +669,10 @@ async function answer({ id, name, args }: { id: number; name: string; args: unkn
 news.addEventListener('progress', () => {
   nodes();
   way(!$('doneBar').hidden);
-  if (canOpen() === $('connect').hidden) return open(mission.key); // the account's progress opened it
-
   const code = progress.code[mission.key] ?? mission.code;
   if (!running && editor.code() !== code) setCode(code);
 });
 account();
 robotChanged();
-// without a mission in the address: the newest one that is open
-const ways = BASIC.filter((m) => canOpen(m));
-open(new URLSearchParams(location.search).get('m') ?? (ways.find((m) => !progress.stars[m.key]) ?? ways.at(-1) ?? BASIC[0]).key);
+// without a mission in the address: the first one that isn't done
+open(new URLSearchParams(location.search).get('m') ?? (BASIC.find((m) => !progress.stars[m.key]) ?? BASIC[0]).key);

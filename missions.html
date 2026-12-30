@@ -29,14 +29,10 @@
 </div></div>
 
 <nav class="map" aria-label="Mission map"><div class="box">
-  <div class="title">🗺️ Mission map<small>A mission opens after its quiz</small></div>
+  <div class="title">🗺️ Mission map<small>Choose any mission</small><span class="pbar" id="missionBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Missions done"><i></i></span><small id="missionPct"></small></div>
   <div class="nodes" id="nodes"></div>
 </div></nav>
 
-<section class="closed" id="closed" hidden><div class="card">
-  <div class="em" aria-hidden="true">🔒</div><h1 id="closedTitle"></h1><p id="closedText"></p>
-  <a class="btn sun" id="closedGo"></a><br><button class="linky" id="openHere">👩‍🏫 I’m a teacher: open all stages</button>
-</div></section>
 
 <section class="connect setup" id="connect" aria-labelledby="connectTitle"><div class="card">
   <div class="intro"><div class="kick" id="connectFor"></div><h1 id="connectTitle">First, connect your robot</h1><p id="connectText"></p></div>

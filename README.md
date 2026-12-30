@@ -7,14 +7,16 @@ A website for students of 14 to 18 who learn robotics with an SO-101 robot arm (
 - **🌳 Advanced**: coming soon.
 - **📐 Planar robot**: the flat three-joint robot, with its own guide and missions.
 
-Every stage has its own page (`?stage=3`) with four steps, one after the other: video → theory with a simulation → quiz → mission. A finished stage opens the next one.
+Every stage has its own page (`?stage=3`) with four steps: 🎬 Watch (video) → 📖 Learn (with a simulation) → ✏️ Quick check (quiz) → 🚀 Do it (mission). **Nothing is locked**: students can open any stage, step or mission. What they finish counts as progress.
 
-- 30 seconds of the video open the theory (`WATCH` in `src/path.ts`). Skipping ahead doesn't count. If it can't be loaded, the student can go on.
-- The quiz has five questions, and the first answer counts. Half of them right (three) earns the badge and opens the mission. Students can try again as often as they like.
-- The mission page starts with connecting the follower, and the leader where a mission uses one. The on-screen arm does every mission too.
-- **Teachers** can open all stages on a computer: *Open all stages*, under the map on a level's first page. The locks guide students. They are not protection against someone who really wants to skip.
+- *Watch* is done after 30 seconds of the video (`WATCH` in `src/path.ts`). Skipping ahead doesn't count. If it can't be loaded, the student can go on.
+- *Learn* is done when the student presses the button under the lesson.
+- *Quick check* has five questions, and the first answer counts. It is done with 50 % (`PASS`), so three right. With fewer, a "Try again" button appears. Students can try as often as they like.
+- *Do it* is done when the mission has run. It starts with connecting the follower, and the leader where a mission uses one. The on-screen arm does every mission too.
+- Every stage has a progress bar. The first page of a level shows all stages, missions and levels with their progress.
+- The certificate can always be printed: a certificate of progress first, and the certificate of completion when every step of a level is done.
 
-These rules are in [`src/path.ts`](src/path.ts).
+The names of the steps are in `STEP` in the same file. These rules are in [`src/path.ts`](src/path.ts).
 
 ## Add your videos
 
@@ -28,7 +30,7 @@ For a file of your own, put it in `public/videos/` and write `'videos/my-file.mp
 
 ## Your logo on the certificate
 
-Students print an A4 certificate (`certificate.html`) when every stage of a level is finished, with its missions. Put your logo in `public/` and write its file name in `LOGO` at the top of [`src/certificate.ts`](src/certificate.ts).
+Students print an A4 certificate (`certificate.html`). It shows every stage, and says "of completion" when all of them are finished. Put your logo in `public/` and write its file name in `LOGO` at the top of [`src/certificate.ts`](src/certificate.ts).
 
 ## Change the lessons
 

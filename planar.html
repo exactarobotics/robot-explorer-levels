@@ -55,8 +55,8 @@
   </div>
   <div class="wrap one">
     <nav class="map" aria-label="Explorer map">
-      <h2>🗺️ Explorer map</h2>
-      <p>Go in order, because each stage uses the one before. A circle gets its ✓ when you solve that stage’s quiz.</p>
+      <div class="map-top"><h2>🗺️ Your progress</h2><div class="overall"><span class="pbar" id="allBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><i></i></span><b id="allPct"></b></div></div>
+      <p>Every stage is open. In order is easiest, because each one uses the one before. A circle gets its ✓ when you solve that stage’s quick check.</p>
       <div class="nodes">
         <a class="node" href="#s1" data-s="1" style="--c:#3b82f6"><span class="dot">🦾</span><span class="no">STAGE 1</span><span class="lbl">Meet the<br>robot</span></a>
         <a class="node" href="#s2" data-s="2" style="--c:#0e8ba5"><span class="dot">🗺️</span><span class="no">STAGE 2</span><span class="lbl">Read<br>the map</span></a>
@@ -92,7 +92,7 @@
     </div>
   </div>
   <div class="lower">
-    <div class="card quiz" data-stage="1"><h3>❓ Quiz</h3></div>
+    <div class="card quiz" data-stage="1"><h3>✏️ Quick check</h3></div>
     <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
       <div class="m"><span class="n">M1</span><div><b>Move the joints</b>One joint at a time, then all three together.</div><a href="planar-missions.html?m=1">Open →</a></div>
       <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Start without a computer: students lay an arm on the desk and move only one joint at a time.</li><li>Turn the real robot’s joints by hand only while its power is off.</li></ul></details>
@@ -120,7 +120,7 @@
     </div>
   </div>
   <div class="lower">
-    <div class="card quiz" data-stage="2"><h3>❓ Quiz</h3></div>
+    <div class="card quiz" data-stage="2"><h3>✏️ Quick check</h3></div>
     <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
       <div class="m"><span class="n">M2</span><div><b>Map the stars</b>Turn distances and angles into x and y, and let the robot mark them.</div><a href="planar-missions.html?m=2">Open →</a></div>
       <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Works on the real mat: one student calls out coordinates, another puts a coin there.</li><li>Ask which way is easier for the point straight ahead, and which for the grid corner.</li></ul></details>
@@ -148,7 +148,7 @@
     </div>
   </div>
   <div class="lower">
-    <div class="card quiz" data-stage="3"><h3>❓ Quiz</h3></div>
+    <div class="card quiz" data-stage="3"><h3>✏️ Quick check</h3></div>
     <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
       <div class="m"><span class="n">M3</span><div><b>Predict the pen</b>Write forward kinematics in Python and check it against the robot.</div><a href="planar-missions.html?m=3">Open →</a></div>
       <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Let students draw the three links on squared paper with a ruler and a protractor first.</li><li>The faint robot shows the start: straight ahead. Count every turn from there.</li></ul></details>
@@ -177,7 +177,7 @@
     </div>
   </div>
   <div class="lower">
-    <div class="card quiz" data-stage="4"><h3>❓ Quiz</h3></div>
+    <div class="card quiz" data-stage="4"><h3>✏️ Quick check</h3></div>
     <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
       <div class="m"><span class="n">M4</span><div><b>Find the workspace</b>Discover the edge with random poses, a real research method.</div><a href="planar-missions.html?m=4">Open →</a></div>
       <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>On the real mat, stretch the arm out straight with the power off and walk the pen along the outer edge.</li><li>Discuss: where would you put a box of parts, and where never?</li></ul></details>
@@ -206,7 +206,7 @@
     </div>
   </div>
   <div class="lower">
-    <div class="card quiz" data-stage="5"><h3>❓ Quiz</h3></div>
+    <div class="card quiz" data-stage="5"><h3>✏️ Quick check</h3></div>
     <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
       <div class="m"><span class="n">M5</span><div><b>Solve the triangle</b>Write inverse kinematics yourself with the law of cosines.</div><a href="planar-missions.html?m=5">Open →</a></div>
       <details class="teacher"><summary>👩‍🏫 Teacher tips</summary><ul><li>Two students, one string each side of a triangle: the two elbow positions become obvious.</li><li>The faint robot is the other solution. Ask when the two become one (arm straight).</li></ul></details>
@@ -233,7 +233,7 @@
     </div>
   </div>
   <div class="lower">
-    <div class="card quiz" data-stage="6"><h3>❓ Quiz</h3></div>
+    <div class="card quiz" data-stage="6"><h3>✏️ Quick check</h3></div>
     <div class="card mission"><h3 style="margin:0">🚀 Mission</h3>
       <div class="m"><span class="n">M6</span><div><b>Two squares</b>Only one of them has straight sides.</div><a href="planar-missions.html?m=6">Open →</a></div>
       <div class="m"><span class="n">M7</span><div><b>Draw a flower</b>One formula, as many petals as you like.</div><a href="planar-missions.html?m=7">Open →</a></div>
@@ -254,14 +254,14 @@
       <p style="margin:18px 0 8px;font-weight:700"><label for="c-name">Name on the certificate</label></p>
       <input class="name-in" id="c-name" placeholder="Your name" maxlength="28" autocomplete="off">
       <div class="row" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
-      <p style="font-size:14px;color:var(--dim)">Your name and badges are kept in your account. All six badges open the printed certificate.</p>
+      <p style="font-size:14px;color:var(--dim)">Your name and badges are kept in your account. The certificate shows how far you are. With all six badges it is complete.</p>
     </div>
     <div class="cert" id="certCard">
       <div class="t">CERTIFICATE</div>
       <h3>📐 Planar Robot</h3>
       <div class="name" id="c-show">Explorer</div>
       <p id="c-text"></p>
-      <div class="stamps" id="c-stamps"></div>
+      <div class="stamps old" id="c-stamps"></div>
       <p>Joints · Coordinates · Forward kinematics · Workspace · Inverse kinematics · Paths</p>
       <p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p>
       <p style="font-size:13px">Exa, your robot guide 🤖 · Exacta Robotics</p>

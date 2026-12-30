@@ -19,7 +19,7 @@ export const TERMS: [string, string, string][] = [
 
 export const middle: Level = {
   track: 'middle', name: '🌿 Intermediate', cert: 'Intermediate level', topics: 'DOF · FK · IK · Pick and place · Speed · Smooth motion · Feedback · ROS 2 · Cameras · Vision · Imitation',
-  hero: { title: 'Look inside the<br><span class="hl">robot’s maths</span> 🧠', text: 'You know how the arm moves. Now find out <b>why</b>: angles, triangles, speed, feedback, cameras and learning. Twelve stages, each with a video, a simulation, a quiz and a mission where <b>your numbers</b> move the robot.', exa: 'Ready for level 2? 🌿<br>Bring your sine and cosine!' },
+  hero: { title: 'Look inside the<br><span class="hl">robot’s maths</span> 🧠', text: 'You know how the arm moves. Now find out <b>why</b>: angles, triangles, speed, feedback, cameras and learning. Twelve stages, each with a video, a simulation, a quick check and a mission where <b>your numbers</b> move the robot.', exa: 'Ready for level 2? 🌿<br>Bring your sine and cosine!' },
   intro: {
     title: 'What is a robot, really?', video: 'A robot as a system: sensors, controller and actuators in one loop, with numbers.',
     lead: 'A robot is a <b>loop</b>. Sensors measure, a controller decides, actuators move, and the result is measured again.',

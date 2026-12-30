@@ -1,43 +1,63 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { backTo, count, finished, missionOpen, needed, nextStage, nextStep, stageDone, stageOpen, stepOpen, stepsOf, toWatch } from '../src/path.ts';
-import { empty } from '../src/progress.ts';
+import { backTo, badges, count, finished, type Guide, levelPart, needed, nextStage, nextStep, stageDone, stagePart, type Step, stepPart, stepsOf, toWatch } from '../src/path.ts';
+import { empty, type Progress } from '../src/progress.ts';
 
-test('one level from start to end, in order', () => {
+const NOW = Date.UTC(2027, 0, 5); // after the locks were removed
+const LETTER = { basic: 'b', middle: 'i' } as const;
+/** Finishes one step. */
+const finish = (p: Progress, t: Guide, n: number, s: Step) => {
+  const k = `${LETTER[t]}${n}`;
+  if (s === 'video' || s === 'theory') p.steps[k + s[0]] = NOW; else if (s === 'quiz') p.badges[k] = NOW; else p.stars[k] = NOW;
+};
+test('every step counts by itself, and all of them finish the level', () => {
   for (const t of ['basic', 'middle'] as const) {
-    const p = empty(), L = t === 'basic' ? 'b' : 'i';
+    const p = empty();
+    let steps = 0;
+    assert.equal(levelPart(p, t).percent, 0);
     for (let n = 0; n <= count(t); n++) {
       assert.equal(nextStage(p, t), n);
       assert.equal(finished(p, t), null);
-      if (n < count(t)) assert.ok(!stageOpen(p, t, n + 1), `${t} ${n + 1} is locked`);
-      const steps = stepsOf(t, n);
-      steps.forEach((s, i) => {
+      const all = stepsOf(t, n);
+      all.forEach((s, i) => {
         assert.equal(nextStep(p, t, n), s);
-        steps.forEach((x, k) => assert.equal(stepOpen(p, t, n, x), k <= i, `${t} ${n} ${x} while at ${s}`));
-        if (s === 'video') p.steps[`${L}${n}v`] = 1;
-        else if (s === 'theory') p.steps[`${L}${n}t`] = 1;
-        else if (s === 'quiz') p.badges[`${L}${n}`] = 1;
-        else p.stars[`${L}${n}`] = 1;
+        assert.deepEqual(stagePart(p, t, n), { done: i, total: all.length, percent: Math.floor(i / all.length * 100) });
+        finish(p, t, n, s);
+        assert.equal(levelPart(p, t).done, ++steps);
       });
       assert.ok(stageDone(p, t, n));
+      assert.equal(badges(p, t), n);
     }
+    assert.equal(levelPart(p, t).percent, 100);
     assert.equal(nextStage(p, t), null);
-    assert.equal(finished(p, t), 1);
+    assert.equal(finished(p, t), NOW);
   }
+});
+test('steps in any order: a late one doesn’t tick the ones before', () => {
+  const p = empty();
+  finish(p, 'basic', 4, 'mission');
+  finish(p, 'basic', 5, 'quiz');
+  assert.deepEqual([0, 4, 5].map((n) => stagePart(p, 'basic', n).percent), [0, 25, 25]);
+  assert.equal(nextStep(p, 'basic', 5), 'video');
+  assert.deepEqual([stepPart(p, 'basic', 'mission').done, stepPart(p, 'basic', 'mission').total], [1, 6]);
+  assert.deepEqual([stepPart(p, 'middle', 'mission').total, stepPart(p, 'middle', 'video').total], [11, 13]);
+  assert.equal(badges(p, 'basic'), 0);
+  // all but one step: never 100 %, and no certificate of completion
+  for (let n = 0; n <= 6; n++) for (const s of stepsOf('basic', n)) if (n !== 3 || s !== 'theory') finish(p, 'basic', n, s);
+  assert.ok(levelPart(p, 'basic').percent < 100);
+  assert.equal(finished(p, 'basic'), null);
 });
 test('the last Intermediate stage has no mission, and the start has no quiz', () => {
   assert.deepEqual(stepsOf('middle', 12), ['video', 'theory', 'quiz']);
   assert.deepEqual(stepsOf('basic', 0), ['video', 'theory']);
 });
-test('what students did before there were steps stays open', () => {
+test('what students did while steps opened one after the other stays good', () => {
   const p = { ...empty(), badges: { b1: 1, b3: true as const }, stars: { b1: 1, b4: 1 } };
-  assert.deepEqual([1, 2, 3, 4, 5, 6].map((n) => stageOpen(p, 'basic', n)), [true, true, true, true, false, false]);
-  assert.deepEqual([1, 2, 3, 4, 5, 6].map((n) => missionOpen(p, 'basic', n)), [true, false, true, true, false, false]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => stagePart(p, 'basic', n).percent), [100, 100, 0, 75, 25]);
   assert.equal(nextStage(p, 'basic'), 2);
-  assert.ok(!stageOpen(p, 'middle', 1)); // the other level has its own way
+  assert.equal(levelPart(p, 'middle').done, 0); // the other level has its own way
 });
-test('a teacher opens everything, and half the questions pass', () => {
-  assert.ok(missionOpen(empty(), 'middle', 11, true) && stageOpen(empty(), 'basic', 6, true));
+test('half the questions pass', () => {
   assert.deepEqual([4, 5, 6].map(needed), [2, 3, 3]);
 });
 test('after signing in only pages of this site are opened', () => {
@@ -51,7 +71,7 @@ test('the planar certificate needs its six badges, and shows the day of the last
   assert.equal(finished({ ...empty(), badges }, 'planar'), null);
   assert.equal(finished({ ...empty(), badges: { ...badges, p6: 8 } }, 'planar'), 9);
 });
-test('30 seconds of a video open the theory, and less for a shorter video', () => {
+test('30 seconds of a video tick the first step, and less for a shorter video', () => {
   assert.equal(toWatch(0, 60), 30);
   assert.equal(toWatch(29, 200), 1);
   assert.equal(toWatch(30, 60), 0);

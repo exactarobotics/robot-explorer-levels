@@ -1,8 +1,8 @@
 // The planar robot's guide: six stages with an experiment each.
 import { studyNeedsAccount } from '../account.ts';
 import { animate } from '../canvas.ts';
-import { $, account, ask, confetti, faces, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
-import { finished } from '../path.ts';
+import { $, account, ask, bar, confetti, faces, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
+import { finished, levelPart } from '../path.ts';
 import { zone } from '../zone.ts';
 import { keyOf, mine } from '../progress.ts';
 import { flips, quizzes } from '../quizzes.ts';
@@ -45,8 +45,10 @@ function showBadges() {
   const n = count(), has = (s: string | number) => !!progress.badges[`p${s}`];
   $('badgeCount').textContent = String(n);
   $('c-date').textContent = new Date(finished(progress, 'planar') ?? Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  $<HTMLButtonElement>('c-print').disabled = n < 6;
-  $('c-print').textContent = n < 6 ? '🔒 Print certificate' : '🖨️ Print certificate';
+  $<HTMLButtonElement>('c-print').disabled = !n;
+  bar($('allBar'), levelPart(progress, 'planar').percent);
+  $('allPct').textContent = `${n} of 6`;
+  $('c-print').textContent = n < 6 ? '🖨️ Print my progress so far' : '🖨️ Print certificate';
   document.querySelectorAll<HTMLElement>('.node[data-s]').forEach((a) => a.classList.toggle('done', has(a.dataset.s!)));
   $('c-stamps').textContent = [1, 2, 3, 4, 5, 6].map((s) => (has(s) ? '🏅' : '⚪')).join('');
   $('c-text').textContent = n === 6 ? 'completed all six stages of the Planar Robot guide.' : `has earned ${n} of 6 badges in the Planar Robot guide.`;

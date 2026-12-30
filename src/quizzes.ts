@@ -1,6 +1,6 @@
 // The quizzes and word cards of both guides.
-import { $, progress } from './common.ts';
-import { needed } from './path.ts';
+import { $, progress, still } from './common.ts';
+import { needed, PASS } from './path.ts';
 
 export type Question = { q: string; o: string[]; a: number; why: string };
 
@@ -44,7 +44,8 @@ export function scoredQuizzes(all: Question[][], passed: (stage: number) => void
         const over = answered === items.length, ok = right >= enough;
         again.hidden = !over;
         end.classList.toggle('fail', over && !ok);
-        score.innerHTML = !over ? `${answered} of ${items.length} answered` : ok ? `${right === items.length ? '🌟 <b>Perfect!</b>' : '🎉 <b>Passed!</b>'} ${right} of ${items.length} right.` : `<b>${right} of ${items.length} right.</b> You need ${enough}. Look at the theory once more, then try again.`;
+        score.innerHTML = !over ? `${answered} of ${items.length} answered` : `${right === items.length ? '🌟 <b>Perfect!</b>' : ok ? '🎉 <b>Passed!</b>' : '💪 <b>Not yet.</b>'} ${right} of ${items.length} right, that is <b>${Math.round((right / items.length) * 100)} %</b>.${ok ? '' : ` You need ${PASS * 100} %. Look at the lesson again, or try right away.`}`;
+        again.className = over && !ok ? 'go sun' : 'pill';
       };
       list.replaceChildren(...items.map((item, n) => {
         const div = document.createElement('div');
@@ -62,6 +63,7 @@ export function scoredQuizzes(all: Question[][], passed: (stage: number) => void
           answered++;
           if (ok) right++;
           show();
+          if (answered === items.length) end.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
           if (answered === items.length && right >= enough) { reveal.forEach((f) => f()); passed(stage); }
         }));
         return div;

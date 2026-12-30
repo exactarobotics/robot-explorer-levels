@@ -1,9 +1,11 @@
 // The certificate to print: certificate.html?level=basic, middle or planar.
 // It is one drawing in millimetres (A4 landscape, 297 × 210), so it prints
-// sharp and looks the same on every screen. Only a finished level has one.
+// sharp and looks the same on every screen. A finished level gives the certificate of
+// completion; before that it is a certificate of progress and shows how far the student is.
 import { studyNeedsAccount, user } from './account.ts';
 import { $, account, news, progress } from './common.ts';
-import { finished, home, type Certified } from './path.ts';
+import { badges, count, finished, home, levelPart, stagePart, stepPart, type Certified } from './path.ts';
+import { mine } from './progress.ts';
 
 // ⭐ YOUR LOGO GOES HERE. Put the file in the folder public/ and its name between
 // the quotes, for example 'exacta-logo.svg' or 'exacta-logo.png' (without a
@@ -15,11 +17,26 @@ account();
 
 const asked = new URLSearchParams(location.search).get('level');
 const level: Certified = asked === 'middle' || asked === 'planar' ? asked : 'basic';
-const LEVEL: Record<Certified, { name: string; done: string; topics: string[]; facts: [string, string][]; back: string }> = {
-  basic: { name: 'Basic Level', done: 'all six stages of', back: `${home('basic')}#cert`, topics: ['Joints  ·  Reaching  ·  Teaching  ·  Paths  ·  Pick and place  ·  Teleoperation'], facts: [['6', 'stages'], ['6', 'quizzes passed'], ['6', 'robot missions']] },
-  middle: { name: 'Intermediate Level', done: 'all twelve stages of', back: `${home('middle')}#cert`, topics: ['Degrees of freedom  ·  Forward and inverse kinematics  ·  Pick and place  ·  Speed', 'Smooth motion  ·  Feedback  ·  ROS 2  ·  Cameras  ·  Computer vision  ·  Imitation learning'], facts: [['12', 'stages'], ['12', 'quizzes passed'], ['11', 'robot missions']] },
-  planar: { name: 'Planar Robot', done: 'all six stages of', back: 'planar.html#cert', topics: ['Joints  ·  Coordinates  ·  Forward kinematics  ·  Workspace  ·  Inverse kinematics  ·  Paths'], facts: [['6', 'stages'], ['6', 'quizzes passed'], ['3', 'joints explored']] },
+const LEVEL: Record<Certified, { name: string; topics: string[]; back: string }> = {
+  basic: { name: 'Basic Level', back: `${home('basic')}#cert`, topics: ['Joints  ·  Reaching  ·  Teaching  ·  Paths  ·  Pick and place  ·  Teleoperation'] },
+  middle: { name: 'Intermediate Level', back: `${home('middle')}#cert`, topics: ['Degrees of freedom  ·  Forward and inverse kinematics  ·  Pick and place  ·  Speed', 'Smooth motion  ·  Feedback  ·  ROS 2  ·  Cameras  ·  Computer vision  ·  Imitation learning'] },
+  planar: { name: 'Planar Robot', back: 'planar.html#cert', topics: ['Joints  ·  Coordinates  ·  Forward kinematics  ·  Workspace  ·  Inverse kinematics  ·  Paths'] },
 };
+/** The numbers at the bottom: complete ones alone, others as "3 of 6". */
+function facts(): [string, string][] {
+  const show = (p: { done: number; total: number }) => (p.done === p.total ? String(p.total) : `${p.done} of ${p.total}`);
+  if (level === 'planar') { const n = { done: badges(progress, level), total: 6 }; return [[show(n), 'stages finished'], [show(n), 'quizzes passed'], [show({ done: mine(progress.stars, 'planar'), total: 8 }), 'robot missions']]; }
+  return [[show({ done: badges(progress, level), total: count(level) }), 'stages finished'], [show(stepPart(progress, level, 'quiz')), 'quick checks passed'], [show(stepPart(progress, level, 'mission')), 'robot missions']];
+}
+/** One circle for each stage: a tick when it is finished, otherwise its number in a ring that fills. */
+function rings(x: number, y: number) {
+  const N = level === 'planar' ? 6 : count(level), gap = N > 6 ? 9.6 : 14, r = 3.7;
+  return Array.from({ length: N }, (_, i) => {
+    const p = level === 'planar' ? (progress.badges[`p${i + 1}`] ? 100 : 0) : stagePart(progress, level, i + 1).percent, cx = x + (i - (N - 1) / 2) * gap, round = 2 * Math.PI * r;
+    return p === 100 ? `<g transform="translate(${f(cx)} ${y})"><circle r="4.1" fill="#0c7a56"/><path d="M-1.8 .1l1.3 1.4l2.4 -2.8" fill="none" stroke="#fff" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"/><text y="7.4" text-anchor="middle" font-size="2.7" font-weight="700" fill="#0c7a56">${i + 1}</text></g>`
+      : `<g transform="translate(${f(cx)} ${y})"><circle r="${r}" fill="#fff" stroke="#e6d8b8" stroke-width=".9"/>${p ? `<circle r="${r}" fill="none" stroke="#e08a00" stroke-width=".9" stroke-dasharray="${f((round * p) / 100)} ${f(round)}" transform="rotate(-90)"/>` : ''}<text y="1.25" text-anchor="middle" font-size="3.5" font-weight="700">${i + 1}</text><text y="7.4" text-anchor="middle" font-size="2.5" font-weight="600" fill="#6b5a35">${p} %</text></g>`;
+  }).join('');
+}
 
 const NAVY = '#17213b', GOLD = 'url(#gold)', f = (v: number) => v.toFixed(2);
 const polar = (x: number, y: number, r: number, deg: number) => { const a = (deg * Math.PI) / 180; return [f(x + r * Math.cos(a)), f(y - r * Math.sin(a))]; };
@@ -56,9 +73,9 @@ const brand = LOGO
   : `<g transform="translate(22 20.5) scale(.25)"><rect x="10" y="14" width="44" height="38" rx="14" fill="#ff6a1c"/><circle cx="25" cy="32" r="6" fill="#fff"/><circle cx="39" cy="32" r="6" fill="#fff"/><path d="M32 14V8" stroke="${NAVY}" stroke-width="3"/><circle cx="32" cy="7" r="5" fill="#1fa04a"/></g>
     <text x="39" y="29.6" font-size="7.4" font-weight="900" letter-spacing="1.1" fill="${NAVY}">EXACTA</text><text x="39.2" y="34.6" font-size="3.5" font-weight="700" letter-spacing="2.05" fill="#a86c14">ROBOTICS</text>`;
 
-function draw(day: number) {
-  const L = LEVEL[level], M = 202, serif = 'font-family="Cinzel, serif"', mid = 'text-anchor="middle"', low = L.topics.length > 1 ? 4 : 0;
-  const date = new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function draw(day: number | null) {
+  const L = LEVEL[level], M = 202, whole = levelPart(progress, level), all = day !== null, N = level === 'planar' ? 6 : count(level), serif = 'font-family="Cinzel, serif"', mid = 'text-anchor="middle"', two = all && L.topics.length > 1 ? 4 : 0;
+  const date = new Date(day ?? Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   $('sheet').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" role="img" aria-labelledby="says" font-family="'Inter Variable', sans-serif" fill="${NAVY}">
 <title id="says"></title>
 <defs>
@@ -79,23 +96,25 @@ ${corner(297, 0, 46, 180)}${corner(0, 210, 62, 0)}
 ${brand}
 ${level === 'planar' ? planarRobot() : '<ellipse cx="47" cy="172" rx="29" ry="5" fill="url(#under)"/><image href="certificate-robot.webp" x="17" y="59.5" width="106.2" height="118"/>'}
 <text x="${M}" y="51" ${mid} ${serif} font-size="16.6" font-weight="700" letter-spacing=".9">CERTIFICATE</text>
-<text x="${M}" y="62.5" ${mid} ${serif} font-size="7.2" font-weight="600" letter-spacing="2" fill="#a86c14">OF COMPLETION</text>
+<text x="${M}" y="62.5" ${mid} ${serif} font-size="7.2" font-weight="600" letter-spacing="2" fill="#a86c14">${all ? 'OF COMPLETION' : 'OF PROGRESS'}</text>
 <g stroke="${GOLD}" stroke-width=".6"><path d="M${M - 60} 60.01h11.5M${M + 48.5} 60.01h11.5"/></g>
-<text x="${M}" y="76" ${mid} font-size="4.5">This certificate is proudly awarded to</text>
+<text x="${M}" y="76" ${mid} font-size="4.5">${all ? 'This certificate is proudly awarded to' : 'This certificate shows the progress of'}</text>
 <text x="${M}" y="97.5" ${mid} id="who" font-family="'Great Vibes', 'Segoe Script', cursive" font-size="19"></text>
 <path d="M${M - 55} 105.01h110" stroke="${GOLD}" stroke-width=".5"/><path d="M${M} 103.3l1.7 1.7l-1.7 1.7l-1.7 -1.7z" fill="#ff6a1c"/>
-<text x="${M}" y="114.6" ${mid} font-size="4.5">for successfully completing ${L.done}</text>
+<text x="${M}" y="114.6" ${mid} font-size="4.5">${all ? `for successfully completing all ${N === 6 ? 'six' : 'twelve'} stages of` : `who has finished ${badges(progress, level)} of ${N} stages so far of`}</text>
 <text x="${M}" y="125.6" ${mid} ${serif} font-size="9.4" font-weight="700" letter-spacing=".5">Robot Explorer</text>
 <text x="${M}" y="133.4" ${mid} ${serif} font-size="5.8" font-weight="700" letter-spacing="1" fill="#a86c14">${L.name}</text>
-${L.topics.map((t, i) => `<text x="${M}" y="${141 + i * 5}" ${mid} font-size="3.35" fill="#4b556c" xml:space="preserve">${t}</text>`).join('')}
-${L.facts.map(([n, t], i) => `<g transform="translate(${M + (i - 1) * 40} ${155.5 + low})"><text ${mid} ${serif} font-size="10" font-weight="700" fill="#a86c14">${n}</text><text y="5.2" ${mid} font-size="3.3" font-weight="600">${t}</text></g>${i ? `<path d="M${M + (i - 1.5) * 40} ${148 + low}v13" stroke="#d8b368" stroke-width=".3"/>` : ''}`).join('')}
+${all ? L.topics.map((t, i) => `<text x="${M}" y="${139.6 + i * 4.4}" ${mid} font-size="3.2" fill="#4b556c" xml:space="preserve">${t}</text>`).join('')
+    : `<rect x="${M - 45}" y="137" width="72" height="4" rx="2" fill="#efe3c6"/><rect x="${M - 45}" y="137" width="${f(Math.max(4, 0.72 * whole.percent))}" height="4" rx="2" fill="#e08a00"/><text x="${M + 30}" y="140.5" font-size="4.4" font-weight="800">${whole.percent} %</text>`}
+${rings(M, 148 + two)}
+${facts().map(([n, t], i) => `<g transform="translate(${M + (i - 1) * 40} ${166 + two * 0.6})"><text ${mid} ${serif} font-size="7.6" font-weight="700" fill="#a86c14">${n}</text><text y="4.6" ${mid} font-size="3" font-weight="600">${t}</text></g>${i ? `<path d="M${M + (i - 1.5) * 40} ${160 + two * 0.6}v11" stroke="#d8b368" stroke-width=".3"/>` : ''}`).join('')}
 <text x="${M - 32}" y="180.5" ${mid} font-size="4.6" font-weight="600">${date}</text>
 <g stroke="${NAVY}" stroke-width=".3"><path d="M${M - 58} 183h52M${M + 6} 183h52"/></g>
-<text x="${M - 32}" y="188" ${mid} font-size="3.2" fill="#4b556c">Date of completion</text><text x="${M + 32}" y="188" ${mid} font-size="3.2" fill="#4b556c">Authorised signature, Exacta Robotics</text>
+<text x="${M - 32}" y="188" ${mid} font-size="3.2" fill="#4b556c">${all ? 'Date of completion' : 'Date'}</text><text x="${M + 32}" y="188" ${mid} font-size="3.2" fill="#4b556c">Authorised signature, Exacta Robotics</text>
 </svg>`;
   const who = document.getElementById('who') as unknown as SVGTextElement, name = progress.name || user?.name || 'Explorer';
   who.textContent = name;
-  document.getElementById('says')!.textContent = `Certificate of completion: ${name}, Robot Explorer, ${L.name}, ${date}`;
+  document.getElementById('says')!.textContent = `Certificate of ${all ? 'completion' : 'progress'}: ${name}, Robot Explorer, ${L.name}, ${whole.percent} % of all steps, ${date}`;
   document.title = `Certificate ${name} · Robot Explorer ${L.name}`; // the name of the PDF file
   // a long name gets smaller letters
   const wide = who.getComputedTextLength();
@@ -104,11 +123,12 @@ ${L.facts.map(([n, t], i) => `<g transform="translate(${M + (i - 1) * 40} ${155.
 
 let shown = false;
 async function show() {
-  const day = finished(progress, level);
+  const day = finished(progress, level), some = levelPart(progress, level).done > 0;
   $<HTMLAnchorElement>('back').href = LEVEL[level].back;
-  $('print').hidden = $('hint').hidden = day === null;
-  if (day === null) {
-    $('sheet').innerHTML = `<div class="notyet"><div style="font-size:54px">🔒</div><h1>Your certificate is waiting</h1><p>Finish ${LEVEL[level].done} Robot Explorer · ${LEVEL[level].name} first. Then you can print it here.</p><a href="${LEVEL[level].back.replace('#cert', '')}">🗺️ Go on learning</a></div>`;
+  $('print').hidden = $('hint').hidden = !some;
+  $('print').textContent = day === null ? '🖨️ Print my progress' : '🖨️ Print certificate';
+  if (!some) {
+    $('sheet').innerHTML = `<div class="notyet"><div style="font-size:54px">🌱</div><h1>Your certificate starts with your first step</h1><p>Do any step of Robot Explorer · ${LEVEL[level].name}. Your certificate fills up as you go.</p><a href="${LEVEL[level].back.replace('#cert', '')}">🗺️ Start learning</a></div>`;
     return;
   }
   // the letters have to be there before they are measured

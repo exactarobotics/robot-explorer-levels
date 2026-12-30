@@ -1,11 +1,11 @@
 // Sign in, sign up, and "My progress".
 import { clearGuest, guest, user } from './account.ts';
-import { $, account, ask, faces, news, openAll, progress, send, toast, type Saving } from './common.ts';
+import { $, account, ask, bar, barHtml, faces, news, progress, send, toast, type Saving } from './common.ts';
 import { config } from './firebase.ts';
 import { BASIC, MIDDLE } from './missions/index.ts';
 import { STAGES } from './levels/names.ts';
 import { MISSIONS as PLANAR } from './planar/missions/index.ts';
-import { backTo, missionOpen, stageLink, stageOpen } from './path.ts';
+import { backTo, badges as finishedStages, stageLink, stagePart } from './path.ts';
 import { keyOf, started, type Done, type Track } from './progress.ts';
 
 type Row = { key: string; emoji: string; title: string; href: string };
@@ -110,16 +110,18 @@ const day = (v: true | number | undefined) => (typeof v === 'number' ? new Date(
 function show() {
   $('hello').textContent = `Hi, ${progress.name || user!.name}!`;
   const { badges, stars } = progress, count = (d: Done, rows: Row[]) => rows.filter((r) => d[r.key]).length;
-  /** Planar stages and missions are all open. The arm's open one after the other. */
-  const locked = (key: string) => { const t = key[0] === 'b' ? 'basic' as const : key[0] === 'i' ? 'middle' as const : null; return (way: typeof stageOpen) => !!t && !way(progress, t, Number(key.slice(1)), openAll()); };
-  const list = (d: Done, rows: Row[], way: typeof stageOpen) => rows.map((r) => `<a href="${r.href}" class="${d[r.key] ? 'done' : ''}"><span class="e">${r.emoji}</span><span class="t">${r.title}</span><span class="d">${d[r.key] ? `✓ ${day(d[r.key])}` : locked(r.key)(way) ? '🔒 Locked' : 'Not yet'}</span></a>`).join('');
+  /** How much of a row is done, and since when. */
+  const part = (key: string, d: Done) => (d === badges && key[0] !== 'p' ? stagePart(progress, key[0] === 'b' ? 'basic' : 'middle', Number(key.slice(1))).percent : d[key] ? 100 : 0);
+  const list = (d: Done, rows: Row[]) => rows.map((r) => { const p = part(r.key, d); return `<a href="${r.href}" class="${p === 100 ? 'done' : ''}"><span class="e">${r.emoji}</span><span class="t">${r.title}</span>${d === badges ? `<span class="mini" data-p="${p}">${barHtml(`Progress: ${r.title}`)}</span>` : ''}<span class="d">${p === 100 ? `✓ ${day(d[r.key])}` : p ? `${p} %` : 'Not yet'}</span></a>`; }).join('');
+  const won = Object.fromEntries(ROBOTS.map((r) => [r.robot, finishedStages(progress, r.robot)]));
   for (const r of ROBOTS) {
-    $(`stages-${r.robot}`).innerHTML = list(badges, r.stages, stageOpen);
-    $(`missions-${r.robot}`).innerHTML = list(stars, r.missions, missionOpen);
-    $(`n-${r.robot}`).textContent = `${count(badges, r.stages)} of ${r.stages.length} badges · ${count(stars, r.missions)} of ${r.missions.length} missions`;
+    $(`stages-${r.robot}`).innerHTML = list(badges, r.stages);
+    $(`missions-${r.robot}`).innerHTML = list(stars, r.missions);
+    $(`n-${r.robot}`).textContent = `${won[r.robot]} of ${r.stages.length} stages finished · ${count(stars, r.missions)} of ${r.missions.length} missions`;
   }
+  document.querySelectorAll<HTMLElement>('.mini').forEach((x) => bar(x.firstElementChild!, Number(x.dataset.p)));
   for (const [id, d, rows] of [['badges', badges, ROBOTS.flatMap((r) => r.stages)], ['stars', stars, ROBOTS.flatMap((r) => r.missions)]] as const) {
-    const n = count(d, rows);
+    const n = d === badges ? Object.values(won).reduce((a, b) => a + b, 0) : count(d, rows);
     $(`t-${id}`).textContent = `${n} of ${rows.length}`;
     $(`b-${id}`).style.width = `${(n / rows.length) * 100}%`;
   }
@@ -127,7 +129,7 @@ function show() {
   const last = (r: (typeof ROBOTS)[0]) => Math.max(0, ...r.stages.map((x) => Number(badges[x.key] ?? 0)), ...r.missions.map((x) => Number(stars[x.key] ?? 0)));
   const order = [...ROBOTS].sort((a, b) => last(b) - last(a));
   const todo = order.flatMap((r) => (r.robot === 'planar' ? [...r.stages.filter((x) => !badges[x.key]), ...r.missions.filter((x) => !stars[x.key])]
-    : r.stages.flatMap((x, i) => [...(badges[x.key] ? [] : [x]), ...r.missions.slice(i, i + 1).filter((m) => !stars[m.key])])))[0];
+    : r.stages.filter((x) => part(x.key, badges) < 100)))[0];
   $('next').textContent = todo ? `${todo.emoji} ${todo.title}` : 'You finished everything! 🎉';
   $<HTMLAnchorElement>('nextGo').href = todo ? todo.href : order[0].end;
   $('nextGo').textContent = todo ? 'Go on →' : '🏆 Your certificate';

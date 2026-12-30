@@ -73,11 +73,13 @@ export async function account() {
   }
 }
 
-// ---- a teacher may open every stage on this computer ----
-const OPEN = 'robot-explorer-levels.open-all';
-export const openAll = () => { try { return localStorage.getItem(OPEN) === '1'; } catch { return false; } };
-export function setOpenAll(on: boolean) { try { if (on) localStorage.setItem(OPEN, '1'); else localStorage.removeItem(OPEN); } catch { /* a private window */ } }
-export const askOpenAll = () => ask('👩‍🏫 Open every stage?', '<p>For teachers: this opens all stages and missions <b>on this computer</b>, so you can show any of them in class. Nobody’s progress changes. You can lock them again on the level’s first page.</p>', 'Open all stages', 'Cancel');
+/** A progress bar. `bar(el, 40)` fills it. */
+export const barHtml = (label: string, id = '') => `<span class="pbar"${id ? ` id="${id}"` : ''} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${label}"><i></i></span>`;
+export function bar(el: Element, percent: number) {
+  el.setAttribute('aria-valuenow', String(percent));
+  el.classList.toggle('full', percent === 100);
+  (el.firstElementChild as HTMLElement).style.width = `${percent}%`;
+}
 
 /** Reduced motion: no confetti, no looping demos. */
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
