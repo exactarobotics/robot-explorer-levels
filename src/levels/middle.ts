@@ -192,7 +192,7 @@ export const middle: Level = {
         { q: 'You average 4 demonstrations. How big are the random wobbles then, compared with one?', o: ['A quarter as big', 'Half as big', 'Exactly the same', 'Twice as big'], a: 1, why: 'They shrink by about √n, and √4 = 2.' },
         { q: 'The robot should also work from new starting places. Which demonstrations help most?', o: ['Ten exact copies of one movement', 'One perfect movement', 'Ten very fast movements', 'Ten that start in different places'], a: 3, why: 'It can only copy moments like those it has seen. Variety prepares it for more.' },
       ],
-      mission: 'Show the follower arm an action 10 times, then let it work alone.', tips: ['Let different students give the demonstrations. Does the robot get better or more confused?', 'Talk about data: who chooses the examples decides what an AI learns.'] },
+      mission: 'Move the leader to show an action 10 times, with the table and wrist cameras in view. Then the follower works alone.', tips: ['Let different students give the demonstrations. Does the robot get better or more confused?', 'Talk about data: who chooses the examples decides what an AI learns.'] },
     { emoji: '🚀', color: '#475569', kick: 'INTRO TO ADVANCED TOPICS', time: '10 min', tag: '📖 Words to know',
       lead: 'You have the basics. Here are the words you will meet next.<br>Tap a card to turn it over.',
       video: 'A quick tour of Gazebo, RViz and the other tools professionals use.',

@@ -12,7 +12,7 @@ Every stage has its own page (`?stage=3`) with four steps: ðŸŽ¬ Watch (video) â†
 - *Watch* is done when the whole video was played. Skipped parts have to be played too, and the page offers them at the end. Students can stop and go on later on the same computer. If the video can't be loaded, the student can go on.
 - *Learn* is done when the student presses the button under the lesson.
 - *Quick check* has five questions, and the first answer counts. It is done with 50 % (`PASS`), so three right. With fewer, a "Try again" button appears. Students can try as often as they like.
-- *Do it* is done when the mission has run. It starts with connecting the follower, and the leader where a mission uses one. The on-screen arm does every mission too.
+- *Do it* is done when the mission has run. It starts with connecting the follower, and the leader where a mission uses one. In *Show it ten times* the student moves the leader, with the table and wrist cameras in view, and each recording lasts 3 to 40 seconds. The on-screen arm does every mission too.
 - Every stage has a progress bar. The first page of a level shows all stages, missions and levels with their progress.
 - The certificate can always be printed: a certificate of progress first, and the certificate of completion when every step of a level is done.
 

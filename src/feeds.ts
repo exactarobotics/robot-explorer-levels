@@ -47,9 +47,10 @@ export function feeds(host: HTMLElement, scene: Scene, own = false) {
     }
   }
   if (own) sides.forEach((d, i) => (d.querySelector('button')!.onclick = () => choose(i)));
-  return (on: boolean) => {
+  return (on: boolean, below = false) => {
     box.hidden = !on;
-    scene.send({ type: 'cams', on });
+    box.classList.toggle('below', below);
+    scene.send({ type: 'cams', on, below });
     if (!on) [0, 1].forEach(close);
   };
 }

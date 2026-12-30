@@ -2,7 +2,7 @@
 // Layout adapted from WebRobot's classroom (MIT, Copyright (c) 2026 ailab-kr contributors).
 import { studyNeedsAccount } from './account.ts';
 import { HOME, MOTORS, jointName, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
-import { $, account, bar, ask, askNumber, confetti, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, stopButton, toast, usbButton } from './common.ts';
+import { $, account, bar, ask, askNumber, confetti, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, still, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
 import { chain, fk, ik } from './kin.ts';
 import { Cube, HINTS } from './cube.ts';
@@ -35,7 +35,7 @@ const robot = (): Robot => usb.arm ?? screen;
 const scene = arm3d($('view'), { table: true });
 const cube = new Cube((m) => scene.send(m)), showFeeds = feeds($('viewWrap'), scene, true);
 /** Which missions use what. */
-const hasLeader = () => mission.key === 'b6' || mission.key === 'i9', hasCameras = () => mission.key === 'i9', hasCube = () => ['b5', 'i4', 'i9', 'i10'].includes(mission.key), hasTarget = () => hasCube() && mission.key !== 'i10';
+const hasLeader = () => ['b6', 'i9', 'i11'].includes(mission.key), hasCameras = () => mission.key === 'i9' || mission.key === 'i11', camerasBelow = () => mission.key === 'i11', hasCube = () => ['b5', 'i4', 'i9', 'i10', 'i11'].includes(mission.key), hasTarget = () => hasCube() && mission.key !== 'i10', mustDeliver = () => hasTarget() && mission.key !== 'i11';
 /** Where the mission's own numbers put the cube and the target. */
 function cubeBack() {
   const value = (v: string, or: number) => { const n = Number(getParam(editor.code(), v) ?? NaN); return Number.isFinite(n) ? n : or; };
@@ -63,9 +63,9 @@ function sliders(q: Pose) {
 }
 /** Steering by hand: what to do next with the cube. */
 function cubeHint() {
-  const box = $('cubeHint'), text = running || cube.good ? HINTS[cube.hint] : '▶ Press <b>Run</b>, then steer the arm with the buttons.';
+  const box = $('cubeHint'), alone = camerasBelow() && !!running && performance.now() - leader.asked > 600, text = alone ? '👀 Now the arm moves by itself.' : running || cube.good ? HINTS[cube.hint] : '▶ Press <b>Run</b>, then steer the arm with the buttons.';
   box.hidden = !(teleop() && hasCube()) || !!usb.arm; // a real cube is not where the one on the screen is
-  if (!box.hidden && box.dataset.now !== text) { box.innerHTML = box.dataset.now = text; box.classList.toggle('ok', (!!running || cube.good) && ['close', 'carry', 'drop', 'done'].includes(cube.hint)); }
+  if (!box.hidden && box.dataset.now !== text) { box.innerHTML = box.dataset.now = text; box.classList.toggle('ok', !alone && (!!running || cube.good) && ['close', 'carry', 'drop', 'done'].includes(cube.hint)); }
 }
 /** Every new pose of the arm in use comes through here. */
 function onPose(q: Pose) {
@@ -73,6 +73,7 @@ function onPose(q: Pose) {
   poseAt = performance.now();
   const t = fk(q);
   scene.send({ type: 'pose', role: 'follower', q: cube.arm(q) });
+  if (leader.rides) onLeader({ ...q });
   cubeHint();
   if (!teleop()) sliders(q);
   $('tip').textContent = `tip  x ${t.x.toFixed(1)}  y ${t.y.toFixed(1)}  z ${t.z.toFixed(1)} cm`;
@@ -106,7 +107,8 @@ $('loosen').onclick = async () => {
 };
 
 // ---- the leader, in the teleoperation mission: a real one, or the sliders ----------
-const leader = { q: { ...HOME } as Pose, at: 0 };
+/** `asked`: when the program last read it. `rides`: the on-screen leader goes where the follower goes, back to the start. */
+const leader = { q: { ...HOME } as Pose, at: 0, asked: -1e9, rides: false };
 const teleop = hasLeader;
 function onLeader(q: Pose) {
   leader.q = q;
@@ -273,12 +275,13 @@ $('resetCube').onclick = cubeBack;
 let pilot = true; // in the camera mission: only the cameras, or the whole arm
 $('camView').onclick = () => { pilot = !pilot; cameras(); };
 function cameras() {
-  const on = hasCameras() && pilot;
+  const on = hasCameras() && pilot, below = on && camerasBelow();
   $('camView').hidden = !hasCameras();
-  $('camView').textContent = pilot ? '🤖 Show the whole arm' : '🎥 Cameras only';
-  $('nextView').hidden = on;
-  $('tip').hidden = on;
-  showFeeds(on);
+  $('camView').textContent = camerasBelow() ? (pilot ? '✕ Hide the cameras' : '🎥 Show the cameras') : pilot ? '🤖 Show the whole arm' : '🎥 Cameras only';
+  $('nextView').hidden = on && !below;
+  $('tip').hidden = on || camerasBelow();
+  $('viewWrap').classList.toggle('tall', below);
+  showFeeds(on, below);
 }
 const steer = jog($('jog'), () => leader.q, (q) => onLeader(q), $('viewWrap'));
 const VIEWS: View[] = ['start', 'front', 'side', 'top'];
@@ -392,7 +395,7 @@ function open(key: string) {
   scene.send({ type: 'trail', mode: 'off' });
   scene.send({ type: 'trail', mode: 'clear' });
   cubeBack();
-  scene.send({ type: 'leader', on: teleop() && !hasCameras() });
+  scene.send({ type: 'leader', on: teleop() && (!hasCameras() || camerasBelow()) });
   cameras();
   $('freeNote').classList.remove('stop');
   $('freeNote').innerHTML = LEGEND;
@@ -486,8 +489,9 @@ async function run() {
   screen.loose = false;
   running = { abort: new AbortController(), tilt: 40 };
   status('warn', 'Running');
-  say('Watch the robot! 👀');
+  say(teleop() ? '🎮 Get ready: you move the leader!' : 'Watch the robot! 👀');
   controls();
+  if (teleop()) $('viewWrap').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); // the person steers: robot, cameras and buttons in one screen
   python3.postMessage({ type: 'run', code: editor.code() });
 }
 function stop() {
@@ -508,6 +512,7 @@ function finished(error: [number, string] | null) {
   if (!running) return;
   const stopped = running.abort.signal.aborted;
   running = null;
+  leader.rides = false;
   free = false;
   banner('');
   scene.send({ type: 'trail', mode: 'off' });
@@ -526,7 +531,7 @@ function finished(error: [number, string] | null) {
     where.textContent = line ? `Line ${line}. ` : '';
     $('exa').append(where, text);
     if (line) editor.mark(line);
-  } else if (hasTarget() && !usb.arm && !cube.good) say(hasCameras() ? 'Time is up, and the cube isn’t on the target yet. Give yourself more time, and try again.' : 'The program finished, but the cube isn’t on the target yet. Which step went wrong?', 'warn');
+  } else if (mustDeliver() && !usb.arm && !cube.good) say(hasCameras() ? 'Time is up, and the cube isn’t on the target yet. Give yourself more time, and try again.' : 'The program finished, but the cube isn’t on the target yet. Which step went wrong?', 'warn');
   else {
     const fresh = !progress.stars[mission.key];
     progress.stars[mission.key] = Date.now();
@@ -577,10 +582,14 @@ const asks: Record<string, (...a: any[]) => unknown> = {
     return n;
   },
   leader: async () => {
+    leader.asked = performance.now();
     const r = robot(), arm = leaderUsb.arm;
     if (arm && performance.now() - leader.at > 100) onLeader(await arm.pose());
     return toKeys(Object.fromEntries(MOTORS.map((m) => [m, within(r, m, leader.q[m])])));
   },
+  has_leader: teleop,
+  /** Not for a real leader: a person brings that one back. */
+  leader_rides: (on: boolean) => { leader.rides = on && !leaderUsb.arm; return !leaderUsb.arm; },
   async leader_relax() {
     const arm = leaderUsb.arm;
     if (arm && (await arm.web.isStiff()) && !(await relaxReal(arm))) throw new Fail('The leader was not relaxed, so the program ended.');
@@ -594,7 +603,7 @@ const asks: Record<string, (...a: any[]) => unknown> = {
       return true;
     } catch (e) {
       if (!(e instanceof Fail)) throw e;
-      if (!blocked) banner('✋ Follower waits', usb.arm ? 'The table is in the way. Raise the leader. Is there still space? Change “Lowest point” below.' : 'The table is in the way. Raise the leader.');
+      if (!blocked) banner('✋ Follower waits', usb.arm ? 'The table is in the way. Raise the leader. Is there still space? Change “Lowest point” below.' : camerasBelow() ? 'The table is in the way. It goes on a little higher.' : 'The table is in the way. Raise the leader.');
       blocked = true;
       return false;
     }

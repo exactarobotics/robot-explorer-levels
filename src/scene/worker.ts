@@ -26,7 +26,7 @@ export type ToScene =
   | { type: 'show'; cube?: boolean; pad?: boolean; blue?: boolean }
   | { type: 'plan'; at: Point[] }
   | { type: 'cloud'; at: Point[] }
-  | { type: 'cams'; on: boolean }
+  | { type: 'cams'; on: boolean; /** Below the whole arm, not in place of it. */ below?: boolean }
   | { type: 'photo'; id: number }
   | { type: 'cube'; at: Point | { d: number; c: number; s: number }; good: boolean; /** Between the open fingers. */ ready?: boolean; /** Put there, not pushed. */ jump?: boolean }
   | { type: 'trail'; mode: 'on' | 'rainbow' | 'off' | 'clear' }
@@ -47,6 +47,8 @@ const toModel = (role: Role, m: Motor, v: number) => T.MathUtils.degToRad(m !== 
 const PAN_X = 0.03884; // the base motor's axis in the model, in metres
 const place = (o: T.Object3D, p: Point) => o.position.set(PAN_X + p.x / 100, p.y / 100, p.z / 100);
 const CUBE = SIDE / 100;
+/** How much of the picture the two cameras take when they are below the arm (also in common.css). */
+const CAMS = 0.4;
 const BESIDE = 0.42; // the leader stands this far to the left of the follower, in metres
 export const PAD: Point = { x: 18, y: -9, z: 0 };
 const BALL: Record<BallState, [number, number]> = { idle: [0x58a6ff, 0.35], next: [0xffd33d, 1], hit: [0x3fb950, 1], miss: [0xf85149, 1] };
@@ -119,7 +121,10 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
     eye.position.copy(world.localToWorld(new T.Vector3(PAN_X - 0.2, 0, 0.78)));
     eye.lookAt(world.localToWorld(new T.Vector3(PAN_X + 0.16, 0, 0)));
   }
-  let cams = false;
+  let cams = false, below = false;
+  const wide = { w: 1, h: 1 };
+  /** The height of the camera pictures in the whole picture. */
+  const strip = () => (cams ? (below ? Math.round(wide.h * CAMS) : wide.h) : 0);
   if (look.arms === 'two') arms.leader.root.position.set(-0.5, 0, 0);
 
   const floor = new T.Mesh(new T.PlaneGeometry(6, 6), new T.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
@@ -232,6 +237,10 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
     if (name === 'start' && look.table) [around, up] = [0.75, 0.42];
     aim();
   }
+  function shape() {
+    camera.aspect = wide.w / (below ? wide.h - strip() : wide.h);
+    camera.updateProjectionMatrix();
+  }
   const spot = new T.Vector3();
   /** Step back when a part of the arm would leave the picture. */
   function fit() {
@@ -291,14 +300,19 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
       draw();
     }
     if (cams) {
-      const size = renderer.getSize(new T.Vector2()), half = Math.floor(size.x / 2) - 2;
-      scene.background = WHITE;
+      const size = renderer.getSize(new T.Vector2()), half = Math.floor(size.x / 2) - 2, high = strip();
       renderer.setScissorTest(true);
+      if (below) { // three.js counts from the bottom
+        renderer.setViewport(0, high, size.x, size.y - high);
+        renderer.setScissor(0, high, size.x, size.y - high);
+        renderer.render(scene, camera);
+      }
+      scene.background = WHITE;
       for (const [cam, x] of [[eye, 0], [hand, size.x - half]] as const) {
-        cam.aspect = half / size.y;
+        cam.aspect = half / high;
         cam.updateProjectionMatrix();
-        renderer.setViewport(x, 0, half, size.y);
-        renderer.setScissor(x, 0, half, size.y);
+        renderer.setViewport(x, 0, half, high);
+        renderer.setScissor(x, 0, half, high);
         renderer.render(scene, cam);
       }
       renderer.setScissorTest(false);
@@ -309,7 +323,7 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
       drawn = true;
       requestAnimationFrame(() => self.postMessage('drawn'));
     }
-    if (!cams) fit();
+    if (!cams || below) fit();
     // Struggling for a while: draw it simpler, once.
     slow = step > 60 ? slow + 1 : 0;
     if (slow > 12 && renderer.shadowMap.enabled) {
@@ -323,8 +337,8 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
     dirty = true;
     if (msg.type === 'size') {
       renderer.setSize(msg.w, msg.h, false);
-      camera.aspect = msg.w / msg.h;
-      camera.updateProjectionMatrix();
+      Object.assign(wide, { w: msg.w, h: msg.h });
+      shape();
     } else if (msg.type === 'run') {
       before = performance.now();
       renderer.setAnimationLoop(msg.on ? frame : null);
@@ -374,7 +388,11 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
       o.geometry.dispose();
       o.geometry = new T.BufferGeometry().setFromPoints(msg.at.map(place3));
       if (o === plan) plan.computeLineDistances();
-    } else if (msg.type === 'cams') cams = msg.on;
+    } else if (msg.type === 'cams') {
+      cams = msg.on;
+      below = msg.on && !!msg.below;
+      shape();
+    }
     else if (msg.type === 'photo') photo(msg.id);
     else if (msg.type === 'cube') {
       (pad.material as T.MeshStandardMaterial).color.set(msg.good ? 0x22c55e : 0x3b82f6);

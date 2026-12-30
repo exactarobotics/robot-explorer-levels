@@ -66,6 +66,7 @@ main { max-width: 1500px; margin: 16px auto 24px; padding: 0 18px; display: grid
 #viewWrap { position: relative; height: min(56vh, 520px); min-height: 300px; border-radius: 18px; overflow: hidden; border: 3px solid var(--ink); background: #0b0f14; }
 #view { position: absolute; inset: 0; }
 #view canvas { display: block; }
+#viewWrap.tall { height: min(62vh, 640px); min-height: 380px; } #viewWrap { scroll-margin-top: 78px; } @media (max-width: 700px) { #viewWrap { scroll-margin-top: 114px; } }
 #viewTools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
 #tip { position: absolute; left: 10px; top: 10px; z-index: 2; font: 700 12.5px var(--mono); color: #cfe0ff; background: #0b1220b0; border-radius: 10px; padding: 4px 9px; }
 #viewBanner { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); z-index: 2; min-width: 230px; max-width: 90%; text-align: center; background: #fffaf2; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 8px 18px 10px; box-shadow: 4px 4px 0 var(--ink); }
@@ -146,6 +147,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* ---- our additions ---- */
 #view { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, #1e3a6b, #0b1220); }
 #viewBanner.rec { background: #be123c; color: #fff; } #viewBanner.rec .s { color: #fff; }
+/* with the cameras in the picture: one thin line at the top, so it never covers the arm */
+.tall #viewBanner.rec { top: 8px; display: flex; align-items: baseline; justify-content: center; gap: 10px; border-radius: 999px; padding: 3px 14px; box-shadow: none; width: max-content; max-width: calc(100% - 16px); white-space: nowrap; }
+.tall #viewBanner.rec[hidden] { display: none; } .tall #viewBanner.rec .b { font-size: 15px; font-variant-numeric: tabular-nums; } .tall #viewBanner.rec .s { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.tall:has(#viewBanner.rec:not([hidden])) #viewTools { visibility: hidden; }
 .graphs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 2px 4px; }
 .graphs figure { margin: 0; } .graphs figcaption { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
 .graphs figcaption span { font: 600 12px var(--mono); color: var(--dim); }

@@ -56,11 +56,13 @@ dialog.usb-box::backdrop { background: #1f263866; }
 @media (max-width: 480px) { .jog { gap: 8px 10px; } .jog button { font-size: 13.5px; padding: 8px; } .jog .cross { grid-template-columns: repeat(3, 40px); } }
 /* two camera pictures side by side */
 .feeds { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; pointer-events: none; } .feeds[hidden] { display: none; }
+.feeds.below { top: 60%; border-top: 4px solid var(--ink); } /* CAMS in scene/worker.ts */
 .feeds > div { position: relative; overflow: hidden; } .feeds > div + div { border-left: 4px solid var(--ink); margin-left: -4px; }
 .feeds video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .feeds span { position: absolute; left: 10px; bottom: 10px; background: #0b1220c0; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 3px 10px; }
 .feeds button { position: absolute; right: 10px; bottom: 8px; pointer-events: auto; }
 @media (max-width: 1500px) { .feeds button { bottom: 42px; right: auto; left: 10px; } }
+.feeds.below button { inset: 6px 6px auto auto; font-size: 12px; padding: 3px 8px; }
 #cam-pick { font: inherit; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); max-width: 100%; }
 /* Basic, Intermediate, Advanced */
 .levels a { text-decoration: none; padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--dim); white-space: nowrap; }

@@ -23,7 +23,7 @@ export const PARAMS: Record<string, Param[]> = {
   i8: [pick('MOVE', '/command says', ['👋 wave', 'wave'], ['🙂 nod', 'nod'], ['👀 look', 'look']), num('RATE', 'Messages per second', 1, 10)],
   i9: [num('CUBE_X', 'Cube x', 15, 24, 'cm'), num('CUBE_Y', 'Cube y', 0, 12, 'cm'), num('SECONDS', 'How long', 30, 180, 's', 10), num('DELAY', 'Delay', 0, 1, 's', 0.1)],
   i10: [pick('PLACE', 'Where is the cube?', ['⬅️ Left', 'left'], ['⬆️ Middle', 'middle'], ['➡️ Right', 'right'], ['🎲 Surprise', 'surprise']), num('HOW_BLUE', 'How blue counts?', 10, 200, '', 10), num('STOP', 'Stop above it', 4, 10, 'cm')],
-  i11: [num('DEMOS', 'How many times you show it', 1, 10), num('SECONDS', 'Seconds each time', 2, 8, 's')],
+  i11: [num('DEMOS', 'How many times you show it', 1, 10), num('SECONDS', 'Recording time, each', 3, 40, 's')],
 };
 
 const line = (v: string) => new RegExp(`^(${v}[ \\t]*=[ \\t]*)("[^"\\n]*"|-?[\\d.]+)(.*)$`, 'm');

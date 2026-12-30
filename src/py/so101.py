@@ -84,6 +84,20 @@ class Arm:
         gripper straight down, or as near to it as the arm can."""
         await self.move(seconds, **{**await ik(x, y, z, tilt), **joints})
 
+    async def move_over(self, seconds=1.5, **joints):
+        """Like move, but the arm goes up first when it is low, so it doesn't sweep over the table."""
+        x, y, z = await _call("fk", await self.read())
+        for height in (14, 11, 8):
+            if z >= height - 2:
+                break
+            try:
+                await self.move(1.0, **await _call("ik", x, y, float(height), None))
+                break
+            except RobotError as e:
+                if str(e) == "Stopped":
+                    raise
+        await self.move(seconds, **joints)
+
     async def read(self):
         """Where every joint is now."""
         return await _call("read")
@@ -97,7 +111,10 @@ class Arm:
         await _call("hold")
 
     async def record(self, seconds, message=""):
-        """Relax the arm and write down its angles 25 times a second while you move it: a list of (time, angles)."""
+        """Write down the arm's angles many times a second while you move it: a list of (time, angles).
+        In a mission with a leader you move the leader and the arm copies it. Otherwise you move the relaxed arm."""
+        if await _call("has_leader"):
+            return await self._record_copy(seconds, message)
         await self.relax()
         await countdown(message or "Move the arm!")
         rows, start = [], time.perf_counter()
@@ -107,6 +124,21 @@ class Arm:
             await sleep(0.04)
         await _call("banner", "", "", "")
         await self.hold()
+        return rows
+
+    async def _record_copy(self, seconds, message):
+        if leader.start is None:
+            await leader.back()
+        for n in (3, 2, 1):
+            await _call("banner", str(n), message or "Get ready to move the leader", "")
+            await leader._copy(0.8)
+        rows, start = [], time.perf_counter()
+        while (t := time.perf_counter() - start) < seconds:
+            if await self.track(**await leader.read()):
+                await _call("banner", f"● Recording {math.ceil(seconds - t)} s", message, "rec")
+            rows.append((t, await self.read()))
+            await sleep(0.03)
+        await _call("banner", "", "", "")
         return rows
 
     @staticmethod
@@ -126,6 +158,29 @@ class Leader:
     async def relax(self):
         """Motors off, so you can move it."""
         await _call("leader_relax")
+
+    start = None  # where it was when the program first used it
+
+    async def back(self):
+        """Back to where it started, with the follower. The on-screen leader goes there by itself; you bring back a real one."""
+        if self.start is None:
+            await self.relax()
+            self.start = await self.read()
+            await arm.move_over(2, **self.start)
+        elif await _call("leader_rides", True):
+            await arm.move_over(**self.start)
+            await _call("leader_rides", False)
+        else:
+            for n in (5, 4, 3, 2, 1):
+                await _call("banner", str(n), "Bring the leader back to the start", "")
+                await self._copy(1)
+            await _call("banner", "", "", "")
+
+    async def _copy(self, seconds):
+        end = time.perf_counter() + seconds
+        while time.perf_counter() < end:
+            await arm.track(**await self.read())
+            await sleep(0.02)
 
 
 arm = Arm()
@@ -204,7 +259,7 @@ async def _input(prompt=""):
 
 
 # ---------------------------------------------------------------------------
-_WAITS = {"move", "step", "track", "teach", "ask_number", "follow", "go_to", "read", "relax", "hold", "record", "sleep", "countdown", "ik", "fk", "send", "pen", "cube_at", "target_at", "cube_home", "photo", "plan", "balls", "input"}
+_WAITS = {"move", "step", "track", "teach", "ask_number", "follow", "go_to", "read", "relax", "hold", "record", "move_over", "back", "sleep", "countdown", "ik", "fk", "send", "pen", "cube_at", "target_at", "cube_home", "photo", "plan", "balls", "input"}
 
 
 def _called(node):
@@ -250,6 +305,7 @@ def _with_waiting(tree):
 async def run(source, tools=None):
     """Run a mission. `tools` is what it can use. Returns None, or (line, message) of the error."""
     time.sleep = sleep
+    leader.start = None
     space = dict(tools) if tools else {k: v for k, v in globals().items() if k in {"arm", "leader", "ask_number", "sleep", "countdown", "ik", "fk", "send", "pen", "cube_at", "target_at", "cube_home", "photo", "plan", "balls", "RobotError", "JOINTS", "_value", "math"}}
     space |= {"input": _input, "__name__": "__main__"}
     try:
