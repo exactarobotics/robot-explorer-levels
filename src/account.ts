@@ -18,6 +18,10 @@ const mine = (uid?: string) => (uid ? `${KEY}.${uid}` : KEY);
 
 export const load = () => tidy(read(store, mine(user?.uid)));
 export const keep = (p: Progress) => write(store, mine(user?.uid), p);
+/** Which parts of the videos were played, on this computer only: a student can stop and go on later. */
+const seenKey = (uid?: string) => `${mine(uid)}.watched`;
+export const watched = (video: string): [number, number][] => { const p = (read(store, seenKey(user?.uid)) ?? {})[video]; return Array.isArray(p) ? p : []; };
+export const keepWatched = (video: string, parts: [number, number][]) => write(store, seenKey(user?.uid), { ...read(store, seenKey(user?.uid)), [video]: parts });
 /** Calls `f` when another tab saved progress of the same student. */
 export const otherTab = (f: () => void) => addEventListener('storage', (e) => { if (e.storageArea === store && e.key === mine(user?.uid) && e.newValue) f(); });
 /** What the account held when this computer last talked to it. */
@@ -38,7 +42,7 @@ export function enter(u: User, stay: boolean, p: Progress, base: Progress) {
 }
 /** Forget the student on this computer. */
 export function leave(uid = user?.uid) {
-  for (const s of [localStorage, sessionStorage]) for (const k of [WHO, mine(uid ?? '-'), `${mine(uid ?? '-')}.base`]) s.removeItem(k);
+  for (const s of [localStorage, sessionStorage]) for (const k of [WHO, mine(uid ?? '-'), `${mine(uid ?? '-')}.base`, seenKey(uid ?? '-')]) s.removeItem(k);
 }
 export function rename(name: string) {
   if (user && name && user.name !== name) { user.name = name; write(store, WHO, user); }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { backTo, badges, count, finished, type Guide, levelPart, needed, nextStage, nextStep, stageDone, stagePart, type Step, stepPart, stepsOf, toWatch } from '../src/path.ts';
+import { backTo, badges, count, finished, type Guide, join, levelPart, needed, nextStage, nextStep, stageDone, stagePart, type Step, stepPart, stepsOf, unseen } from '../src/path.ts';
 import { empty, type Progress } from '../src/progress.ts';
 
 const NOW = Date.UTC(2027, 0, 5); // after the locks were removed
@@ -71,9 +71,11 @@ test('the planar certificate needs its six badges, and shows the day of the last
   assert.equal(finished({ ...empty(), badges }, 'planar'), null);
   assert.equal(finished({ ...empty(), badges: { ...badges, p6: 8 } }, 'planar'), 9);
 });
-test('30 seconds of a video tick the first step, and less for a shorter video', () => {
-  assert.equal(toWatch(0, 60), 30);
-  assert.equal(toWatch(29, 200), 1);
-  assert.equal(toWatch(30, 60), 0);
-  assert.equal(toWatch(18, 20), 0);
+test('a video is watched when all of it was played, in any order', () => {
+  assert.deepEqual(unseen([], 60), [[0, 60]]);
+  assert.deepEqual(unseen([[0, 30]], 60), [[30, 60]]);
+  assert.deepEqual(unseen([[0, 10], [58, 60]], 60), [[10, 58]]); // skipped to the end
+  assert.deepEqual(unseen([[40, 60], [0, 20.2], [20, 40.3]], 60), []);
+  assert.deepEqual(unseen([[0.2, 59.7]], 60), []); // players are not exact at the edges
+  assert.deepEqual(join([[5, 9], [0, 5.2], [20, 21]]), [[0, 9], [20, 21]]);
 });

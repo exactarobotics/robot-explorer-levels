@@ -9,7 +9,7 @@ A website for students of 14 to 18 who learn robotics with an SO-101 robot arm (
 
 Every stage has its own page (`?stage=3`) with four steps: 🎬 Watch (video) → 📖 Learn (with a simulation) → ✏️ Quick check (quiz) → 🚀 Do it (mission). **Nothing is locked**: students can open any stage, step or mission. What they finish counts as progress.
 
-- *Watch* is done after 30 seconds of the video (`WATCH` in `src/path.ts`). Skipping ahead doesn't count. If it can't be loaded, the student can go on.
+- *Watch* is done when the whole video was played. Skipped parts have to be played too, and the page offers them at the end. Students can stop and go on later on the same computer. If the video can't be loaded, the student can go on.
 - *Learn* is done when the student presses the button under the lesson.
 - *Quick check* has five questions, and the first answer counts. It is done with 50 % (`PASS`), so three right. With fewer, a "Try again" button appears. Students can try as often as they like.
 - *Do it* is done when the mission has run. It starts with connecting the follower, and the leader where a mission uses one. The on-screen arm does every mission too.

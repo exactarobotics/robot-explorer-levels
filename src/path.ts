@@ -11,10 +11,24 @@ export const STEP: Record<Step, [string, string]> = { video: ['🎬', 'Watch'], 
 /** Half of the questions, right with the first answer, passes the quick check. */
 export const PASS = 0.5;
 export const needed = (questions: number) => Math.ceil(questions * PASS);
-/** So many seconds of a video tick the first step. Skipping ahead doesn't count. */
-export const WATCH = 30;
-/** How many seconds are still to watch. A video shorter than that has to be played nearly to its end. */
-export const toWatch = (played: number, duration: number) => Math.max(0, Math.min(WATCH, duration * 0.9) - played);
+/** Parts of a video, from second to second. */
+export type Range = [number, number];
+/** The same parts in order, with the ones that touch joined. */
+export function join(parts: Range[]): Range[] {
+  const out: Range[] = [];
+  for (const [a, b] of [...parts].sort((x, y) => x[0] - y[0])) {
+    const last = out.at(-1);
+    if (last && a <= last[1] + 0.5) last[1] = Math.max(last[1], b); else out.push([a, b]);
+  }
+  return out;
+}
+/** What of a video was never played. The first step is done when nothing is left; half a second at an edge doesn't matter. */
+export function unseen(played: Range[], duration: number): Range[] {
+  const out: Range[] = [];
+  let at = 0;
+  for (const [a, b] of [...join(played), [duration, duration] as Range]) { if (a - at > 0.5) out.push([at, a]); at = Math.max(at, b); }
+  return out;
+}
 
 export const count = (t: Guide) => STAGES[t].length;
 /** Stage 0 is "Start here". It has no quiz, and the last Intermediate stage has no mission. */

@@ -31,7 +31,7 @@ export const VIDEOS: Record<string, string> = {
   'middle-12': 'videos/the-road-ahead.mp4', //    Gazebo, RViz and other advanced topics
 };
 
-import { toWatch } from './path.ts';
+import { join, type Range, unseen } from './path.ts';
 
 /** What to show for a link: a YouTube video, a file, or nothing yet. */
 export function source(link: string): { kind: 'youtube' | 'file'; src: string } | null {
@@ -48,24 +48,32 @@ export function videoBox(key: string, title: string, about: string) {
   if (v.kind === 'file') return `<figure class="video file" data-video="${key}"><video controls preload="metadata" playsinline src="${v.src}"></video><figcaption>${words}</figcaption></figure>`;
   return `<button class="video" data-video="${key}" data-src="${v.src}" aria-label="Play the video: ${title}"><span class="play" aria-hidden="true">▶</span>${words}</button>`;
 }
-/** Calls `seen` when enough of a video was watched, `broken` when it can't be, and `left` with the seconds still to watch. */
-export function watchVideo(box: HTMLElement, seen: () => void, broken: () => void, left: (seconds: number) => void = () => {}) {
+/** Where a student is in a video: seconds never played yet, and, at the end, a way to the part that was skipped. */
+export interface Left { seconds: number; missed?: () => void }
+/** Remembers which parts of a video were played. */
+export interface Memory { get: (video: string) => Range[]; keep: (video: string, parts: Range[]) => void }
+/** Calls `seen` when all of a video was played, `broken` when it can't be, and `left` with what is still to watch. */
+export function watchVideo(box: HTMLElement, memory: Memory, seen: () => void, broken: () => void, left: (l: Left) => void = () => {}) {
   const v = box.querySelector('video');
   if (!v) { // YouTube doesn't tell how much was played; a missing video can't be watched
     if (box.matches('button')) box.addEventListener('click', seen);
     else broken();
     return;
   }
+  const name = box.dataset.video!, before = memory.get(name);
+  let saved = 0, over = false;
   const look = () => {
-    let sum = 0;
-    for (let i = 0; i < v.played.length; i++) sum += v.played.end(i) - v.played.start(i);
-    if (!(v.duration > 0)) return;
-    const more = toWatch(sum, v.duration);
-    left(Math.ceil(more));
-    if (!more) { v.removeEventListener('timeupdate', look); seen(); }
+    if (over || !(v.duration > 0) || !Number.isFinite(v.duration)) return;
+    const parts = join([...before, ...Array.from({ length: v.played.length }, (_, i): Range => [v.played.start(i), v.played.end(i)])]), rest = unseen(parts, v.duration);
+    if (v.played.length && (v.paused || Math.abs(v.currentTime - saved) > 2 || !rest.length)) { saved = v.currentTime; memory.keep(name, parts); }
+    if (!rest.length) { over = true; return seen(); }
+    left({ seconds: Math.ceil(rest.reduce((s, [a, b]) => s + b - a, 0)), missed: v.ended ? () => { v.currentTime = rest[0][0]; v.play().catch(() => undefined); } : undefined });
   };
-  v.addEventListener('timeupdate', look);
-  v.addEventListener('ended', () => { look(); if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined); });
+  // go on where the student stopped last time
+  const start = () => { const rest = unseen(before, v.duration); if (before.length && rest.length && v.currentTime === 0) v.currentTime = Math.max(0, rest[0][0] - 1); look(); };
+  if (v.readyState) start(); else v.addEventListener('loadedmetadata', start, { once: true });
+  for (const e of ['timeupdate', 'pause', 'playing', 'ended']) v.addEventListener(e, look);
+  v.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined); });
   v.addEventListener('error', broken);
   if (v.error) broken();
   // blocked or very slow networks: no picture after a while

@@ -2,16 +2,16 @@
 // without anything is the map; ?stage=3 is one stage, one step at a time:
 // watch, learn with a simulation, quick check, do it (see path.ts). Everything is open. Structure adapted from WebRobot's
 // student guide (MIT, Copyright (c) 2026 ailab-kr contributors).
-import { signedOut, studyNeedsAccount } from '../account.ts';
+import { keepWatched, signedOut, studyNeedsAccount, watched } from '../account.ts';
 import type { Pose } from '../arm.ts';
 import { $, account, bar, barHtml, confetti, faces, news, progress, save, still, stopButton, toast, usbButton } from '../common.ts';
 import { BASIC, MIDDLE } from '../missions/index.ts';
-import { badges, done, finished, home, levelPart, needed, nextStage, nextStep, PASS, stageDone, stageLink, stagePart, STEP, stepKey, stepPart, stepsOf, type Step, WATCH } from '../path.ts';
+import { badges, done, finished, home, levelPart, needed, nextStage, nextStep, PASS, stageDone, stageLink, stagePart, STEP, stepKey, stepPart, stepsOf, type Step } from '../path.ts';
 import { keyOf } from '../progress.ts';
 import { flips, scoredQuizzes, type Question } from '../quizzes.ts';
 import { usb } from '../robot.ts';
 import { arm3d } from '../scene/scene.ts';
-import { playVideos, videoBox, watchVideo } from '../videos.ts';
+import { type Left, playVideos, videoBox, watchVideo } from '../videos.ts';
 import { STAGES } from './names.ts';
 
 export interface Stage { emoji: string; color: string; kick: string; time: string; tag: string; lead: string; video: string; theory: string; remember: string; labTitle: string; lab: string; quiz: Question[]; mission?: string; tips: string[] }
@@ -159,14 +159,18 @@ ${pages.map(stage).join('\n')}
   };
 
   // ---- one stage, one step at a time ----
-  let step: Step | null = null, broken = false, left = WATCH;
+  let step: Step | null = null, broken = false, left: Left | null = null;
   const box = here === null ? null : document.getElementById(here ? `s${here}` : 'robot')!;
   /** The countdown changes every second: only the text, never the buttons. */
   const watching = () => {
     if (!box) return;
-    box.querySelector('.panel[data-step="video"] .todo')!.innerHTML = done(progress, track, here!, 'video') ? '✅ Watched'
+    const todo = box.querySelector('.panel[data-step="video"] .todo')!, s = left?.seconds ?? 0;
+    todo.innerHTML = done(progress, track, here!, 'video') ? '✅ Watched'
       : broken ? 'The video can’t be played here. You can go on without it.'
-      : `Watch ${WATCH} seconds to tick this step.${left < WATCH ? ` <b aria-hidden="true">${left} s to go</b>` : ''}`;
+      : left?.missed ? `You skipped a part: ${s} s are missing. <button class="linky">▶ Play it now</button>`
+      : `Watch the whole video to tick this step.${left ? ` <b aria-hidden="true">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} to go</b>` : ''}`;
+    const again = todo.querySelector('button');
+    if (again) again.onclick = () => left?.missed?.();
   };
   const lesson = () => {
     if (!box) return;
@@ -223,7 +227,7 @@ ${pages.map(stage).join('\n')}
   const mark = (s: 'video' | 'theory') => {
     if (done(progress, track, here!, s)) return;
     progress.steps[stepKey(track, here!, s)] = Date.now();
-    earned(s === 'video' ? '✅ Watched! You can also see the rest of the video.' : '✅ Lesson done', 3000);
+    earned(s === 'video' ? '✅ Video watched' : '✅ Lesson done', 3000);
   };
   /** Turns to another step. The back button turns back. */
   const turn = (s: Step, remember = true) => {
@@ -240,7 +244,7 @@ ${pages.map(stage).join('\n')}
     const want = query.get('step') as Step;
     if (stepsOf(track, here!).includes(want)) step = want;
     box.querySelectorAll<HTMLElement>('.path [data-go]').forEach((b) => (b.onclick = () => turn(b.dataset.go as Step)));
-    watchVideo(box.querySelector<HTMLElement>('[data-video]')!, () => mark('video'), () => { broken = true; watching(); }, (s) => { if (s !== left) { left = s; watching(); } });
+    watchVideo(box.querySelector<HTMLElement>('[data-video]')!, { get: watched, keep: keepWatched }, () => mark('video'), () => { broken = true; watching(); }, (l) => { const same = l.seconds === left?.seconds && !l.missed === !left?.missed; left = l; if (!same) watching(); });
     addEventListener('popstate', () => { const s = new URLSearchParams(location.search).get('step') as Step; turn(stepsOf(track, here!).includes(s) ? s : 'video', false); });
   }
   // back from a mission: what was done there counts here too
