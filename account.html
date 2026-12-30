@@ -48,7 +48,7 @@
 
       <form id="signup" hidden>
         <h1>Make your account 🚀</h1>
-        <label for="up-name">First name or nickname</label><input id="up-name" maxlength="28" autocomplete="given-name" required>
+        <label for="up-name">Full name</label><input id="up-name" maxlength="40" autocomplete="name" placeholder="First name and last name" required aria-describedby="up-name-note"><small class="note" id="up-name-note">📜 <b>This name is printed on your certificate.</b> Write your full name and check the spelling: you can’t change it later.</small>
         <label for="up-email">Email</label><input id="up-email" type="email" autocomplete="email" required>
         <label for="up-pass">Password</label><div class="pw"><input id="up-pass" type="password" autocomplete="new-password" required minlength="8" aria-describedby="up-hint"><button type="button" class="eye" aria-label="Show the password">👁</button></div><small id="up-hint">At least 8 characters. Three random words work well.</small>
         <label class="tick"><input type="checkbox" id="up-ok" required><span>I’m 18 or older, or my parent or guardian agrees that I make this account.</span></label>
@@ -99,7 +99,7 @@
 </section>
 
 <details class="teacher privacy" id="privacy" hidden><summary>🔒 What is kept, and who can see it</summary>
-  <ul><li>Your name or nickname, email, level, badges, finished lesson steps, finished missions with their dates, and the programs you changed. Nothing else: no answers, no camera, no location.</li><li>It is stored with Firebase, a service from Google. Your password is stored scrambled, so nobody can read it.</li><li>Other students can’t see your progress. Exacta Robotics, who runs this site, can.</li><li>“Delete my account” removes everything straight away.</li></ul>
+  <ul><li>Your full name, email, level, badges, finished lesson steps, finished missions with their dates, and the programs you changed. Nothing else: no answers, no camera, no location.</li><li>It is stored with Firebase, a service from Google. Your password is stored scrambled, so nobody can read it.</li><li>Other students can’t see your progress. Exacta Robotics, who runs this site, can.</li><li>“Delete my account” removes everything straight away.</li></ul>
 </details>
 </main>
 

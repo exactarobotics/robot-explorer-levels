@@ -55,5 +55,6 @@ export function fromStudent(d: Record<string, any>): Progress {
     const old = tidy(d), planar = <T>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => /^p\d+$/.test(k)));
     p = { ...old, badges: planar(old.badges), stars: planar(old.stars), code: planar(old.code) };
   }
-  return { ...p, name: typeof d.name === 'string' && d.name ? d.name : p.name };
+  // the name can still be changed on the first site: here it stays as it was registered
+  return { ...p, name: p.name || (typeof d.name === 'string' ? d.name : '') };
 }

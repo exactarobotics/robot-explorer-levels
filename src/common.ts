@@ -9,6 +9,8 @@ import { sleep, Stopped } from './usb/robot.ts';
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export const progress: Progress = load();
+/** The name the student signed up with. Certificates print it, and nothing on this site changes it. */
+export const fullName = () => progress.name || user?.name || 'Explorer';
 /** Tells the page that progress arrived from the student's account. */
 export const news = new EventTarget();
 export type Saving = 'saved' | 'saving' | 'waiting';

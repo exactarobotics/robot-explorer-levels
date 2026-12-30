@@ -138,4 +138,6 @@ test('a student of the first site starts with their planar progress, and this si
   assert.deepEqual(fromStudent(old), { ...empty(), name: 'Ada', level: 1, badges: { p1: 7 }, stars: { p2: 9 }, code: { p1: 'y' } });
   const p = { ...empty(), badges: { b1: 3 } };
   assert.deepEqual(fromStudent({ ...old, code: { ...old.code, levels: JSON.stringify(p) } }), { ...p, name: 'Ada' });
+  // the certificate name can be edited on the first site: here the registered name stays
+  assert.equal(fromStudent({ ...old, code: { levels: JSON.stringify({ ...p, name: 'Ada Lovelace' }) } }).name, 'Ada Lovelace');
 });

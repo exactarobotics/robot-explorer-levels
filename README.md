@@ -71,6 +71,8 @@ Chrome or Edge on a computer talks to the SO-101 over USB. Calibrate each new ar
 
 Students need an account to study: stages, missions and the planar robot's pages send them to sign in and back again (`studyNeedsAccount()` in `src/account.ts`). The first page of each level, calibration and set-up stay open. With `live` set to `null` in `src/firebase.ts` there are no accounts and everything is open. This guides students; the files of a website on GitHub Pages can't be hidden from someone who knows their address. Accounts keep the progress (Firebase, project settings in `src/firebase.ts`, access rules in `firestore.rules`). The account is the same as on the first Robot Explorer site, but this site keeps its own progress.
 
+Sign-up asks for the student's full name. Certificates print that name, and students can't change it on this site (`fullName()` in `src/common.ts`). To correct a spelling mistake for a student, edit the name in their document in the Firebase console: Firestore Database → `students`, both in `name` and inside `code.levels`.
+
 To try accounts without the real project, run `npx firebase-tools emulators:start --project demo-robot-explorer` and, in a second terminal, `VITE_EMULATOR=1 npm run dev`.
 
 ## Credits

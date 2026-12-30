@@ -4,7 +4,7 @@
 // student guide (MIT, Copyright (c) 2026 ailab-kr contributors).
 import { keepWatched, signedOut, studyNeedsAccount, watched } from '../account.ts';
 import type { Pose } from '../arm.ts';
-import { $, account, bar, barHtml, confetti, faces, news, progress, save, still, stopButton, toast, usbButton } from '../common.ts';
+import { $, account, bar, barHtml, confetti, faces, fullName, news, progress, save, still, stopButton, toast, usbButton } from '../common.ts';
 import { BASIC, MIDDLE } from '../missions/index.ts';
 import { badges, done, finished, home, levelPart, needed, nextStage, nextStep, PASS, stageDone, stageLink, stagePart, STEP, stepKey, stepPart, stepsOf, type Step } from '../path.ts';
 import { keyOf } from '../progress.ts';
@@ -99,10 +99,10 @@ ${pages.map(stage).join('\n')}
   <div class="cert-wrap">
     <div class="card">
       <div class="talk"><div class="face exa-face"></div><div class="bubble"><p style="margin:0" id="c-exa"></p></div></div>
-      <p style="margin:18px 0 8px;font-weight:700"><label for="c-name">Name on the certificate</label></p>
-      <input class="name-in" id="c-name" placeholder="Your name" maxlength="28" autocomplete="off">
+      <p style="margin:18px 0 8px;font-weight:700">Name on the certificate</p>
+      <p class="name-fixed"><span aria-hidden="true">🔒</span><b id="c-name"></b></p>
       <div class="buttons" style="margin-top:14px"><button class="go sun" id="c-print">🖨️ Print certificate</button></div>
-      <p class="small">Your name and progress are kept in your account. <span id="c-hint"></span></p>
+      <p class="small">This is the full name you signed up with. It can’t be changed here. <span id="c-hint"></span></p>
     </div>
     <div class="cert" id="certCard"><div class="t">CERTIFICATE <span id="c-kind"></span></div><h3><img class="logo" src="logo.svg" alt="Exacta Robotics" width="260" height="60"></h3><div class="name" id="c-show">Explorer</div><p id="c-text"></p><div class="stamps" id="c-stamps" role="img"></div><p>${level.topics}</p><p style="margin-top:14px;font-weight:800;color:var(--ink)" id="c-date"></p><p style="font-size:13px">Exa, your robot guide 🦾 · Exacta Robotics</p></div>
   </div>
@@ -267,11 +267,8 @@ ${pages.map(stage).join('\n')}
     $('c-text').textContent = ready ? `completed all ${N} stages of the ${level.cert}.` : `has finished ${n} of ${N} stages of the ${level.cert}: ${whole.percent} % of all steps.`;
     $('certCard').style.boxShadow = ready ? '8px 8px 0 #f59e0b, 0 0 0 6px #fde68a' : '';
   };
-  const name = $<HTMLInputElement>('c-name');
-  const showName = () => { $('c-show').textContent = progress.name || 'Explorer'; };
-  name.value = progress.name;
-  name.oninput = () => { progress.name = name.value.trim(); showName(); save(); };
-  news.addEventListener('progress', () => { if (document.activeElement !== name) name.value = progress.name; showName(); show(); });
+  const showName = () => { $('c-show').textContent = $('c-name').textContent = fullName(); };
+  news.addEventListener('progress', () => { showName(); show(); });
   $('c-print').onclick = () => { location.href = `certificate.html?level=${track}&print`; };
   show();
   showName();

@@ -94,7 +94,12 @@ function doors() {
   const bring = (f: Form) => { const b = $(f).querySelector<HTMLElement>('.bring')!; return !b.hidden && b.querySelector('input')!.checked; };
   const inside = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
   submit('signin', async () => { await (await cloud()).signIn(value('in-email').trim(), value('in-pass'), stay('signin'), bring('signin')); inside(); });
-  submit('signup', async () => { await (await cloud()).signUp(value('up-name').trim() || 'Explorer', value('up-email').trim(), value('up-pass'), stay('signup'), bring('signup')); inside(); });
+  // it can't be changed later, so spaces or a single letter are not enough
+  const who = $<HTMLInputElement>('up-name'), clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+  const check = () => who.setCustomValidity((clean(who.value).match(/\p{L}/gu) ?? []).length < 2 ? 'Write your full name, as it should be on your certificate.' : '');
+  who.addEventListener('input', check);
+  check();
+  submit('signup', async () => { await (await cloud()).signUp(clean(value('up-name')), value('up-email').trim(), value('up-pass'), stay('signup'), bring('signup')); inside(); });
   submit('reset', async () => {
     await (await cloud()).resetPassword(value('re-email').trim()).catch((e) => { if (e?.code !== 'auth/user-not-found') throw e; });
     $('reset').querySelector<HTMLButtonElement>('.wide')!.disabled = false;

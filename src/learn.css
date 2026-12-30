@@ -147,7 +147,7 @@ details.teacher ul { margin: 8px 0 0; padding-left: 20px; }
 .cert .t { font-size: 14px; font-weight: 800; letter-spacing: .3em; color: var(--sun); } .cert h3 { font-size: 30px; margin: 8px 0; letter-spacing: -0.03em; }
 .cert .name { font-size: 34px; font-weight: 900; border-bottom: 3px solid var(--ink); display: inline-block; padding: 0 20px; margin: 10px 0; min-width: 200px; }
 .cert .stamps { font-size: 28px; letter-spacing: 6px; margin: 10px 0; } .cert p { color: var(--dim); margin: 6px 0; font-size: 15px; }
-input.name-in { font: inherit; font-weight: 700; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; width: 100%; max-width: 280px; background: #fff; }
+.name-fixed { display: flex; gap: 10px; align-items: baseline; margin: 0; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--cream); overflow-wrap: anywhere; } .name-fixed b { min-width: 0; }
 footer { padding: 40px 0 60px; color: var(--mute); font-size: 14px; text-align: center; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
 .toast:not(.show) { visibility: hidden; transition: transform .35s, visibility 0s .35s; }

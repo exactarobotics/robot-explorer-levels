@@ -30,3 +30,4 @@ form { display: grid; } form > label:not(.tick) { font-weight: 800; font-size: 1
 @media (max-width: 560px) { .top .wrap { flex-wrap: nowrap; } }
 .which { font-size: 24px; letter-spacing: -0.02em; margin: 34px 0 14px; } .which small { font-size: 15px; font-weight: 600; color: var(--dim); letter-spacing: 0; margin-left: 8px; }
 .mini { flex: 0 0 90px; display: flex; } .mini .pbar { height: 9px; } @media (max-width: 480px) { .mini { flex-basis: 54px; } .mini .pbar { min-width: 0; } }
+form small.note { background: #fff7e0; border: 2px solid #fde68a; border-radius: 12px; padding: 8px 12px; margin-top: 6px; color: var(--ink); }

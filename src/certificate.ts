@@ -2,8 +2,8 @@
 // It is one drawing in millimetres (A4 landscape, 297 × 210), so it prints
 // sharp and looks the same on every screen. A finished level gives the certificate of
 // completion; before that it is a certificate of progress and shows how far the student is.
-import { studyNeedsAccount, user } from './account.ts';
-import { $, account, news, progress } from './common.ts';
+import { studyNeedsAccount } from './account.ts';
+import { $, account, fullName, news, progress } from './common.ts';
 import { badges, count, finished, home, levelPart, stagePart, stepPart, type Certified } from './path.ts';
 import { mine } from './progress.ts';
 
@@ -107,7 +107,7 @@ ${facts().map(([n, t], i) => `<g transform="translate(${M + (i - 1) * 40} ${166 
 <g stroke="${NAVY}" stroke-width=".3"><path d="M${M - 58} 183h52M${M + 6} 183h52"/></g>
 <text x="${M - 32}" y="188" ${mid} font-size="3.2" fill="#4b556c">${all ? 'Date of completion' : 'Date'}</text><text x="${M + 32}" y="188" ${mid} font-size="3.2" fill="#4b556c">Authorised signature, Exacta Robotics</text>
 </svg>`;
-  const who = document.getElementById('who') as unknown as SVGTextElement, name = progress.name || user?.name || 'Explorer';
+  const who = document.getElementById('who') as unknown as SVGTextElement, name = fullName();
   who.textContent = name;
   document.getElementById('says')!.textContent = `Certificate of ${all ? 'completion' : 'progress'}: ${name}, Robot Explorer, ${L.name}, ${whole.percent} % of all steps, ${date}`;
   document.title = `Certificate ${name} · Robot Explorer ${L.name}`; // the name of the PDF file

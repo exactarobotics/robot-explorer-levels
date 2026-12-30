@@ -1,7 +1,7 @@
 // The planar robot's guide: six stages with an experiment each.
 import { studyNeedsAccount } from '../account.ts';
 import { animate } from '../canvas.ts';
-import { $, account, ask, bar, confetti, faces, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
+import { $, account, ask, bar, confetti, faces, fullName, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
 import { finished, levelPart } from '../path.ts';
 import { zone } from '../zone.ts';
 import { keyOf, mine } from '../progress.ts';
@@ -65,13 +65,9 @@ function earn(stage: number) {
   toast(n === 6 ? '🏆 All six badges! Your certificate is ready to print.' : `🏅 Stage ${stage} badge earned (${n}/6)`);
 }
 showBadges();
-const nameIn = $<HTMLInputElement>('c-name');
-const showName = () => { $('c-show').textContent = progress.name || 'Explorer'; };
-nameIn.value = progress.name;
-nameIn.oninput = () => { progress.name = nameIn.value.trim(); showName(); save(); };
+const showName = () => { $('c-show').textContent = $('c-name').textContent = fullName(); };
 showName();
 news.addEventListener('progress', () => {
-  if (document.activeElement !== nameIn) nameIn.value = progress.name;
   showName();
   showBadges();
 });
