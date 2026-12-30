@@ -1,7 +1,7 @@
 // Shared by both pages: saved progress, levels, messages, confetti, and the
 // button that connects a real arm.
-import { accountButton, keep, leave, load, rename, user } from './account.ts';
-import { changes, copy, merge, type Progress } from './progress.ts';
+import { accountButton, keep, leave, load, otherTab, rename, user } from './account.ts';
+import { both, changes, copy, merge, type Progress } from './progress.ts';
 import type { Motor, Pose } from './arm.ts';
 import { usb, type RealArm, type Usb } from './robot.ts';
 import { sleep, Stopped } from './usb/robot.ts';
@@ -17,8 +17,19 @@ const say = (state: Saving) => {
   document.getElementById('account')?.setAttribute('data-saving', state);
   news.dispatchEvent(new CustomEvent('saving', { detail: state }));
 };
+/** What was finished in another tab, or while this page rested behind the back button, counts here at once. */
+function catchUp() {
+  const there = load(), before = copy(progress);
+  for (const k of ['badges', 'stars', 'steps'] as const) progress[k] = both(there[k], progress[k]);
+  if (changes(before, progress).length) news.dispatchEvent(new Event('progress'));
+}
+otherTab(catchUp);
+addEventListener('pageshow', (e) => { if (e.persisted) catchUp(); });
 /** Keep the progress in this browser and, a moment later, in the student's account. */
 export const save = () => {
+  // never write over what another tab finished
+  const there = load();
+  for (const k of ['badges', 'stars', 'steps'] as const) progress[k] = both(there[k], progress[k]);
   keep(progress);
   if (!user) return;
   rename(progress.name);

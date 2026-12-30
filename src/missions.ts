@@ -379,7 +379,8 @@ function open(key: string) {
   $('mission').style.setProperty('--c', m.color);
   $('mission').innerHTML = `<div class="kick">MISSION ${m.n} · ${m.short.toUpperCase()}</div><h2><span class="em">${m.emoji}</span>${m.title}</h2>
     <p>${m.text}</p><div class="try">${m.hint}</div>
-    <div class="nav">${n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${n < list.length ? '<button class="btn soft" id="next">Next →</button>' : ''}<a href="${stageLink(m.track, n, 'theory')}">📘 Read about this in the guide</a></div>`;
+    <div class="nav">${n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${n < list.length && canOpen(list[n]) ? `<button class="btn soft" id="next">Mission ${n + 1} →</button>` : ''}<span id="way"></span><a href="${stageLink(m.track, n, 'theory')}">📘 Read about this in the guide</a></div>`;
+  way();
   document.getElementById('prev')?.addEventListener('click', () => open(list[n - 2].key));
   document.getElementById('next')?.addEventListener('click', () => open(list[n].key));
   // Basic says “fingertip”, Intermediate says “gripper”
@@ -415,6 +416,13 @@ function open(key: string) {
   // ask again only when this mission can use an arm that isn't there yet
   connecting(first || setup || (teleop() && !!usb.arm && !leaderUsb.arm));
   if (canOpen()) first = false;
+}
+/** Beside the mission: the next stage once it is done, or what opens it. */
+function way(justDone = false) {
+  const ready = !!progress.stars[mission.key];
+  $('way').innerHTML = ready ? onwards() : '🔒 Run the mission to open the next stage';
+  $('doneBar').hidden = !(ready && justDone);
+  if (justDone) $('doneBar').innerHTML = `<b>⭐ Mission ${mission.n} is done!</b>${onwards()}`;
 }
 /** After the mission: the way back to the lessons. */
 function onwards() {
@@ -469,6 +477,7 @@ async function run() {
     if (!ready || running) return;
   }
   free = false;
+  $('doneBar').hidden = true;
   $('out').textContent = '';
   editor.mark(0);
   scene.send({ type: 'balls', at: [] });
@@ -527,7 +536,8 @@ function finished(error: [number, string] | null) {
     progress.stars[mission.key] = Date.now();
     save();
     nodes();
-    say(`${fresh ? '⭐ Mission complete! ' : 'Done! '}Now try the challenge above, or go on.<br>${onwards()}`, 'ok');
+    way(true);
+    say(`${fresh ? '⭐ Mission complete! ' : 'Done! '}Now try the challenge above, or go on to the next stage.`, 'ok');
     if (fresh) confetti();
   }
 }
@@ -662,6 +672,7 @@ async function answer({ id, name, args }: { id: number; name: string; args: unkn
 
 news.addEventListener('progress', () => {
   nodes();
+  way(!$('doneBar').hidden);
   if (canOpen() === $('connect').hidden) return open(mission.key); // the account's progress opened it
 
   const code = progress.code[mission.key] ?? mission.code;

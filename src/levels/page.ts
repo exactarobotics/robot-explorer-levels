@@ -161,7 +161,7 @@ ${pages.map(stage).join('\n')}
     step ??= nextStep(progress, track, n) ?? 'video';
     if (!can(step)) step = nextStep(progress, track, n) ?? 'video';
     const steps = stepsOf(track, n);
-    box.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => {
+    box.querySelectorAll<HTMLButtonElement>('.path [data-go]').forEach((b) => {
       const s = b.dataset.go as Step, ready = done(progress, track, n, s), ok = can(s);
       b.classList.toggle('on', s === step);
       b.classList.toggle('done', ready);
@@ -236,7 +236,7 @@ ${pages.map(stage).join('\n')}
     document.title = `${called(here!)}: ${title(here!)} · Robot Explorer`;
     const want = query.get('step') as Step;
     if (stepsOf(track, here!).includes(want)) step = want;
-    box.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => (b.onclick = () => turn(b.dataset.go as Step)));
+    box.querySelectorAll<HTMLElement>('.path [data-go]').forEach((b) => (b.onclick = () => turn(b.dataset.go as Step)));
     watchVideo(box.querySelector<HTMLElement>('[data-video]')!, () => {
       if (done(progress, track, here!, 'video')) return;
       mark('video');

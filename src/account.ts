@@ -18,6 +18,8 @@ const mine = (uid?: string) => (uid ? `${KEY}.${uid}` : KEY);
 
 export const load = () => tidy(read(store, mine(user?.uid)));
 export const keep = (p: Progress) => write(store, mine(user?.uid), p);
+/** Calls `f` when another tab saved progress of the same student. */
+export const otherTab = (f: () => void) => addEventListener('storage', (e) => { if (e.storageArea === store && e.key === mine(user?.uid) && e.newValue) f(); });
 /** What the account held when this computer last talked to it. */
 export const loadBase = () => tidy(read(store, `${mine(user!.uid)}.base`) ?? empty());
 export const keepBase = (p: Progress) => write(store, `${mine(user!.uid)}.base`, p);
