@@ -117,13 +117,12 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
 {
   const START: Pose = { ...HOME, shoulder_pan: -20, shoulder_lift: -20, elbow_flex: 25, wrist_flex: 30 }, { scene, arm } = robot('m2', START, { colors: true });
   let won = false, by: Motor | null = null;
-  const maths = equation($('m2-math')), run = runner((on) => { $('m2-show').textContent = on ? '■ Stop' : '▶ Show me'; });
+  const maths = equation($('m2-math'), $('m2-strip')), run = runner((on) => { $('m2-show').textContent = on ? '■ Stop' : '▶ Show me'; });
   const show = jointSliders('m2-sliders', FIVE, arm.q, (m, v) => { run.stop(); by = m; const r = arm.slide(m, v); by = null; return r; }, (m) => THETA[m], (m) => COLOR[m]);
   arm.onPose = (q) => {
     scene.send({ type: 'pose', role: 'follower', q });
     show(q);
     const v = maths(q, by);
-    tiles('m2-out', [['x · forward', `${num(v.x)} cm`], ['y · left', `${num(v.y)} cm`], ['z · up', `${num(v.z)} cm`], ['α · roll', `${num(v.alpha, 0)}°`], ['β · pitch', `${num(v.beta, 0)}°`], ['γ · yaw', `${num(v.gamma, 0)}°`]]);
     if (!won && !run.on && Math.abs(v.beta) <= 1 && Math.abs(v.z - 25) < 0.6) { won = true; confetti(); $('m2-goal').innerHTML = '🎉 <b>Level hand, 25 cm up.</b> That took some trying. In stage 3 the maths finds it at once.'; }
   };
   arm.onPose(arm.q);
@@ -138,6 +137,7 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
   $('m2-show').onclick = () => {
     if (run.on) return run.stop();
     arm.set(START);
+    document.querySelector('.beside')!.scrollIntoView({ block: 'start', behavior: 'smooth' });
     void run(async (signal) => {
       for (const [m, to, words] of STEPS) {
         $('m2-say').innerHTML = `👀 ${words}`;

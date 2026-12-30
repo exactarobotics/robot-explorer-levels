@@ -73,7 +73,7 @@ function onPose(q: Pose) {
   remember(q);
 }
 /** The joint a slider moved last. In the mission about the equations, they show what it changes. */
-const moved: { m: Motor | null; at: number } = { m: null, at: -1e9 }, maths = equation($('maths'));
+const moved: { m: Motor | null; at: number } = { m: null, at: -1e9 }, maths = equation($('maths'), $('mathsNow'));
 const LEGEND = '<i></i> The joint can go here now &nbsp; <i class="no"></i> The table or the arm itself is in the way';
 for (const m of MOTORS) input(m).oninput = () => {
   const v = Number(input(m).value);
@@ -400,7 +400,8 @@ function open(key: string) {
   $('freeNote').classList.remove('stop');
   $('freeNote').innerHTML = LEGEND;
   moved.at = -1e9;
-  $('maths').hidden = m.key !== 'i2';
+  $('maths').hidden = $('mathsNow').hidden = m.key !== 'i2';
+  document.body.classList.toggle('with-maths', m.key === 'i2');
   for (const j of FIVE) input(j).parentElement!.style.cssText = m.key === 'i2' ? `--j:${COLOR[j]};color:${COLOR[j]}` : '';
   if (m.key === 'i2') maths(pose);
   if (teleop()) { if (!leaderUsb.arm) onLeader(hasCameras() ? { ...HOME, ...ik({ x: 18, y: 0, z: 14 }, 88)!.q, gripper: 80 } : { ...pose }); }

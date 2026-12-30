@@ -80,13 +80,25 @@ input[type=range].zone:disabled { cursor: default; opacity: .55; }
 .freenote.stop { background: #fff1e6; color: #7c2d12; border-radius: 12px; padding: 9px 13px; font-size: 14.5px; }
 
 /* ---- living equations ---- */
-.eq { margin-top: 14px; } .eq .told { margin: 0 0 10px; background: #eef4ff; border-radius: 14px; padding: 11px 14px; font-size: 15px; line-height: 1.5; min-height: 68px; }
-.eq .rows { display: grid; gap: 8px; }
-.eq .calc { border: 2px solid #e4e1ee; border-radius: 14px; padding: 8px 12px 9px; background: #fff; transition: opacity .2s, border-color .2s; } .eq .calc.on { border-color: #f59e0b; background: #fffbeb; } .eq .calc.off { opacity: .45; }
-.eq h4 { margin: 0 0 3px; font-size: 16px; line-height: 1.3; } .eq h4 small { font-weight: 500; font-size: 13px; color: #5b6478; margin-left: 4px; }
-.eq .calc p { margin: 0; font: 600 14px/1.65 var(--mono, ui-monospace, monospace); color: #3b4256; overflow-wrap: anywhere; } .eq .calc p i { font-style: normal; color: #8a93a6; } .eq .calc p b { font-size: 15.5px; color: #1f2638; }
-.eq span { border-radius: 6px; } .eq [data-own] { color: var(--j); font-weight: 800; } .eq .on span.hot { background: #fde68a; padding: 1px 4px; } .eq .on span.hot[data-own] { background: var(--j); color: #fff; } .eq .on b.hot { background: #1f2638; color: #fff; border-radius: 6px; padding: 1px 6px; } .eq s { opacity: .75; font-weight: 500; }
+.eq { margin-top: 12px; } .eq .told { margin: 0 0 7px; background: #eef4ff; border-radius: 12px; padding: 7px 12px; font-size: 14.5px; line-height: 1.4; min-height: 55px; box-sizing: border-box; align-content: center; }
+.eq .rows { display: grid; gap: 4px; }
+.eq .calc { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; border: 2px solid #e4e1ee; border-radius: 11px; padding: 3px 8px; background: #fff; transition: opacity .2s; } .eq .calc.on { border-color: #f59e0b; background: #fffbeb; } .eq .calc.off { opacity: .5; }
+.eq h4 { margin: 0; font-size: 18px; line-height: 1.15; } .eq h4 small { display: block; font-weight: 500; font-size: 12px; color: #5b6478; }
+.eq .calc p { margin: 0; font: 600 12.5px/1.55 var(--mono, ui-monospace, monospace); letter-spacing: -.02em; color: #1f2638; } .eq .calc p:first-child { color: #5b6478; } .eq .calc > b { font: 800 15px/1.4 var(--mono, ui-monospace, monospace); letter-spacing: -.02em; color: #1f2638; white-space: nowrap; padding: 2px 7px; }
+.eq span { border-radius: 5px; } .eq [data-own] { color: var(--j); font-weight: 800; } .eq .on span.hot { background: #fde68a; padding: 0 3px; } .eq .on span.hot[data-own] { background: var(--j); color: #fff; } .eq .on b.hot { background: #1f2638; color: #fff; border-radius: 7px; } .eq s { opacity: .75; font-weight: 500; }
+.eq .calc i { font-style: normal; color: #8a93a6; } .eq .steps { float: right; width: 24px; height: 24px; margin-top: -1px; padding: 0; border: 0; border-radius: 7px; background: #e2e7f2; color: #1f2638; font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer; } .eq .more { border-top: 1px dashed #cbd2e0; margin-top: 4px !important; padding: 3px 0; }
+/* only the results, right beside the sliders, where the equations don't fit next to them */
+.eq-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 8px 0; } .eq-strip[hidden] { display: none; }
+.eq-strip div { border: 2px solid #e4e1ee; border-radius: 10px; padding: 3px 2px; text-align: center; background: #fff; line-height: 1.25; } .eq-strip span { font-weight: 800; font-size: 14px; color: #5b6478; } .eq-strip b { display: block; font: 800 13.5px/1.3 var(--mono, ui-monospace, monospace); letter-spacing: -.03em; white-space: nowrap; color: #1f2638; } .eq-strip small { display: block; font-size: 11.5px; color: #5b6478; }
+.eq-strip .hot { background: #1f2638; border-color: #1f2638; } .eq-strip .hot :is(span, b, small) { color: #fff; }
+@media (max-width: 560px) { .eq-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .row-go { display: flex; align-items: center; gap: 14px; margin: 14px 0 6px; } .row-go .go { flex: none; } .row-go p { margin: 0; font-size: 15px; line-height: 1.45; min-height: 44px; align-content: center; }
-/* a simulation with its equations beside it: the arm and its sliders stay in view */
-.cols:has(.beside) { grid-template-columns: minmax(0, 1fr); } .beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 22px; align-items: start; } .beside .hold { position: sticky; top: 80px; } .beside .tiles3 { margin-top: 0; }
-@media (max-width: 900px) { .beside { grid-template-columns: minmax(0, 1fr); } .beside .hold { position: static; } }
+/* a simulation with its equations beside it: everything on one screen */
+.cols:has(.beside) { grid-template-columns: minmax(0, 1fr); } .beside { display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); gap: 20px; align-items: start; scroll-margin-top: 78px; } .beside .eq { margin-top: 0; }
+.beside .hold { position: sticky; top: 78px; } .beside .arm-box.dark { height: clamp(150px, 100vh - 455px, 340px); } .beside .row-go { margin: 8px 0 0; } .beside .row-go p { font-size: 14px; line-height: 1.35; } .beside .freenote { font-size: 12.5px; margin-top: 4px; }
+@media (min-width: 901px) { .beside .eq-strip { display: none; } }
+@media (min-width: 901px) and (min-height: 780px) { .eq .calc { padding-block: 7px; } .eq .rows { gap: 6px; } }
+@media (max-width: 900px) { .beside { scroll-margin-top: 120px; grid-template-columns: minmax(0, 1fr); } .beside .hold { position: static; } .beside .arm-box.dark { height: clamp(150px, 100vh - 640px, 300px); } .beside .sliders { grid-template-columns: 1fr 1fr; gap: 4px 14px; } }
+@media (max-width: 480px) { .eq .calc { grid-template-columns: 50px minmax(0, 1fr); } .eq .calc > b { grid-column: 2; justify-self: start; } }
+.with-maths #viewWrap { height: clamp(190px, 100vh - 470px, 520px); min-height: 0; }
+@media (max-width: 1060px) { .with-maths #viewWrap { height: clamp(170px, 100vh - 620px, 420px); } .with-maths .sliders { grid-template-columns: 1fr 1fr; } }
