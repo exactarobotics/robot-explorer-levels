@@ -5,6 +5,7 @@ import { $, confetti, endSlide, onRealArm, relaxReal, slideGoal, slideTo, toast 
 import { Cube, pickAndPlace, STEPS } from '../cube.ts';
 import { fk, ik, type Point } from '../kin.ts';
 import { follow, sleep, smooth, usb, type Robot } from '../robot.ts';
+import { turn } from '../safe.ts';
 import { arm3d } from '../scene/scene.ts';
 import { basic } from './basic.ts';
 import { during, jointSliders, robot, runner, slider, twoLink, type Two } from './kit.ts';
@@ -78,7 +79,7 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   scene.send({ type: 'balls', at: [{ ...ball, state: 'next' }] });
   let touched = false;
   const run = runner(), tell = (m: Motor) => { $('a1-say').innerHTML = `${MOTOR_INFO[m].emoji} Motor ${MOTOR_INFO[m].n}: ${WHAT[m]}`; };
-  const show = jointSliders('a1-sliders', MOTORS, arm.q, (m, v) => { run.stop(); tell(m); if (usb.arm) slideTo(m, v); else arm.set({ [m]: v }); });
+  const show = jointSliders('a1-sliders', MOTORS, arm.q, (m, v) => { run.stop(); tell(m); if (usb.arm) void slideTo(m, v); else return arm.slide(m, v); });
   arm.onPose = (q) => {
     scene.send({ type: 'pose', role: 'follower', q });
     show(q, slideGoal);
@@ -172,7 +173,7 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   const say = (html: string) => ($('a3-goal').innerHTML = html);
   const run = runner((on) => { show?.off(on); buttons(on); });
   const buttons = (busy = false) => { A.disabled = busy; B.disabled = busy || !marks[0]; go.disabled = busy || marks.length < 2; };
-  const show = jointSliders('a3-sliders', ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex'], arm.q, (m, v) => { if (usb.arm) slideTo(m, v); else arm.set({ [m]: v }); });
+  const show = jointSliders('a3-sliders', ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex'], arm.q, (m, v) => { if (usb.arm) void slideTo(m, v); else return arm.slide(m, v); });
   arm.onPose = (q) => { scene.send({ type: 'pose', role: 'follower', q }); show(q, slideGoal); };
   const balls = (state: ('next' | 'hit')[] = []) => scene.send({ type: 'balls', at: marks.map((q, i) => ({ ...fk(q), state: state[i] ?? 'next', label: 'AB'[i] })) });
   const clear = () => { scene.send({ type: 'trail', mode: 'off' }); scene.send({ type: 'trail', mode: 'clear' }); };
@@ -321,7 +322,7 @@ const loosen = (id: string, text: string) => ($(id).onclick = async () => {
   const ball = fk({ shoulder_pan: 30, shoulder_lift: 0, elbow_flex: 20, wrist_flex: 30 });
   let lead: Pose = { ...START }, done = false;
   const past: { t: number; q: Pose }[] = [{ t: 0, q: lead }], d = slider('a6-d', (v) => (v ? `${v.toFixed(1)} s` : 'none'));
-  const show = jointSliders('a6-sliders', MOTORS, lead, (m, v) => { run.stop(); set({ ...lead, [m]: v }); });
+  const show = jointSliders('a6-sliders', MOTORS, lead, (m, v) => { run.stop(); const r = turn(lead, m, v); set({ ...lead, [m]: r.v }); return r; });
   const run = runner();
   scene.send({ type: 'balls', at: [{ ...ball, state: 'next' }] });
   const follower = (q: Pose) => {

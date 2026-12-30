@@ -13,7 +13,11 @@ import { getParam, setParam } from './missions/params.ts';
 import { count, missionOpen, nextStage, nextStep, stageDone, stageLink, stageOpen } from './path.ts';
 import { mine } from './progress.ts';
 import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
+import { COLOR, equation, FIVE } from './equation.ts';
+import { free as reach, stopped, turn } from './safe.ts';
 import { arm3d } from './scene/scene.ts';
+import { zone } from './zone.ts';
+import { TOP_SPEED } from './speed.ts';
 import type { BallState, View } from './scene/worker.ts';
 
 studyNeedsAccount();
@@ -54,6 +58,7 @@ function sliders(q: Pose) {
     if (goal !== null) input(m).value = String(goal);
     else if (document.activeElement !== input(m) || input(m).disabled) input(m).value = String(q[m]);
     $(`v-${m}`).textContent = `${Math.round(q[m])}${unit(m)}`;
+    zone(input(m), usb.arm && !teleop() ? reach(q, m, floorOf(usb.arm), true) : reach(q, m));
   }
 }
 /** Every new pose of the arm in use comes through here. */
@@ -64,12 +69,21 @@ function onPose(q: Pose) {
   scene.send({ type: 'pose', role: 'follower', q: cube.arm(q) });
   if (!teleop()) sliders(q);
   $('tip').textContent = `tip  x ${t.x.toFixed(1)}  y ${t.y.toFixed(1)}  z ${t.z.toFixed(1)} cm`;
+  if (mission.key === 'i2') maths(q, performance.now() - moved.at < (usb.arm ? 9000 : 100) ? moved.m : null);
   remember(q);
 }
+/** The joint a slider moved last. In the mission about the equations, they show what it changes. */
+const moved: { m: Motor | null; at: number } = { m: null, at: -1e9 }, maths = equation($('maths'));
+const LEGEND = '<i></i> The joint can go here now &nbsp; <i class="no"></i> The table or the arm itself is in the way';
 for (const m of MOTORS) input(m).oninput = () => {
-  if (teleop()) onLeader({ ...leader.q, [m]: Number(input(m).value) });
-  else if (usb.arm) slideTo(m, Number(input(m).value), controls);
-  else screen.set({ [m]: Number(input(m).value) });
+  const v = Number(input(m).value);
+  Object.assign(moved, { m: m === 'gripper' ? null : m, at: performance.now() });
+  if (usb.arm && !teleop()) return void slideTo(m, v, controls);
+  const lead = teleop(), r = lead ? turn(leader.q, m, v) : screen.slide(m, v);
+  if (lead) onLeader({ ...leader.q, [m]: r.v });
+  input(m).value = String(Math.round(r.v));
+  $('freeNote').classList.toggle('stop', !!r.near);
+  $('freeNote').innerHTML = r.near ? stopped(MOTOR_INFO[m].name, r.v, r.near, unit(m)) : LEGEND;
 };
 /** While a program runs: it let go of the real arm, so the sliders may move it. */
 let free = false;
@@ -383,6 +397,12 @@ function open(key: string) {
   cubeBack();
   scene.send({ type: 'leader', on: teleop() && !hasCameras() });
   cameras();
+  $('freeNote').classList.remove('stop');
+  $('freeNote').innerHTML = LEGEND;
+  moved.at = -1e9;
+  $('maths').hidden = m.key !== 'i2';
+  for (const j of FIVE) input(j).parentElement!.style.cssText = m.key === 'i2' ? `--j:${COLOR[j]};color:${COLOR[j]}` : '';
+  if (m.key === 'i2') maths(pose);
   if (teleop()) { if (!leaderUsb.arm) onLeader(hasCameras() ? { ...HOME, ...ik({ x: 18, y: 0, z: 14 }, 88)!.q, gripper: 80 } : { ...pose }); }
   else sliders(pose);
   $('connectFor').textContent = `MISSION ${n} · ${m.title.toUpperCase()}`;
@@ -611,6 +631,7 @@ const asks: Record<string, (...a: any[]) => unknown> = {
     running!.tilt = r.tilt;
     return toKeys(r.q);
   },
+  top_speed: () => (usb.arm ? TOP_SPEED : null),
   fk(a: Angles) { const p = fk({ ...HOME, ...fromKeys(a) }); return [p.x, p.y, p.z]; },
   send: (bytes: number[]) => robot().talk(bytes),
   pen: (mode: string) => scene.send({ type: 'trail', mode: mode === 'on' || mode === 'rainbow' || mode === 'clear' ? mode : 'off' }),

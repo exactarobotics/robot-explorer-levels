@@ -1,6 +1,6 @@
 // The planar robot on the screen. A driver for the real one only needs the same functions.
 import { Fail, smooth, Stopped } from '../robot.ts';
-import { INFO, JOINTS, LIMITS, START, type Angles, type Joint } from './kin.ts';
+import { blocked, INFO, JOINTS, LIMITS, START, type Angles, type Joint } from './kin.ts';
 
 const FASTEST = 240; // degrees per second
 
@@ -19,6 +19,8 @@ export class ScreenPlanar {
       if (!Number.isFinite(v)) throw new Fail(`${INFO[j].name} did not get a number.`);
       if (v < lo - 0.01 || v > hi + 0.01) throw new Fail(`${INFO[j].name} can’t go to ${v.toFixed(0)}°. It turns from ${lo}° to ${hi}°.`);
     }
+    const no = blocked(this.q, part);
+    if (no) throw new Fail(no);
   }
   step(part: Partial<Angles>) {
     this.check(part);

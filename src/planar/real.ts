@@ -5,10 +5,10 @@
 // Nothing is changed inside the motors, so other programs for the robot still work.
 import { BusError, type Bus } from '../usb/bus.ts';
 import { Fail, sleep, Stopped } from '../usb/robot.ts';
-import { INFO, JOINTS, type Angles, type Joint } from './kin.ts';
+import { TOP_SPEED } from '../speed.ts';
+import { blocked, INFO, JOINTS, type Angles, type Joint } from './kin.ts';
 
 const TURN = 4096; // steps in one turn
-export const TOP_SPEED = 90; // degrees per second, whatever a program asks for
 const PEAK = 1.875; // top speed of a smooth move compared with an even one
 const BLOCKED = 25, PATIENCE = 500; // this many degrees behind for this many ms: something is in the way
 
@@ -61,7 +61,8 @@ export class RealPlanar {
   q: Angles = { ...AHEAD };
   private seen = 0;
   private stiff = false;
-  private sent: { q: Angles; at: number } | null = null;
+  /** `rate`: how fast it may go now. It grows from slow to TOP_SPEED. */
+  private sent: { q: Angles; at: number; rate: number } | null = null;
   private late = 0;
   readonly bus: Bus;
   readonly setup: Setup;
@@ -149,6 +150,8 @@ export class RealPlanar {
       if (v < lo - 5 || v > hi + 5) throw new Fail(`On your robot, ${INFO[j].name.toLowerCase()} can’t go to ${v.toFixed(0)}°. It turns from ${Math.ceil(lo)}° to ${Math.floor(hi)}°.`);
       q[j] = Math.max(lo, Math.min(hi, v));
     }
+    const no = blocked(from, q);
+    if (no) throw new Fail(no);
     return q;
   }
   private async watch(goal: Angles) {
@@ -186,9 +189,9 @@ export class RealPlanar {
   async step(to: Partial<Angles>) {
     const now = performance.now(), going = this.sent && now - this.sent.at < 400 ? this.sent : null;
     const from = going ? going.q : await this.ready(), goal = this.allowed(to, from);
-    const most = TOP_SPEED * (going ? Math.min(0.1, (now - going.at) / 1000) : 0.02);
+    const dt = going ? Math.min(0.1, (now - going.at) / 1000) : 0.02, rate = Math.min(TOP_SPEED, (going?.rate ?? 4) + 60 * dt), most = rate * dt;
     const q = per((j) => from[j] + Math.max(-most, Math.min(most, goal[j] - from[j])));
-    this.sent = { q, at: now };
+    this.sent = { q, at: now, rate };
     await this.write(q);
     await this.watch(q);
   }

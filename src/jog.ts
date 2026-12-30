@@ -1,6 +1,7 @@
 // Arrow buttons (and keys) that move a gripper through space, like a game controller.
 import { type Pose } from './arm.ts';
 import { fk, ik, type Point } from './kin.ts';
+import { hits } from './safe.ts';
 
 const KEYS: Record<string, string> = { ArrowUp: 'x+', ArrowDown: 'x-', ArrowLeft: 'y+', ArrowRight: 'y-', w: 'z+', s: 'z-', o: 'g+', c: 'g-' };
 const SPEED = 11; // cm per second
@@ -23,7 +24,10 @@ export function jog(host: HTMLElement, get: () => Pose, set: (q: Pose) => void, 
     }
     p.z = Math.max(1.3, p.z);
     const a = Math.hypot(p.x, p.y) > 9 ? ik(p, 88) : null;
-    if (a && Math.abs(a.tilt - tilt) < 60) { want = p; tilt = a.tilt; if ([...held].some((g) => g[0] !== 'g')) set({ ...get(), ...glide(get(), a.q) }); }
+    if (a && Math.abs(a.tilt - tilt) < 60 && !hits({ ...q, ...a.q }, a.q)) {
+      want = p; tilt = a.tilt; const next = { ...get(), ...glide(get(), a.q) };
+      if ([...held].some((g) => g[0] !== 'g') && !hits(get(), next)) set(next);
+    }
     if (!held.size) stop();
   }
   /** The first press turns the hand down: do that over a few steps, not in one jump. */

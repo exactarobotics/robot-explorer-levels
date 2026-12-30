@@ -3,10 +3,11 @@ import { studyNeedsAccount } from '../account.ts';
 import { animate } from '../canvas.ts';
 import { $, account, ask, confetti, faces, levels, news, progress, save, still, stopButton, toast } from '../common.ts';
 import { finished } from '../path.ts';
+import { zone } from '../zone.ts';
 import { keyOf, mine } from '../progress.ts';
 import { flips, quizzes } from '../quizzes.ts';
 import { smooth, Stopped } from '../robot.ts';
-import { bendOf, chain, fk, ik, ikAny, INFO, inside, JOINTS, LIMITS, LINKS, MAT, reach, START, type Angles, type Bend, type Joint, type Links, type Point } from './kin.ts';
+import { bendOf, chain, clash, fk, free, turn, ik, ikAny, INFO, inside, JOINTS, LIMITS, LINKS, MAT, reach, START, type Angles, type Bend, type Joint, type Links, type Point } from './kin.ts';
 import { label, line, mat, paper, robot, spot } from './mat.ts';
 import { followPlanar, planarButton, planarUsb } from './usb.ts';
 import { QUIZ, WORDS } from './quiz.ts';
@@ -96,12 +97,17 @@ flips(WORDS);
   let done = false;
   const m = mat('joints', () => show());
   $('sliders').innerHTML = JOINTS.map((j) => `<label>${INFO[j].emoji} ${INFO[j].name}<span id="v-${j}"></span><input type="range" id="s-${j}" min="${LIMITS[j][0]}" max="${LIMITS[j][1]}" aria-label="${INFO[j].name}"></label>`).join('');
+  const LEGEND = '<i></i> The joint can go here now &nbsp; <i class="no"></i> The arm itself or the edge of the mat is in the way', note = document.createElement('p');
+  note.className = 'freenote';
+  note.setAttribute('aria-live', 'polite');
+  note.innerHTML = LEGEND;
+  $('sliders').after(note);
   const input = (j: Joint) => $<HTMLInputElement>(`s-${j}`);
   function show() {
     paper(m);
     spot(m, goal, done ? '#10b981' : '#f59e0b', 1.3, done ? '🎉' : '⭐ here');
     robot(m, q);
-    for (const j of JOINTS) { input(j).value = String(q[j]); $(`v-${j}`).textContent = deg(q[j]); }
+    for (const j of JOINTS) { input(j).value = String(q[j]); $(`v-${j}`).textContent = deg(q[j]); zone(input(j), free(q, j)); }
     if (!done && apart(fk(q), goal) < 1) {
       done = true;
       $('j-goal').innerHTML = '🎉 <b>You got there!</b> You searched for the angles by hand. In stage 5 the robot works them out by itself.';
@@ -109,7 +115,13 @@ flips(WORDS);
       show();
     }
   }
-  for (const j of JOINTS) input(j).oninput = () => { q[j] = Number(input(j).value); show(); };
+  for (const j of JOINTS) input(j).oninput = () => {
+    const r = turn(q, j, Number(input(j).value));
+    q[j] = r.v;
+    show();
+    note.classList.toggle('stop', !!r.why);
+    note.innerHTML = r.why ? `✋ <b>${INFO[j].name} stops at ${Math.round(r.v)}°</b>: ${r.why}. Move another joint first.` : LEGEND;
+  };
   $('j-reset').onclick = () => { Object.assign(q, START); show(); };
   onRobot.push((real) => { Object.assign(q, real); show(); });
   planarUsb.addEventListener('change', () => {
@@ -209,7 +221,7 @@ flips(WORDS);
     do {
       q = { base: pick([30, 45, 60, 90, 120, 135, 150]), elbow: pick([-90, -60, -45, 0, 45, 60, 90]), wrist: pick(progress.level === 1 ? [0] : [-45, 0, 45]) };
       p = fk(q);
-    } while (p.y < 2);
+    } while (p.y < 2 || Array.from({ length: 21 }, (_, i) => clash(between(from, q, i / 20))).some(Boolean));
     flag = null;
     shown = 0;
     $('f-say').innerHTML = `Base <b>${deg(q.base)}</b>, elbow <b>${deg(q.elbow)}</b>, wrist <b>${deg(q.wrist)}</b>. Tap where the pen will be.`;
@@ -276,8 +288,8 @@ flips(WORDS);
     stop = play(still ? 1 : 2500, (s) => {
       while (dots.length < start + 1500 * s) {
         q = Object.fromEntries(JOINTS.map((j) => [j, LIMITS[j][0] + Math.random() * (LIMITS[j][1] - LIMITS[j][0])])) as Angles;
-        const p = fk(q, l);
-        dots.push(p);
+        if (clash(q, l)) continue;
+        dots.push(fk(q, l));
       }
       show();
     });

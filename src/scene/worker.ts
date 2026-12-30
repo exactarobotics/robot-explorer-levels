@@ -12,7 +12,7 @@ import type { Point } from '../kin.ts';
 export type Role = 'follower' | 'leader';
 export type BallState = 'next' | 'idle' | 'hit' | 'miss';
 export type View = 'start' | 'front' | 'side' | 'top';
-export interface Look { arms: 'one' | 'two'; table: boolean; close: number }
+export interface Look { arms: 'one' | 'two'; table: boolean; close: number; colors?: boolean }
 export type ToScene =
   | { type: 'start'; canvas: OffscreenCanvas; ratio: number; look: Look }
   | { type: 'size'; w: number; h: number }
@@ -37,6 +37,8 @@ const PAINT: Record<Role, Record<string, number>> = {
   follower: { base_link: 0xd6cebf, shoulder_link: 0xd6cebf, upper_arm_link: 0xd6cebf, lower_arm_link: 0x7d7a75, wrist_link: 0xe9e4d8, gripper_link: 0xff6a1c, moving_jaw_so101_v1_link: 0xff6a1c },
   leader: { upper_arm_link: 0xaba398, lower_arm_link: 0xaba398 },
 };
+/** In the lesson about the equations, each part has the colour of the joint that turns it (the same as in equation.ts). */
+const TURNED: Record<string, number> = { shoulder_link: 0x3b6cf0, upper_arm_link: 0xe8692e, lower_arm_link: 0x17a673, wrist_link: 0x9461f5, gripper_link: 0xe0448c, moving_jaw_so101_v1_link: 0xe0448c };
 const ROLES: Role[] = ['follower', 'leader'];
 const GREY = 0x6c6d6f, ORANGE = 0xff7020, BLACK = 0x1f2622, GREEN = 0x2bd46a;
 // Each motor sits in the part before the joint it turns.
@@ -87,7 +89,7 @@ async function start({ canvas, ratio, look }: Extract<ToScene, { type: 'start' }
       while (!named.name.startsWith(`${role}-`)) named = named.parent!;
       const [, link, part] = named.name.split('-');
       const holder = MOTORS.find((m) => HOLDS[m] === link);
-      o.material = part.startsWith('motor') && !part.startsWith('motor_holder') && holder ? joints[holder].motor : paint(part.startsWith('Trigger') ? ORANGE : (PAINT[role][link] ?? GREY));
+      o.material = part.startsWith('motor') && !part.startsWith('motor_holder') && holder ? joints[holder].motor : paint(part.startsWith('Trigger') ? ORANGE : ((look.colors ? TURNED[link] : undefined) ?? PAINT[role][link] ?? GREY));
     });
     const tip = root.getObjectByName(`${role}-gripper_frame_link`)!;
     root.visible = role === 'follower' || look.arms === 'two';

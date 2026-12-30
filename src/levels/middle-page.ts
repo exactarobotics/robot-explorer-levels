@@ -3,11 +3,13 @@ import { HOME, MOTOR_INFO, type Motor, type Pose } from '../arm.ts';
 import { animate, fit, FONT, pointer } from '../canvas.ts';
 import { $, confetti } from '../common.ts';
 import { Cube, goTo, pickAndPlace, STEPS } from '../cube.ts';
+import { COLOR, equation, FIVE, THETA } from '../equation.ts';
 import { feeds } from '../feeds.ts';
 import { jog } from '../jog.ts';
 import { BODY, fk, ik, ikTilt, type Point } from '../kin.ts';
 import { flips } from '../quizzes.ts';
 import { sleep, smooth } from '../robot.ts';
+import { because, hits, room } from '../safe.ts';
 import { during, jointSliders, loop, num, robot, runner, slider, tiles, twoLink, type Two } from './kit.ts';
 import { middle, TERMS } from './middle.ts';
 import { build } from './page.ts';
@@ -28,8 +30,6 @@ flips(TERMS);
 
 const rad = (d: number) => (d * Math.PI) / 180, deg = (r: number) => (r * 180) / Math.PI;
 const INK = '#1f2638', DIM = '#5b6478', GRID = '#dbe3ee', RED = '#be123c', BLUE = '#2563eb', GREEN = '#047857', AMBER = '#b45309';
-const THETA: Record<string, string> = { shoulder_pan: 'θ₁ base', shoulder_lift: 'θ₂ shoulder', elbow_flex: 'θ₃ elbow', wrist_flex: 'θ₄ wrist bend', wrist_roll: 'θ₅ wrist twist' };
-const FIVE: Motor[] = ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll'];
 type G = CanvasRenderingContext2D;
 const text = (g: G, t: string, x: number, y: number, color = INK, size = 13, align: CanvasTextAlign = 'left', bold = 700) => { g.fillStyle = color; g.font = `${bold} ${size}px ${FONT}`; g.textAlign = align; g.fillText(t, x, y); };
 const line = (g: G, pts: [number, number][], color: string, wide = 2, dash: number[] = []) => { g.strokeStyle = color; g.lineWidth = wide; g.setLineDash(dash); g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); g.setLineDash([]); };
@@ -96,8 +96,7 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
     for (let i = 0; i < 9000 && points.length < 2600; i++) {
       const q = { ...START };
       for (const m of free) { const [a, b] = range(m); q[m] = a + (b - a) * Math.random(); }
-      const p = fk(q);
-      if (p.z > 0.6) points.push(p);
+      if (room(q).left >= 0) points.push(fk(q));
     }
     scene.send({ type: 'cloud', at: points });
     arm.set(START);
@@ -116,22 +115,39 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
 
 // ---- 2: forward kinematics ----
 {
-  const { scene, arm } = robot('m2', { ...HOME, shoulder_pan: -20, shoulder_lift: -20, elbow_flex: 25, wrist_flex: 30 });
-  let won = false;
-  const show = jointSliders('m2-sliders', FIVE, arm.q, (m, v) => arm.set({ [m]: v }), (m) => THETA[m]);
-  const draw = (q: Pose) => {
+  const START: Pose = { ...HOME, shoulder_pan: -20, shoulder_lift: -20, elbow_flex: 25, wrist_flex: 30 }, { scene, arm } = robot('m2', START, { colors: true });
+  let won = false, by: Motor | null = null;
+  const maths = equation($('m2-math')), run = runner((on) => { $('m2-show').textContent = on ? '■ Stop' : '▶ Show me'; });
+  const show = jointSliders('m2-sliders', FIVE, arm.q, (m, v) => { run.stop(); by = m; const r = arm.slide(m, v); by = null; return r; }, (m) => THETA[m], (m) => COLOR[m]);
+  arm.onPose = (q) => {
     scene.send({ type: 'pose', role: 'follower', q });
     show(q);
-    const { r0, z0, L1, L2, L3, a1, a2, a3 } = BODY, p = fk(q), t2 = q.shoulder_lift, b = t2 + q.elbow_flex + q.wrist_flex, g = -q.shoulder_pan;
-    const f = [t2 + a1, t2 + q.elbow_flex + a2, b + a3], L = [L1, L2, L3], s = f.map((v, i) => L[i] * Math.sin(rad(v))), c = f.map((v, i) => L[i] * Math.cos(rad(v)));
-    const r = r0 + s[0] + s[1] + s[2], z = z0 + c[0] + c[1] + c[2], sum = (v: number[]) => v.map((x) => `${x < 0 ? '−' : '+'} ${num(Math.abs(x))}`).join(' ');
-    tiles('m2-out', [['x · forward', `${num(p.x)} cm`], ['y · left', `${num(p.y)} cm`], ['z · up', `${num(p.z)} cm`], ['α · roll', `${num(q.wrist_roll, 0)}°`], ['β · pitch', `${num(b, 0)}°`], ['γ · yaw', `${num(g, 0)}°`]]);
-    $('m2-math').innerHTML = [`β = ${num(t2, 0)} + ${num(q.elbow_flex, 0)} + ${num(q.wrist_flex, 0)} = ${num(b, 0)}°`, `r = ${num(r0)} ${sum(s)} = ${num(r)} cm`, `z = ${num(z0)} ${sum(c)} = ${num(z)} cm`,
-      `x = ${num(r)} · cos ${num(g, 0)}° = ${num(r * Math.cos(rad(g)))} cm`, `y = ${num(r)} · sin ${num(g, 0)}° = ${num(r * Math.sin(rad(g)))} cm`, p.z < 0.5 ? '<span class="bad">z is below the table! A real robot must not go there.</span>' : ''].filter(Boolean).join('<br>');
-    if (!won && Math.abs(b) <= 1 && Math.abs(p.z - 25) < 0.6) { won = true; confetti(); $('m2-goal').innerHTML = '🎉 <b>Level hand, 25 cm up.</b> That took some trying. In stage 3 the maths finds it at once.'; }
+    const v = maths(q, by);
+    tiles('m2-out', [['x · forward', `${num(v.x)} cm`], ['y · left', `${num(v.y)} cm`], ['z · up', `${num(v.z)} cm`], ['α · roll', `${num(v.alpha, 0)}°`], ['β · pitch', `${num(v.beta, 0)}°`], ['γ · yaw', `${num(v.gamma, 0)}°`]]);
+    if (!won && !run.on && Math.abs(v.beta) <= 1 && Math.abs(v.z - 25) < 0.6) { won = true; confetti(); $('m2-goal').innerHTML = '🎉 <b>Level hand, 25 cm up.</b> That took some trying. In stage 3 the maths finds it at once.'; }
   };
-  arm.onPose = draw;
-  draw(arm.q);
+  arm.onPose(arm.q);
+  // one joint after the other, slowly enough to read along
+  const STEPS: [Motor, number, string][] = [
+    ['wrist_roll', 60, 'The <b>twist</b> only turns the hand around itself. Only α changes.'],
+    ['shoulder_pan', 30, 'The <b>base</b> turns the whole arm. γ, x and y change. The side view (r, z) stays the same.'],
+    ['wrist_flex', 60, 'The <b>wrist</b> moves only the last arrow. Look at the third part of r and z.'],
+    ['elbow_flex', -10, 'The <b>elbow</b> moves the last two arrows.'],
+    ['shoulder_lift', 5, 'The <b>shoulder</b> moves all three arrows, so the tip goes a long way.'],
+  ];
+  $('m2-show').onclick = () => {
+    if (run.on) return run.stop();
+    arm.set(START);
+    void run(async (signal) => {
+      for (const [m, to, words] of STEPS) {
+        $('m2-say').innerHTML = `👀 ${words}`;
+        const from = arm.q[m];
+        await during(2.4, signal, (t) => { by = m; arm.set({ [m]: from + (to - from) * smooth(t / 2.4) }); by = null; });
+        await sleep(3200, signal);
+      }
+      $('m2-say').innerHTML = '👍 Now you. Move one slider and say first what will change.';
+    });
+  };
 }
 
 // ---- 3: inverse kinematics ----
@@ -145,18 +161,22 @@ const box = (g: G, x: number, y: number, w: number, h: number, fill: string, edg
     const { r0, z0, L1, L2, L3, a1, a2, a3 } = BODY, p = { x: S.x.v, y: S.y.v, z: S.z.v }, beta = S.b.v, r = Math.hypot(p.x, p.y), hand = rad(beta + a3);
     const u = r - r0 - L3 * Math.sin(hand), v = p.z - z0 - L3 * Math.cos(hand), d = Math.hypot(u, v), cos = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), t1 = -deg(Math.atan2(p.y, p.x));
     const out = [`θ₁ = −atan2(${num(p.y, 0)}, ${num(p.x, 0)}) = ${num(t1)}°`, `r = √(${num(p.x, 0)}² + ${num(p.y, 0)}²) = ${num(r)} cm`, `wrist: u = ${num(u)}, v = ${num(v)}  →  d = ${num(d)} cm`, `cos ε = (${num(d * d, 0)} − ${num(L1 * L1, 0)} − ${num(L2 * L2, 0)}) / ${num(2 * L1 * L2, 0)} = ${num(cos, 3)}`];
-    const exists = Math.abs(cos) <= 1, q = ikTilt(p, beta);
+    const exists = Math.abs(cos) <= 1, found = ikTilt(p, beta), near = found && room({ ...arm.q, ...found }), q = near && near.left >= 0 ? found : null;
     let elbow: Two | null = null;
     if (!exists) out.push(`<span class="bad">${cos > 1 ? 'Bigger than 1: too far away. No triangle, no answer.' : 'Smaller than −1: too close. No triangle, no answer.'}</span>`);
     else {
       const e = Math.acos(cos), up = Math.atan2(u, v) - Math.atan2(L2 * Math.sin(e), L1 + L2 * Math.cos(e)), t2 = deg(up) - a1, t3 = deg(up + e) - a2 - t2, t4 = beta - t2 - t3;
       elbow = [r0 + L1 * Math.sin(up), z0 + L1 * Math.cos(up)];
       out.push(`ε = ${num(deg(e))}°`, `θ₂ = ${num(t2)}°   θ₃ = ${num(t3)}°   θ₄ = ${num(t4)}°`);
-      if (!q) out.push('<span class="bad">The maths has an answer, but one joint can’t turn that far.</span>');
+      if (!q) out.push(`<span class="bad">The maths has an answer, but ${near ? because(near.near) : 'one joint can’t turn that far'}.</span>`);
     }
     $('m3-math').innerHTML = out.join('<br>');
     scene.send({ type: 'balls', at: [{ ...p, state: q ? 'hit' : 'miss' }] });
-    if (q) run(async (signal) => { const from = { ...arm.q }; await during(0.35, signal, (t) => arm.set(Object.fromEntries((Object.keys(q) as (keyof typeof q)[]).map((m) => [m, from[m] + (q[m] - from[m]) * smooth(t / 0.35)])))); });
+    if (q) run(async (signal) => {
+      const go = async (to: Partial<Pose>, T: number) => { const from = { ...arm.q }; await during(T, signal, (t) => arm.set(Object.fromEntries((Object.keys(to) as Motor[]).map((m) => [m, from[m] + (to[m]! - from[m]) * smooth(t / T)])))); };
+      if (hits(arm.q, q)) await go({ shoulder_lift: -20, elbow_flex: 0, wrist_flex: 0 }, 0.35); // something is in the way: lift the arm first
+      await go(q, 0.35);
+    });
     if (cos > 1 && !won) { won = true; confetti(); $('m3-goal').innerHTML = '🎉 <b>Too far!</b> The two arm parts can’t reach the wrist point any more. Now change only β. Can you rescue it?'; }
     tri = () => {
       const { g, w, h } = c, k = Math.min(w / 46, h / 46), X = (a: number) => 14 + a * k, Y = (b: number) => h - 16 - b * k, wr: Two = [r0 + u, z0 + v];

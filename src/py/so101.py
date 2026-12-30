@@ -57,13 +57,27 @@ class Arm:
         return angles
 
     async def follow(self, path, seconds):
-        """Move along path(t), which gives a dictionary of angles for the time t."""
+        """Move along path(t), which gives a dictionary of angles for the time t.
+        A real robot may only turn slowly. Where path is too fast for it, the whole trip takes longer."""
+        slow = await self._slower(path, seconds)
         await self.move(1.2, **await _value(path(0.0)))
         start = time.perf_counter()
-        while (t := time.perf_counter() - start) < seconds:
+        while (t := (time.perf_counter() - start) / slow) < seconds:
             await self.step(**await _value(path(t)))
             await sleep(0.02)
         await self.move(0.2, **await _value(path(seconds)))
+
+    async def _slower(self, path, seconds):
+        """How many times longer a trip must take, so that no joint of a real robot turns too fast."""
+        top = await _call("top_speed")
+        if not top:
+            return 1  # the robot on the screen
+        way = [await _value(path(seconds * k / 60)) for k in range(61)]
+        far = max(abs(b[j] - a[j]) for a, b in zip(way, way[1:]) for j in a if j in b)
+        slow = max(1, 1.1 * far * 60 / seconds / top)
+        if slow > 1.2:
+            print(f"The real robot moves slowly, so this takes {slow:.1f} times as long.")
+        return slow
 
     async def go_to(self, x, y, z, seconds=1.0, tilt=None, **joints):
         """Put the gripper tip at a point (cm): x forward, y left, z up. tilt=90 points the

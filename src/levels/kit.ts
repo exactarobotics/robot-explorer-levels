@@ -2,6 +2,8 @@
 import { jointName, MOTOR_INFO, MOTORS, unit, type Motor, type Pose } from '../arm.ts';
 import { $, still, toast } from '../common.ts';
 import { ScreenArm, sleep, Stopped } from '../robot.ts';
+import { free, stopped, type Part } from '../safe.ts';
+import { zone } from '../zone.ts';
 import { arm3d } from '../scene/scene.ts';
 import type { Look } from '../scene/worker.ts';
 
@@ -12,17 +14,30 @@ export function robot(id: string, start: Partial<Pose> = {}, look: Partial<Look>
   arm.set(start);
   return { scene, arm };
 }
-/** One slider for each joint. Returns a function that shows a pose on them. */
-export function jointSliders(host: string, motors: readonly Motor[], q: Pose, changed: (m: Motor, v: number) => void, label = (m: Motor) => `${MOTOR_INFO[m].emoji} ${jointName(m, true)}`) {
-  $(host).innerHTML = motors.map((m) => `<label>${label(m)}<span></span><input type="range" min="${MOTOR_INFO[m].range[0]}" max="${MOTOR_INFO[m].range[1]}" value="${Math.round(q[m])}" data-m="${m}" aria-label="${MOTOR_INFO[m].name}"></label>`).join('');
+/** One slider for each joint. `changed` moves the arm and says where it had to stop. The green part of a slider is where
+ *  the joint can go now, and the grey part is blocked by the table or by the arm itself. Returns a function that shows a pose on them. */
+export function jointSliders(host: string, motors: readonly Motor[], q: Pose, changed: (m: Motor, v: number) => { v: number; near: Part | null } | void, label = (m: Motor) => `${MOTOR_INFO[m].emoji} ${jointName(m, true)}`, color: (m: Motor) => string = () => '') {
+  $(host).innerHTML = motors.map((m) => `<label${color(m) ? ` style="--j:${color(m)};color:${color(m)}"` : ''}>${label(m)}<span></span><input type="range" min="${MOTOR_INFO[m].range[0]}" max="${MOTOR_INFO[m].range[1]}" value="${Math.round(q[m])}" data-m="${m}" aria-label="${MOTOR_INFO[m].name}"></label>`).join('');
+  const note = document.createElement('p');
+  note.className = 'freenote';
+  note.setAttribute('aria-live', 'polite');
+  $(host).after(note);
+  const LEGEND = '<i></i> The joint can go here now &nbsp; <i class="no"></i> The table or the arm itself is in the way';
+  note.innerHTML = LEGEND;
   const inputs = [...$(host).querySelectorAll('input')];
   const show = (now: Pose, goal: (m: Motor) => number | undefined = () => undefined) => inputs.forEach((x) => {
     const m = x.dataset.m as Motor;
     const at = goal(m) ?? now[m];
     if (document.activeElement !== x || Math.abs(Number(x.value) - at) > 1) x.value = String(Math.round(at));
     x.parentElement!.querySelector('span')!.textContent = `${Math.round(now[m])}${unit(m)}`;
+    zone(x, free(now, m));
   });
-  inputs.forEach((x) => (x.oninput = () => changed(x.dataset.m as Motor, Number(x.value))));
+  inputs.forEach((x) => (x.oninput = () => {
+    const m = x.dataset.m as Motor, r = changed(m, Number(x.value));
+    if (r) x.value = String(Math.round(r.v));
+    note.classList.toggle('stop', !!r?.near);
+    note.innerHTML = r?.near ? stopped(label(m).replace(/^\p{Extended_Pictographic}\S* /u, ''), r.v, r.near, unit(m)) : LEGEND;
+  }));
   show(q);
   return Object.assign(show, { off: (no: boolean) => inputs.forEach((x) => (x.disabled = no)) });
 }
@@ -36,14 +51,16 @@ export function slider(id: string, text: (v: number) => string, changed: (v: num
 /** Runs one movement at a time in a simulation. Starting a new one ends the one before. */
 export function runner(busy: (on: boolean) => void = () => {}) {
   let now: AbortController | null = null;
-  return Object.assign(async (job: (signal: AbortSignal) => Promise<void>) => {
+  const run = async (job: (signal: AbortSignal) => Promise<void>) => {
     now?.abort();
     const me = (now = new AbortController());
     busy(true);
     try { await job(me.signal); } catch (e) {
       if (!(e instanceof Stopped)) toast(`⚠️ ${(e as Error).message}`, 5000);
     } finally { if (now === me) { now = null; busy(false); } }
-  }, { stop: () => { now?.abort(); now = null; busy(false); }, get on() { return !!now; } });
+  };
+  // not Object.assign: it would copy `on` once, as false
+  return Object.defineProperties(run, { stop: { value: () => { now?.abort(); now = null; busy(false); } }, on: { get: () => !!now } }) as typeof run & { stop: () => void; readonly on: boolean };
 }
 /** Calls `step(t)` about 50 times a second until `seconds` are over. */
 export async function during(seconds: number, signal: AbortSignal, step: (t: number) => void) {

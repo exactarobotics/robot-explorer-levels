@@ -4,6 +4,9 @@ import { needed } from './path.ts';
 
 export type Question = { q: string; o: string[]; a: number; why: string };
 
+/** The same list in a new order. */
+const mixed = <T>(list: T[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
 /** The planar guide: fills every quiz on the page. `earn(stage)` is called when a stage's questions are all right. */
 export function quizzes(all: Question[][], earn: (stage: number) => void) {
   document.querySelectorAll<HTMLElement>('.quiz').forEach((box) => {
@@ -12,7 +15,7 @@ export function quizzes(all: Question[][], earn: (stage: number) => void) {
     all[stage - 1].forEach((item, n) => {
       const div = document.createElement('div');
       div.className = n === 2 ? 'q deep' : 'q';
-      div.innerHTML = `<b>Q${n + 1}. ${item.q}</b><div class="opts">${item.o.map((o, i) => `<button data-i="${i}">${'ABCD'[i]}. ${o}</button>`).join('')}</div><div class="why" aria-live="polite"></div>`;
+      div.innerHTML = `<b>Q${n + 1}. ${item.q}</b><div class="opts">${mixed(item.o.map((o, i) => ({ o, i }))).map(({ o, i }, k) => `<button data-i="${i}">${'ABCD'[k]}. ${o}</button>`).join('')}</div><div class="why" aria-live="polite"></div>`;
       div.querySelectorAll('button').forEach((b) => (b.onclick = () => {
         const ok = Number(b.dataset.i) === item.a;
         b.classList.remove('wrong');
@@ -28,7 +31,6 @@ export function quizzes(all: Question[][], earn: (stage: number) => void) {
 }
 /** Basic and Intermediate: one answer for each question, in a new order each time. `passed(stage)` is called when enough were right. */
 export function scoredQuizzes(all: Question[][], passed: (stage: number) => void) {
-  const mixed = <T>(list: T[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   document.querySelectorAll<HTMLElement>('.quiz').forEach((box) => {
     const stage = Number(box.dataset.stage), items = all[stage - 1], enough = needed(items.length), list = document.createElement('div'), end = document.createElement('div');
     end.className = 'quiz-end';

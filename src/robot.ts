@@ -1,18 +1,17 @@
 // One robot, two kinds: the arm on the screen and the real SO-101 on USB.
 // Lessons and missions talk to either through the same few methods.
 import { HOME, MOTORS, MOTOR_INFO, poseOf, type Motor, type Pose } from './arm.ts';
-import { chain } from './kin.ts';
+import { TOP_SPEED } from './speed.ts';
+import { because, FLOOR, hits, turn } from './safe.ts';
 import { Bus, BusError, serialTransport } from './usb/bus.ts';
 import { checksum, INSTR, packet, parseStatus } from './usb/protocol.ts';
 import { Fail, idOf, sleep, Stopped, WebArm } from './usb/robot.ts';
 
-export { Fail, Stopped, sleep };
+export { Fail, FLOOR, Stopped, sleep };
 
 const HZ = 50;
-/** Fastest a joint of the real arm may turn (° or % per second), whatever a program asks for. */
-export const TOP_SPEED = 90;
-/** Lowest the gripper tip may be sent, in cm above the table. */
-export const FLOOR = 0.8;
+/** How gently it speeds up and slows down (° per second, every second). */
+const GENTLE = 60, CREEP = 4;
 /** How many cm lower than that the real arm may be sent. The height is worked out from the joint angles, so an arm
  *  that is calibrated a little off, or stands higher than its board, can look lower than it is. Kept on this computer. */
 export const DEEPER = [0, 3, 6, 10] as const;
@@ -54,6 +53,13 @@ export interface Robot {
 /** Stops a program before the arm is sent past a joint's end or into the table.
  *  Pass `step` for one of many small steps: those may never go lower than `from` near the table, or they would creep into it. */
 export function guard(r: Robot, from: Pose, to: Partial<Pose>, step = false) {
+  ends(r, to);
+  const near = hits(from, to, floorOf(r), r.kind === 'real', step ? 0 : 0.5);
+  if (near === 'table') throw new Fail('That move would push the arm into the table. Go higher first, or choose a point above the table.');
+  if (near) throw new Fail(`On this move ${because(near)}. Raise the shoulder or stretch the elbow first.`);
+}
+/** Is every angle inside its joint's own range? */
+function ends(r: Robot, to: Partial<Pose>) {
   for (const m of MOTORS) {
     const v = to[m];
     if (v === undefined) continue;
@@ -61,16 +67,7 @@ export function guard(r: Robot, from: Pose, to: Partial<Pose>, step = false) {
     const [lo, hi] = r.limits(m);
     if (v < lo - 0.05 || v > hi + 0.05) throw new Fail(`${MOTOR_INFO[m].key} can’t go to ${Math.round(v)}. It can go from ${Math.ceil(lo)} to ${Math.floor(hi)}.`);
   }
-  if (hitsTable(from, to, step ? 1e-6 : 0.5, floorOf(r))) throw new Fail('That move would push the arm into the table. Go higher first, or choose a point above the table.');
 }
-/** An arm that is already very low may move, but not end up more than `slack` cm lower. */
-function hitsTable(from: Pose, to: Partial<Pose>, slack: number, floor: number) {
-  const low = (q: Pose) => { const c = chain(q); return Math.min(c.tip.z, c.wrist.z - 2); };
-  const least = Math.min(floor, low(from) - slack);
-  for (let k = 1; k <= 12; k++) if (low(poseOf((m) => from[m] + ((to[m] ?? from[m]) - from[m]) * (k / 12))) < least) return true;
-  return false;
-}
-
 // ---------------------------------------------------------------------------
 export class ScreenArm implements Robot {
   kind = 'screen' as const;
@@ -101,6 +98,12 @@ export class ScreenArm implements Robot {
     this.loose = false;
     this.set(to);
   }
+  /** A slider turns one joint. It stops where the arm would hit something, and says what. */
+  slide(m: Motor, v: number) {
+    const r = turn(this.q, m, v);
+    this.set({ [m]: r.v });
+    return r;
+  }
   async relax() { this.loose = true; }
   async hold() { this.loose = false; }
   async talk(bytes: number[]) {
@@ -122,7 +125,8 @@ export class ScreenArm implements Robot {
 export class RealArm implements Robot {
   kind = 'real' as const;
   private stiff = false;
-  private sent: { q: Pose; at: number } | null = null;
+  /** `rate`: how fast it may go now. It grows from slow to TOP_SPEED. */
+  private sent: { q: Pose; at: number; rate: number } | null = null;
   readonly web: WebArm;
   constructor(web: WebArm) { this.web = web; }
 
@@ -172,26 +176,37 @@ export class RealArm implements Robot {
   }
   async step(to: Partial<Pose>) {
     const now = performance.now();
-    const from = this.sent && now - this.sent.at < 400 ? this.sent.q : await this.ready();
+    if (this.sent && now - this.sent.at >= 400) this.sent = null; // it starts slowly again
+    const from = this.sent?.q ?? await this.ready();
     to = this.inside(to);
-    guard(this, from, to, true);
+    ends(this, to);
     // never faster than TOP_SPEED: a sudden big step becomes many small ones
-    const most = TOP_SPEED * (this.sent ? Math.min(0.1, (now - this.sent.at) / 1000) : 1 / HZ);
+    const { most, rate } = this.pace(now, Math.max(0, ...(Object.keys(to) as Motor[]).map((m) => Math.abs(to[m]! - from[m]))));
     const q = poseOf((m) => (to[m] === undefined ? from[m] : from[m] + Math.max(-most, Math.min(most, to[m]! - from[m]))));
-    this.sent = { q, at: now };
+    guard(this, from, q, true);
+    this.sent = { q, at: now, rate };
     await this.web.goal(q);
   }
+  /** How far a joint may turn in this small step: it starts slowly. */
+  private pace(now: number, far: number, top = TOP_SPEED) {
+    const dt = this.sent ? Math.min(0.1, (now - this.sent.at) / 1000) : 1 / HZ;
+    const rate = far < 0.05 ? CREEP : Math.min(top, (this.sent?.rate ?? CREEP) + GENTLE * dt);
+    return { most: rate * dt, rate };
+  }
   /** A little closer to `to`, for the sliders. Resolves true when the motors have been sent all the way. */
-  async nudge(to: Partial<Pose>, speed: number) {
+  async nudge(to: Partial<Pose>, speed = TOP_SPEED) {
     const from = this.sent?.q ?? await this.ready(), now = performance.now();
-    const most = speed * (this.sent ? Math.min(0.04, (now - this.sent.at) / 1000) : 1 / HZ);
+    const left = Math.max(0, ...(Object.keys(to) as Motor[]).map((m) => { const [lo, hi] = this.limits(m); return Math.abs(Math.max(lo, Math.min(hi, to[m]!)) - from[m]); }));
+    // it also slows down before it gets there
+    const { most, rate } = this.pace(now, left, Math.min(speed, TOP_SPEED, Math.max(CREEP, Math.sqrt(2 * GENTLE * left))));
     const q = poseOf((m) => {
       if (to[m] === undefined) return from[m];
       const [lo, hi] = this.limits(m), goal = Math.max(lo, Math.min(hi, to[m]!));
       return from[m] + Math.max(-most, Math.min(most, goal - from[m]));
     });
-    if (hitsTable(from, q, 1e-6, floorOf(this))) throw new Fail('The table is in the way. Lift the arm with another joint first.');
-    this.sent = { q, at: now };
+    const near = hits(from, q, floorOf(this), true);
+    if (near) throw new Fail(near === 'table' ? 'The table is in the way. Lift the arm with another joint first.' : `Further, and ${because(near)}. Move another joint first.`);
+    this.sent = { q, at: now, rate };
     await this.web.goal(q);
     return (Object.keys(to) as Motor[]).every((m) => { const [lo, hi] = this.limits(m); return Math.abs(Math.max(lo, Math.min(hi, to[m]!)) - q[m]) < 0.01; });
   }

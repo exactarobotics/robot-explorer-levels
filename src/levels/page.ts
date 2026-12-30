@@ -46,7 +46,7 @@ export function build(level: Level, words: [string, string, string][]) {
     const s = n ? stages[n - 1] : null, m = s?.mission ? all[n - 1] : null, part = s ?? intro, steps = stepsOf(track, n), on = n === here;
     return `<section class="stage lesson" id="${n ? `s${n}` : 'robot'}" style="--c:${s?.color ?? '#f43f5e'}"${on ? '' : ' hidden'}>
   <div class="crumbs"><a href="${home(track)}">← All stages</a><span>${level.name}</span></div>
-  <div class="stage-head"><div class="big">${s?.emoji ?? '🤖'}</div><div><div class="no">${s ? `STAGE ${n} OF ${N} · ${s.kick}` : 'START HERE'}</div><h1>${title(n)}</h1></div><div class="meta">⏱ ${s ? `${s.time}<br>${s.tag}` : '5 min<br>🎬 Video'}</div></div>
+  <div class="stage-head"><div class="big">${s?.emoji ?? '🤖'}</div><div><div class="no">${s ? `<b>STAGE ${n}</b> OF ${N} · ${s.kick}` : 'START HERE'}</div><h1>${title(n)}</h1></div><div class="meta">⏱ ${s ? `${s.time}<br>${s.tag}` : '5 min<br>🎬 Video'}</div></div>
   <ol class="path" aria-label="Steps of this stage">${steps.map((k, i) => `<li><button data-go="${k}"><span class="mark" data-n="${i + 1}" aria-hidden="true"></span><span class="e" aria-hidden="true">${STEP[k][0]}</span><b>${STEP[k][1]}</b><span class="sr"></span></button></li>`).join('')}</ol>
   ${panel('video', `<p class="lead">${part.lead}</p>${on ? videoBox(`${track}-${n || 'intro'}`, title(n), part.video) : ''}`)}
   ${panel('theory', `<div class="cols">${talk(part.theory, part.remember)}${lab(part.labTitle, part.lab)}</div>`)}

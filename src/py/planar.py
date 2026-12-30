@@ -21,10 +21,11 @@ class Planar(so101.Arm):
         x0, y0 = await fk(await self.read())
         steps = max(1, round(max(seconds, math.dist((x0, y0), (x, y)) / 40) * 40))
         way = [await ik(x0 + (x - x0) * i / steps, y0 + (y - y0) * i / steps, elbow) for i in range(steps + 1)]
+        top = await _call("top_speed") or 80
         for before, angles in zip(way, way[1:]):
             await self.step(**angles)
             # where the joints must turn a lot, take more time: a real motor can't keep up otherwise
-            await sleep(max(1 / 40, max(abs(angles[j] - before[j]) for j in JOINTS) / 80))
+            await sleep(max(1 / 40, max(abs(angles[j] - before[j]) for j in JOINTS) / (0.9 * top)))
         await self.move(0.1, **way[-1])
 
     async def record(self, seconds, message=""):

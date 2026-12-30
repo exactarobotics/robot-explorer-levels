@@ -234,8 +234,6 @@ export async function readyToMove() {
 }
 
 // ---- sliders that move the real arm ----
-/** How fast the arm follows a slider, in ° (or % for the gripper) per second. */
-const SLIDE_SPEED = 45;
 let wanted: Partial<Pose> = {}, sliding: Promise<void> | null = null, ending = false;
 /** After Stop, the table or a question, a slider that is still held does nothing until it is let go. */
 let letGo = false;
@@ -260,7 +258,7 @@ export async function slideTo(m: Motor, v: number, changed: () => void = () => {
     try {
       for (let there = performance.now(); !ending && performance.now() - there < 800;) {
         if (signal.aborted) throw new Stopped();
-        if (!(await arm.nudge(wanted, SLIDE_SPEED))) there = performance.now();
+        if (!(await arm.nudge(wanted))) there = performance.now();
         await sleep(20, signal);
       }
     } catch (e) {

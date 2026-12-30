@@ -32,6 +32,43 @@ export function chain(q: Angles, l: Links = LINKS): [Point, Point, Point, Point]
 }
 export const fk = (q: Angles, l: Links = LINKS) => chain(q, l)[3];
 
+const off = (p: Point, a: Point, b: Point) => {
+  const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(p.x - a.x - k * dx, p.y - a.y - k * dy);
+};
+/** Some angles don't work together: the pen would hit the robot itself, or the arm would leave the mat behind the base.
+ *  Null if this pose is fine. */
+export function clash(q: Angles, l: Links = LINKS): 'body' | 'mat' | null {
+  const [o, e, w, t] = chain(q, l), half = { x: (w.x + t.x) / 2, y: (w.y + t.y) / 2 };
+  if (Math.min(off(t, o, e), off(half, o, e)) < 2.6 || Math.hypot(w.x, w.y) < 3.6 || Math.hypot(t.x, t.y) < 3.4) return 'body';
+  return t.y < -0.01 || w.y < -1.5 || e.y < -1.5 ? 'mat' : null;
+}
+export const WHY = { body: 'the arm would hit itself', mat: 'the arm would leave the mat' };
+/** What stops a movement on its way, if anything. An arm that is already in a bad place may leave it. */
+export function blocked(from: Angles, to: Partial<Angles>): string | null {
+  const js = JOINTS.filter((j) => to[j] !== undefined), n = Math.max(1, Math.ceil(Math.max(0, ...js.map((j) => Math.abs(to[j]! - from[j]))) / 4));
+  let out = !!clash(from);
+  for (let k = 1; k <= n; k++) {
+    const no = clash({ ...from, ...Object.fromEntries(js.map((j) => [j, from[j] + ((to[j]! - from[j]) * k) / n])) });
+    if (no && !out) return `On this move ${WHY[no]}. Choose other angles, or go there in two moves.`;
+    out &&= !!no;
+  }
+  return null;
+}
+/** One joint turns towards `v`. How far does it get, and what stops it? */
+export function turn(q: Angles, j: Joint, v: number): { v: number; why: string | null } {
+  const [lo, hi] = LIMITS[j], goal = Math.max(lo, Math.min(hi, v)), way = Math.sign(goal - q[j]);
+  let at = q[j], out = !!clash(q);
+  while (at !== goal) {
+    const next = Math.abs(goal - at) <= 1 ? goal : Math.round(at + way), no = clash({ ...q, [j]: next });
+    if (no && !out) return { v: at, why: WHY[no] };
+    out &&= !!no;
+    at = next;
+  }
+  return { v: at, why: null };
+}
+export const free = (q: Angles, j: Joint): [number, number] => [turn(q, j, LIMITS[j][0]).v, turn(q, j, LIMITS[j][1]).v];
+
 /** Which way the elbow bends, seen from the base. */
 export type Bend = 'left' | 'right';
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
@@ -49,7 +86,7 @@ export function ik(p: Point, bend: Bend, l: Links = LINKS): Angles | null {
     let base = wrap(shoulder / rad);
     if (base < -179.999) base = 180;
     const q = { base, elbow: s * (e / rad - skew), wrist: s * w };
-    if (s * q.elbow >= -1e-6 && inside(q)) return q; // the elbow really bends that way
+    if (s * q.elbow >= -1e-6 && inside(q) && !clash(q, l)) return q; // the elbow really bends that way
   }
   return null;
 }

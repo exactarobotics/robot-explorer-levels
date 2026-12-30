@@ -59,3 +59,18 @@ test('teleoperation goes lower by itself, until a person chooses', (t) => {
   setExtraDepth(0); // “Normal” is a choice too
   assert.equal(floorOf({ kind: 'real' }), FLOOR);
 });
+test('however fast it is asked to go, a real arm turns slowly and starts gently', async () => {
+  for (const how of ['move', 'even', 'step', 'nudge'] as const) {
+    const { web, arm } = fake({ ...HOME, shoulder_lift: -30 }), seen: [number, number][] = [], to = { shoulder_pan: 30 };
+    const watch = setInterval(() => seen.push([performance.now(), web.q.shoulder_pan]), 5), t0 = performance.now(), from = web.q.shoulder_pan;
+    if (how === 'move' || how === 'even') await arm.move(to, 0.1, how === 'even', new AbortController().signal);
+    else while (performance.now() - t0 < 1500 && Math.abs(web.q.shoulder_pan - 30) > 0.1) { await arm[how](to); await new Promise((r) => setTimeout(r, 10)); }
+    clearInterval(watch);
+    // the fastest 200 ms of the trip
+    let top = 0;
+    for (const [t, v] of seen) { const b = seen.find((x) => x[0] >= t + 200); if (b) top = Math.max(top, (Math.abs(b[1] - v) / (b[0] - t)) * 1000); }
+    assert.ok(top > 15 && top < 34, `${how}: ${top.toFixed(0)}° per second`);
+    assert.ok(Math.abs(web.q.shoulder_pan - from) > 20);
+    if (how !== 'even') { const early = seen.find((x) => x[0] >= t0 + 100)!; assert.ok(Math.abs(early[1] - from) < 1.8, `${how} starts with a jerk: ${early[1] - from}`); }
+  }
+});

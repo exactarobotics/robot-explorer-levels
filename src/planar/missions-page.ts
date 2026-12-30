@@ -5,10 +5,12 @@ import { $, account, ask, askNumber, confetti, faces, levels, news, progress, sa
 import { codeEditor } from '../editor.ts';
 import { keyOf, mine } from '../progress.ts';
 import { Fail, Stopped } from '../robot.ts';
-import { bendOf, fk, ik, ikAny, INFO, JOINTS, LIMITS, LINKS, reach, type Angles, type Bend, type Joint, type Point } from './kin.ts';
+import { bendOf, fk, free, turn, ik, ikAny, INFO, JOINTS, LIMITS, LINKS, reach, type Angles, type Bend, type Joint, type Point } from './kin.ts';
 import { label, line, mat, paper, robot, spot } from './mat.ts';
 import { MISSIONS } from './missions/index.ts';
 import { ScreenPlanar } from './robot.ts';
+import { TOP_SPEED } from '../speed.ts';
+import { zone } from '../zone.ts';
 import { followPlanar, planarButton, planarUsb } from './usb.ts';
 
 studyNeedsAccount();
@@ -43,7 +45,7 @@ const input = (j: Joint) => $<HTMLInputElement>(`s-${j}`);
 $('sliders').innerHTML = JOINTS.map((j) => `<label>${INFO[j].emoji} ${INFO[j].name}<span id="v-${j}"></span><input type="range" id="s-${j}" min="${LIMITS[j][0]}" max="${LIMITS[j][1]}" step="1" aria-label="${INFO[j].name}"></label>`).join('');
 arm.onPose = (q) => {
   const p = fk(q);
-  for (const j of JOINTS) { input(j).value = String(q[j]); $(`v-${j}`).textContent = `${Math.round(q[j])}°`; }
+  for (const j of JOINTS) { input(j).value = String(q[j]); $(`v-${j}`).textContent = `${Math.round(q[j])}°`; zone(input(j), free(q, j)); }
   $('tip').textContent = `pen  x ${p.x.toFixed(1)}  y ${p.y.toFixed(1)} cm`;
   if (ink !== 'up') {
     let last = strokes[strokes.length - 1];
@@ -54,7 +56,11 @@ arm.onPose = (q) => {
   if (Math.abs(q.elbow) > 1) bend = bendOf(q);
   fresh = true;
 };
-for (const j of JOINTS) input(j).oninput = () => { if (arm.loose && !real()) arm.set({ [j]: Number(input(j).value) }); };
+for (const j of JOINTS) input(j).oninput = () => { if (!arm.loose || real()) return;
+  const r = turn(arm.q, j, Number(input(j).value));
+  arm.set({ [j]: r.v });
+  if (r.why) toast(`✋ ${INFO[j].name} stops at ${Math.round(r.v)}°: ${r.why}. Move another joint first.`);
+};
 m.drag((p) => {
   if (!arm.loose || real()) return;
   const q = ikAny(p, bend);
@@ -222,6 +228,7 @@ function pressed(text: string, signal: AbortSignal) {
 const color = (name: string) => COLORS[name] ?? COLORS.blue;
 const asks: Record<string, (...a: any[]) => unknown> = {
   links: () => [...LINKS],
+  top_speed: () => (real() ? TOP_SPEED : null),
   number: async (text: string, low: number, high: number) => {
     const n = await askNumber(text, low, high, running!.signal);
     if (n === null) throw new Fail('No number was chosen, so the program ended.');
