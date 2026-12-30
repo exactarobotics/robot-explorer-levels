@@ -48,6 +48,7 @@ export function keepSpeed() {
   if (speed < 0.25 || speed > 2) speed = 1;
   document.querySelectorAll<HTMLVideoElement>('.video.file video').forEach((v) => {
     v.defaultPlaybackRate = v.playbackRate = speed;
+    v.addEventListener('contextmenu', (e) => e.preventDefault()); // no “Save video as…”
     v.addEventListener('ratechange', () => { try { localStorage.setItem(SPEED, String(v.playbackRate)); } catch { /* only this video */ } });
   });
 }
@@ -56,7 +57,7 @@ export function videoBox(key: string, title: string, about: string) {
   const v = source(VIDEOS[key] ?? '');
   const words = `<div><b>${title}</b><p>${about}</p></div>`;
   if (!v) return `<div class="video soon" data-video="${key}"><span class="play" aria-hidden="true">🎬</span>${words}<span class="tagsoon">Video coming soon</span></div>`;
-  if (v.kind === 'file') return `<figure class="video file" data-video="${key}"><video controls preload="metadata" playsinline src="${v.src}"></video><figcaption>${words}</figcaption></figure>`;
+  if (v.kind === 'file') return `<figure class="video file" data-video="${key}"><video controls controlslist="nodownload" preload="metadata" playsinline src="${v.src}"></video><figcaption>${words}</figcaption></figure>`;
   return `<button class="video" data-video="${key}" data-src="${v.src}" aria-label="Play the video: ${title}"><span class="play" aria-hidden="true">▶</span>${words}</button>`;
 }
 /** Where a student is in a video: seconds never played yet, and, at the end, a way to the part that was skipped. */
