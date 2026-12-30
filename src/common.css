@@ -26,6 +26,12 @@ dialog.usb-box::backdrop { background: #1f263866; }
 .real-note[hidden] { display: none; }
 #toast { max-width: calc(100vw - 32px); pointer-events: none; }
 @media (max-width: 760px) { .usb .word { display: none; } .usb { padding: 9px 11px; } }
+.ports ol { list-style: none; counter-reset: p; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; } .ports ol li { counter-increment: p; position: relative; padding: 9px 12px 9px 50px; border: 2px solid var(--line); border-radius: 14px; background: #fff; line-height: 1.45; }
+.ports ol li::before { content: counter(p); position: absolute; left: 11px; top: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-weight: 900; font-size: 15px; }
+.ports ol li.done { opacity: .55; } .ports ol li.done::before { content: "✓"; background: #047857; } .ports ol li.now { border-color: #f59e0b; background: #fff7e0; }
+.ports details { margin: 0 0 14px; font-size: 15px; } .ports summary { cursor: pointer; font-weight: 700; } .ports details ul { margin: 8px 0 0; } .ports button:disabled { opacity: .7; }
+/* the browser's list opens at the top left: make room for it */
+@media (min-width: 900px) { dialog.ports.listing { margin-right: 28px; } }
 .usb-box .number { display: flex; gap: 10px; justify-content: center; margin: 8px 0; }
 .usb-box .number input { font: inherit; font-size: 30px; font-weight: 900; width: 110px; text-align: center; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); appearance: textfield; }
 .usb-box .number input::-webkit-inner-spin-button { display: none; }

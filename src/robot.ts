@@ -231,10 +231,57 @@ export class RealArm implements Robot {
 // ---------------------------------------------------------------------------
 export type Link = { state: 'off' | 'connecting' | 'ready' | 'error'; error?: string };
 
+// ---- arms this tab has used: every page connects them again without asking ----
+interface Known { mark: string; usb: string }
+const ARMS = 'robot-explorer-levels.arms';
+/** The kind of USB chip, as the browser tells it. Saves opening ports of other devices. */
+export const chip = (port: SerialPort) => { const i = port.getInfo(); return `${i.usbVendorId}:${i.usbProductId}`; };
+const known = (): Record<string, Known> => { try { return JSON.parse(sessionStorage.getItem(ARMS) ?? '{}') ?? {}; } catch { return {}; } };
+const keepKnown = (k: Record<string, Known>) => { try { sessionStorage.setItem(ARMS, JSON.stringify(k)); } catch { /* it asks again on the next page */ } };
+export async function remember(who: string, web: WebArm, port: SerialPort) {
+  const mark = await web.mark().catch(() => null), all = known();
+  if (!mark) return;
+  // an arm has one job: the leader of before can be the follower now
+  for (const k of Object.keys(all)) if (all[k].mark === mark) delete all[k];
+  keepKnown({ ...all, [who]: { mark, usb: chip(port) } });
+}
+const forget = (who: string) => { const all = known(); delete all[who]; keepKnown(all); };
+/** The page before may still be letting go of the port. */
+export async function reopen(port: SerialPort) {
+  for (let i = 0; ; i++) {
+    try { return await serialTransport(port); } catch (e) { if (i === 4) throw e; }
+    await sleep(300);
+  }
+}
+/** Connects the arms that were connected on the page before. Quiet if they are gone: then the page asks as usual. */
+export async function resume(links: Usb[]) {
+  const all = known(), want = new Set(links.filter((l) => l.supported && l.link.state === 'off' && all[l.who]));
+  if (!want.size) return;
+  want.forEach((l) => l.look(true));
+  for (const port of await navigator.serial!.getPorts().catch(() => [])) {
+    if (!want.size) break;
+    if (![...want].some((l) => all[l.who].usb === chip(port))) continue;
+    let bus: Bus | null = null;
+    try {
+      bus = new Bus(await reopen(port));
+      const web = await WebArm.open(bus, 'arm'), mark = await web.mark();
+      const link = [...want].find((l) => all[l.who].mark === mark);
+      if (!link) { await bus.close(); continue; }
+      want.delete(link);
+      link.take(web, port);
+    } catch {
+      await bus?.close().catch(() => undefined);
+    }
+  }
+  want.forEach((l) => l.look(false));
+}
+
 /** A real arm on this page, if one is connected. */
 export class Usb extends EventTarget {
   link: Link = { state: 'off' };
   arm: RealArm | null = null;
+  /** Where the arm is plugged in. */
+  port: SerialPort | null = null;
   readonly supported = !!navigator.serial && window.isSecureContext;
   readonly who: string;
   constructor(who: string) {
@@ -245,24 +292,28 @@ export class Usb extends EventTarget {
   private set(link: Link, arm: RealArm | null) {
     this.link = link;
     this.arm = arm;
+    if (!arm) this.port = null;
     this.dispatchEvent(new Event('change'));
   }
 
-  /** `port`: one the person allowed before. Without it the browser asks which. */
-  async connect(port?: SerialPort) {
+  /** Looking for the arm of the page before, or giving up. */
+  look(on: boolean) { this.set({ state: on ? 'connecting' : 'off' }, null); }
+  take(web: WebArm, port: SerialPort) {
+    web.who = this.who;
+    web.bus.closedBy(() => this.set({ state: 'error', error: `The USB cable came out or the ${this.who} lost power. Connect again.` }, null));
+    this.port = port;
+    this.set({ state: 'ready' }, new RealArm(web));
+  }
+
+  async connect(port: SerialPort) {
     if (!this.supported || this.link.state === 'connecting' || this.arm) return;
-    try {
-      port ??= await navigator.serial!.requestPort();
-    } catch {
-      return; // closed the chooser
-    }
     this.set({ state: 'connecting' }, null);
     let bus: Bus | null = null;
     try {
       bus = new Bus(await serialTransport(port));
-      const arm = new RealArm(await WebArm.open(bus, this.who));
-      bus.closedBy(() => this.set({ state: 'error', error: `The USB cable came out or the ${this.who} lost power. Connect again.` }, null));
-      this.set({ state: 'ready' }, arm);
+      const web = await WebArm.open(bus, this.who);
+      await remember(this.who, web, port);
+      this.take(web, port);
     } catch (e) {
       await bus?.close().catch(() => undefined);
       this.set({ state: 'error', error: explain(e) }, null);
@@ -271,6 +322,7 @@ export class Usb extends EventTarget {
   /** Leaves the motors as they are, so a raised arm does not drop. */
   async disconnect() {
     const arm = this.arm;
+    forget(this.who);
     this.set({ state: 'off' }, null);
     await arm?.web.bus.close().catch(() => undefined);
   }

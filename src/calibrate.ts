@@ -1,8 +1,8 @@
 // The calibration page: connect, middle pose, move every joint, try it.
 // The motors are off the whole time, so this page never moves the arm.
 import { MOTORS, MOTOR_INFO, poseOf, type Motor, type Pose } from './arm.ts';
-import { $, account, ask, confetti, faces, levels, still, toast } from './common.ts';
-import { explain, setExtraDepth, usb } from './robot.ts';
+import { $, account, ask, choosePort, confetti, faces, levels, still, toast } from './common.ts';
+import { explain, leaderUsb, remember, setExtraDepth, usb } from './robot.ts';
 import { arm3d } from './scene/scene.ts';
 import { Bus, serialTransport } from './usb/bus.ts';
 import { aside, degrees, finish, grow, isCalibrated, lerobotFile, lopsided, MIDDLE, readAll, readSettings, reset, restore, setMiddle, short, swept, unmoved, usual, type Kind, type Ranges, type Settings, type Steps } from './usb/calibrate.ts';
@@ -13,6 +13,7 @@ const ORDER: Phase[] = ['start', 'middle', 'sweep', 'done'];
 let phase: Phase = 'start';
 let kind: Kind = 'follower';
 let bus: Bus | null = null;
+let plug: SerialPort | null = null;
 let before: Settings | null = null; // what was in the motors, until the new calibration is saved
 let offsets: Steps | null = null;
 let ranges: Ranges | null = null;
@@ -169,12 +170,8 @@ $('connect').onclick = () => doing(async () => {
     await ask('Use Chrome or Edge on a computer', '<p>Only these browsers can talk to the arm over USB. Open this page there, with the arm plugged in.</p>', 'OK', 'Close');
     return;
   }
-  let port: SerialPort;
-  try {
-    port = await navigator.serial!.requestPort();
-  } catch {
-    return; // closed the chooser
-  }
+  const port = await choosePort(kind);
+  if (!port) return;
   let b: Bus | null = null;
   try {
     b = new Bus(await serialTransport(port));
@@ -192,6 +189,7 @@ $('connect').onclick = () => doing(async () => {
       problem(saved ? 'The arm was unplugged. Its calibration is saved.' : 'The USB cable came out or the arm lost power before the calibration was saved. Connect again and start over.');
     });
     bus = b;
+    plug = port;
     before = old;
     await reset(b);
     go('middle');
@@ -226,6 +224,7 @@ $('save').onclick = () => doing(async () => {
   }
   await finish(bus!, r);
   arm = await WebArm.open(bus!, `${kind} arm`);
+  await remember((kind === 'leader' ? leaderUsb : usb).who, arm, plug!); // the missions find it by themselves
   before = null;
   matched(false);
   if (kind === 'follower') setExtraDepth(null); // a fresh calibration starts with the usual table limit

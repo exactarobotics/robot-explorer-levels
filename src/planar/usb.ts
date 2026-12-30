@@ -1,6 +1,6 @@
 // The "Connect my planar robot" button and the connection behind it.
-import { $, ask, toast } from '../common.ts';
-import { explain } from '../robot.ts';
+import { $, ask, choosePort, toast } from '../common.ts';
+import { chip, explain, reopen } from '../robot.ts';
 import { Bus, serialTransport } from '../usb/bus.ts';
 import { Fail } from '../usb/robot.ts';
 import { JOINTS, type Angles } from './kin.ts';
@@ -38,6 +38,9 @@ export async function openMotors(port: SerialPort): Promise<{ bus: Bus; ids: num
 }
 
 type Link = { state: 'off' | 'connecting' | 'ready' | 'error'; error?: string };
+/** The robot this tab has used, so that the next page connects it without asking. */
+const SEEN = 'robot-explorer-levels.planar-usb';
+const seen = (usb: string | null) => { try { if (usb) sessionStorage.setItem(SEEN, usb); else sessionStorage.removeItem(SEEN); } catch { /* it asks again */ } };
 class PlanarUsb extends EventTarget {
   link: Link = { state: 'off' };
   robot: RealPlanar | null = null;
@@ -48,27 +51,39 @@ class PlanarUsb extends EventTarget {
     this.dispatchEvent(new Event('change'));
   }
   async connect() {
+    const port = await choosePort('robot');
+    if (port) await this.open(port);
+  }
+  /** Connects the robot of the page before. Quiet if it is gone. */
+  async resume() {
+    let usb: string | null = null;
+    try { usb = sessionStorage.getItem(SEEN); } catch { /* ask as usual */ }
+    if (!usb || !this.supported) return;
+    for (const port of await navigator.serial!.getPorts().catch(() => [])) if (!this.robot && chip(port) === usb) await this.open(port, true);
+  }
+  private async open(port: SerialPort, quiet = false) {
     const setup = loadSetup();
     if (!this.supported || !setup || this.robot || this.link.state === 'connecting') return;
-    let port: SerialPort;
-    try { port = await navigator.serial!.requestPort(); } catch { return; } // closed the chooser
     this.set({ state: 'connecting' }, null);
     let bus: Bus | null = null;
     try {
+      if (quiet) await (await reopen(port)).close(); // the page before may still be letting go of it
       const found = await openMotors(port);
       bus = found.bus;
       if (JOINTS.some((j) => !found.ids.includes(setup.id[j]))) throw new Fail(`This robot has motors ${found.ids.join(', ')}, but the setup in this browser is for motors ${JOINTS.map((j) => setup.id[j]).join(', ')}. Do the setup for this robot.`);
       const robot = await RealPlanar.open(bus, setup);
       bus.closedBy(() => this.set({ state: 'error', error: 'The USB cable came out or the board lost power. Connect again.' }, null));
+      seen(chip(port));
       this.set({ state: 'ready' }, robot);
     } catch (e) {
       await bus?.close().catch(() => undefined);
-      this.set({ state: 'error', error: explain(e) }, null);
+      this.set(quiet ? { state: 'off' } : { state: 'error', error: explain(e) }, null);
     }
   }
   /** Leaves the motors as they are. */
   async disconnect() {
     const { robot } = this;
+    seen(null);
     this.set({ state: 'off' }, null);
     await robot?.bus.close().catch(() => undefined);
   }
@@ -99,14 +114,16 @@ export function planarButton() {
     else await planarUsb.connect();
   });
   b.onclick = async () => {
+    if (planarUsb.link.state === 'connecting') return;
     if (planarUsb.robot) {
       if (await ask('Disconnect the robot?', '<p>The motors stay as they are.</p>', 'Disconnect', 'Keep it connected')) await planarUsb.disconnect();
     } else if (!planarUsb.supported) await noSerial();
     else if (!loadSetup()) {
       if (await ask('📐 First, a short setup', '<p>This browser doesn’t know your robot yet. You show it once which motor is which and how far each joint turns. It takes about 3 minutes, and the motors stay off.</p>', 'Start the setup')) location.href = 'planar-setup.html';
-    } else if (await ask('🦺 Before you connect the real robot', '<ul><li>🧹 Is the mat clear?</li><li>✋ Keep fingers away from the joints. They close like scissors.</li><li>⏹️ Stop is the red button or the <b>Esc</b> key.</li><li>🧑‍🏫 Is a teacher or another adult with you?</li></ul><p>Connecting doesn’t move the robot. Next, the browser asks which USB port it is on. Another robot, or a problem with the angles? <a href="planar-setup.html">Do the setup again</a>.</p>', 'Choose the port')) await planarUsb.connect();
+    } else if (await ask('🦺 Before you connect the real robot', '<ul><li>🧹 Is the mat clear?</li><li>✋ Keep fingers away from the joints. They close like scissors.</li><li>⏹️ Stop is the red button or the <b>Esc</b> key.</li><li>🧑‍🏫 Is a teacher or another adult with you?</li></ul><p>Connecting doesn’t move the robot. Another robot, or a problem with the angles? <a href="planar-setup.html">Do the setup again</a>.</p>', 'Next')) await planarUsb.connect();
   };
   show();
+  planarUsb.resume();
 }
 
 /** Watches the real robot for the picture, between the movements' own messages. */

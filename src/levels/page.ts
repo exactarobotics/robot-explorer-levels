@@ -9,7 +9,7 @@ import { BASIC, MIDDLE } from '../missions/index.ts';
 import { badges, done, finished, home, levelPart, needed, nextStage, nextStep, PASS, stageDone, stageLink, stagePart, STEP, stepKey, stepPart, stepsOf, type Step } from '../path.ts';
 import { keyOf } from '../progress.ts';
 import { flips, scoredQuizzes, type Question } from '../quizzes.ts';
-import { usb } from '../robot.ts';
+import { resume, usb } from '../robot.ts';
 import { arm3d } from '../scene/scene.ts';
 import { type Left, playVideos, videoBox, watchVideo } from '../videos.ts';
 import { STAGES } from './names.ts';
@@ -121,6 +121,7 @@ ${pages.map(stage).join('\n')}
   faces();
   playVideos();
   usbButton();
+  resume([usb]);
   stopButton();
   account();
   flips(words, 'words-cards');

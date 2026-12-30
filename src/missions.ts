@@ -2,7 +2,7 @@
 // Layout adapted from WebRobot's classroom (MIT, Copyright (c) 2026 ailab-kr contributors).
 import { studyNeedsAccount } from './account.ts';
 import { HOME, MOTORS, jointName, MOTOR_INFO, unit, type Motor, type Pose } from './arm.ts';
-import { $, account, bar, ask, askNumber, confetti, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, still, stopButton, toast, usbButton } from './common.ts';
+import { $, account, bar, ask, askNumber, confetti, connectArm, endSlide, faces, news, notConnected, progress, readyToMove, relaxReal, save, slideGoal, slideTo, still, stopButton, toast, usbButton } from './common.ts';
 import { codeEditor } from './editor.ts';
 import { chain, fk, ik } from './kin.ts';
 import { Cube, HINTS } from './cube.ts';
@@ -12,7 +12,7 @@ import { BASIC, MIDDLE, MISSIONS } from './missions/index.ts';
 import { getParam, setParam } from './missions/params.ts';
 import { count, nextStep, stageDone, stageLink, stagePart } from './path.ts';
 import { mine } from './progress.ts';
-import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
+import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, resume, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
 import { COLOR, equation, FIVE } from './equation.ts';
 import { free as reach, stopped, turn } from './safe.ts';
 import { arm3d } from './scene/scene.ts';
@@ -140,7 +140,7 @@ leaderUsb.addEventListener('change', () => {
 $('leaderUsb').onclick = async () => {
   if (leaderUsb.arm) await leaderUsb.disconnect();
   else if (!leaderUsb.supported) await ask('Use Chrome or Edge on a computer', '<p>Only these browsers can talk to the arm over USB. The sliders work everywhere.</p>', 'OK', 'Close');
-  else if (await ask('🎮 Connect the leader', '<p>The leader is the arm with the <b>handle and trigger</b>. Next, the browser asks which USB port it is on.</p><p>Don’t pick the follower’s port by mistake. Afterwards, move the leader by hand and check that the grey arm in the picture moves.</p>', 'Choose the port')) await leaderUsb.connect();
+  else if (await ask('🎮 Connect the leader', '<p>The leader is the arm with the <b>handle and trigger</b>. When it is connected, move the leader by hand and check that the grey arm in the picture moves.</p>', 'Next')) await connectArm(leaderUsb);
 };
 
 // ---- graphs: one small one per joint, because their units and ranges differ ------------
@@ -246,6 +246,7 @@ function followerChanged() {
   look(b, real);
   $('screenBar').hidden = real;
   $<HTMLButtonElement>('begin').disabled = !real;
+  $('connectTitle').textContent = !usb.arm && state === 'connecting' ? 'One moment, connecting your robot…' : real && missing() ? 'Now connect the leader' : 'First, connect your robot';
 }
 // ---- first the robot, then the mission ----
 let setup = true;
@@ -412,7 +413,7 @@ function open(key: string) {
   controls();
   nodes();
   // ask again only when this mission can use an arm that isn't there yet
-  connecting(first || setup || (teleop() && !!usb.arm && !leaderUsb.arm));
+  connecting(missing() && (first || setup || !!usb.arm));
   first = false;
 }
 /** Beside the mission: the way on once it is done. */
@@ -682,6 +683,8 @@ news.addEventListener('progress', () => {
   if (!running && editor.code() !== code) setCode(code);
 });
 account();
+// an arm connected on another page is still there: no need to ask again
+resume([usb, leaderUsb]);
 robotChanged();
 // without a mission in the address: the first one that isn't done
 open(new URLSearchParams(location.search).get('m') ?? (BASIC.find((m) => !progress.stars[m.key]) ?? BASIC[0]).key);

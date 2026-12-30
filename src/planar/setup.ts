@@ -1,6 +1,6 @@
 // Setting up a real planar robot, once for each robot and browser. The motors are off until the last step.
 import { animate } from '../canvas.ts';
-import { $, account, ask, confetti, faces, levels, stopButton, stopReal, toast } from '../common.ts';
+import { $, account, ask, choosePort, confetti, faces, levels, stopButton, stopReal, toast } from '../common.ts';
 import { explain } from '../robot.ts';
 import type { Bus } from '../usb/bus.ts';
 import { Fail, Stopped } from '../usb/robot.ts';
@@ -68,8 +68,8 @@ async function safely(job: () => Promise<void>) {
 }
 $('connect').onclick = async () => {
   if (!planarUsb.supported) return void noSerial();
-  let port: SerialPort;
-  try { port = await navigator.serial!.requestPort(); } catch { return; }
+  const port = await choosePort('robot');
+  if (!port) return;
   await safely(async () => {
     $('connect').textContent = '🔎 Looking for the motors…';
     try {

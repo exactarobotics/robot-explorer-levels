@@ -3,7 +3,7 @@
 import { accountButton, keep, leave, load, otherTab, rename, user } from './account.ts';
 import { both, changes, copy, merge, type Progress } from './progress.ts';
 import type { Motor, Pose } from './arm.ts';
-import { usb, type RealArm, type Usb } from './robot.ts';
+import { leaderUsb, usb, type RealArm, type Usb } from './robot.ts';
 import { sleep, Stopped } from './usb/robot.ts';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -194,6 +194,50 @@ export function askNumber(title: string, low: number, high: number, signal: Abor
   });
 }
 
+/** Helps to find the right USB port: the one that appears when the cable goes in. It stays open beside the browser's own list.
+ *  `name` is what to unplug, like "follower". Resolves null when the person gives up. */
+export function choosePort(name: string) {
+  return new Promise<SerialPort | null>((done) => {
+    const other = ([[usb, 'follower'], [leaderUsb, 'leader']] as const).find(([l, n]) => l.port && n !== name);
+    const d = document.createElement('dialog');
+    d.className = 'usb-box ports';
+    d.innerHTML = `<h3>🔌 Find the ${name}’s USB port</h3><p>The computer can have many ports. This way you always pick the right one:</p>
+<ol><li><b>Unplug</b> the ${name}’s USB cable from the computer.${other ? ` Leave the ${other[1]}’s cable in.` : ''}</li><li>Press <b>Show the ports</b>. The browser opens a small list.</li><li><b>Plug the cable in again</b> and wait a moment. The name that <b>appears now</b> is your ${name}.</li><li>Click that name, then <b>Connect</b>.</li></ol>
+<p class="bad" role="alert" hidden></p>
+<details><summary>Does no new name appear?</summary><ul><li>⚡ Is the robot’s power switched on?</li><li>🔌 Try another USB socket on the computer.</li><li>🧵 Try another cable. Some can only charge.</li></ul></details>
+<div class="row"><button type="button" class="no">Cancel</button><button type="button" class="yes" autofocus>Show the ports</button></div>`;
+    const bad = d.querySelector<HTMLElement>('.bad')!, yes = d.querySelector<HTMLButtonElement>('.yes')!, steps = d.querySelectorAll('li');
+    let port: SerialPort | null = null;
+    const listing = (on: boolean) => {
+      d.classList.toggle('listing', on);
+      yes.disabled = on;
+      yes.textContent = on ? 'Now plug it in…' : 'Show the ports';
+      for (const i of [0, 1]) steps[i].classList.toggle('done', on);
+      for (const i of [2, 3]) steps[i].classList.toggle('now', on);
+    };
+    const wrong = (text: string) => { bad.textContent = text; bad.hidden = !text; };
+    yes.onclick = async () => {
+      wrong('');
+      listing(true);
+      try {
+        const p = await navigator.serial!.requestPort();
+        if (other && p === other[0].port) wrong(`That is the ${other[1]}’s port, and it is already connected. Unplug only the ${name}’s cable, then try again.`);
+        else { port = p; d.close(); }
+      } catch { wrong('No port was chosen. Unplug the cable and try again.'); }
+      listing(false);
+    };
+    d.querySelector<HTMLButtonElement>('.no')!.onclick = () => d.close();
+    d.onclose = () => { d.remove(); done(port); };
+    document.body.append(d);
+    d.showModal();
+  });
+}
+/** Finds the port of an arm and connects it. */
+export async function connectArm(link: Usb) {
+  const port = await choosePort(link === leaderUsb ? 'leader' : 'follower');
+  if (port) await link.connect(port);
+}
+
 /** Explains why an arm did not connect, and offers the way out. */
 export async function notConnected(link: Usb) {
   const p = document.createElement('p');
@@ -202,7 +246,7 @@ export async function notConnected(link: Usb) {
   const uncalibrated = /calibrat/i.test(p.textContent);
   const yes = await ask(`The ${link.who} did not connect`, p.outerHTML, uncalibrated ? '📐 Calibrate it now' : 'Choose the port again', 'Close');
   if (yes && uncalibrated) location.href = 'calibrate.html';
-  else if (yes) await link.connect();
+  else if (yes) await connectArm(link);
 }
 
 /** The "Connect my arm" button in the top bar. */
@@ -221,11 +265,12 @@ export function usbButton() {
     if (usb.link.state === 'error') notConnected(usb);
   });
   b.onclick = async () => {
+    if (usb.link.state === 'connecting') return;
     if (usb.arm) {
       if (await ask('Disconnect the arm?', '<p>The motors stay as they are. If they are holding the arm up, support it before you switch the power off.</p>', 'Disconnect', 'Keep it connected')) await usb.disconnect();
     } else if (!usb.supported) {
       await ask('Use Chrome or Edge on a computer', '<p>Only these browsers can talk to the arm over USB. Everything else here works with the on-screen arm.</p>', 'OK', 'Close');
-    } else if (await ask('🦺 Before you connect a real arm', `<ul><li>🧹 Is the space around the arm clear?</li><li>⏹️ Stop is the red button or the <b>Esc</b> key.</li><li>🧑‍🏫 Is a teacher or another adult with you?</li><li>📏 Has the arm been <a href="calibrate.html">calibrated</a> once?</li></ul><p>Connecting doesn’t move the arm. Next, the browser asks which USB port it is on. Pick the <b>follower</b>.</p>`, 'Choose the port')) await usb.connect();
+    } else if (await ask('🦺 Before you connect a real arm', `<ul><li>🧹 Is the space around the arm clear?</li><li>⏹️ Stop is the red button or the <b>Esc</b> key.</li><li>🧑‍🏫 Is a teacher or another adult with you?</li><li>📏 Has the arm been <a href="calibrate.html">calibrated</a> once?</li></ul><p>Connecting doesn’t move the arm. Here you connect the <b>follower</b>, the arm that works.</p>`, 'Next')) await connectArm(usb);
   };
   show();
 }

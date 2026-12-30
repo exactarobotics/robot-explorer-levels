@@ -31,7 +31,7 @@ export class WebArm {
   private ranges = {} as Record<Motor, [number, number]>;
 
   readonly bus: Bus;
-  readonly who: string;
+  who: string;
   private constructor(bus: Bus, who: string) {
     this.bus = bus;
     this.who = who;
@@ -65,6 +65,13 @@ export class WebArm {
       throw new Fail(`The ${who} is not calibrated yet: its motors still have the factory limits. Calibrate it once, then connect again.`);
     }
     return arm;
+  }
+
+  /** Tells this arm from every other one: the calibration in its motors. */
+  async mark() {
+    const out: number[] = [];
+    for (const m of MOTORS) out.push(await this.bus.read(idOf(m), 'Homing_Offset'), ...this.ranges[m]);
+    return out.join(' ');
   }
 
   // -- joint maths: raw steps <-> degrees (or % for the gripper) -------------
