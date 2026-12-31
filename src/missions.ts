@@ -15,6 +15,7 @@ import { mine } from './progress.ts';
 import { DEEPER, depthChosen, extraDepth, Fail, floorOf, follow, guard, leaderUsb, resume, setExtraDepth, setUsualDepth, TELEOP_DEEPER, ScreenArm, Stopped, usb, type Robot } from './robot.ts';
 import { COLOR, equation, FIVE } from './equation.ts';
 import { free as reach, stopped, turn } from './safe.ts';
+import { tutorial } from './tutorial.ts';
 import { arm3d } from './scene/scene.ts';
 import { zone } from './zone.ts';
 import { TOP_SPEED } from './speed.ts';
@@ -380,6 +381,7 @@ function open(key: string) {
   $('mission').innerHTML = `<div class="kick">MISSION ${m.n} · ${m.short.toUpperCase()}</div><h2><span class="em">${m.emoji}</span>${m.title}</h2>
     <p>${m.text}</p><div class="try">${m.hint}</div>
     <div class="nav">${n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${n < list.length ? `<button class="btn soft" id="next">Mission ${n + 1} →</button>` : ''}<span id="way"></span><a href="${stageLink(m.track, n, 'theory')}">📘 Read about this in the guide</a></div>`;
+  tutorial(m.key, m.title, !!progress.stars[m.key]);
   way();
   document.getElementById('prev')?.addEventListener('click', () => open(list[n - 2].key));
   document.getElementById('next')?.addEventListener('click', () => open(list[n].key));

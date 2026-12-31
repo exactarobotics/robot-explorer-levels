@@ -5,6 +5,7 @@ import { middle } from '../src/levels/middle.ts';
 import { STAGES } from '../src/levels/names.ts';
 import { QUIZ } from '../src/planar/quiz.ts';
 import { PARAMS } from '../src/missions/params.ts';
+import { existsSync } from 'node:fs';
 import { source, VIDEOS } from '../src/videos.ts';
 
 test('the length of an answer doesn’t give away the right one', () => {
@@ -35,4 +36,11 @@ test('video links: YouTube in every form, files, and nothing yet', () => {
   for (const u of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ?si=abc', 'https://m.youtube.com/watch?app=x&v=dQw4w9WgXcQ&t=5s', 'https://youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ']) assert.deepEqual(source(u), tube, u);
   assert.deepEqual(source(' videos/a.mp4 '), { kind: 'file', src: 'videos/a.mp4' });
   assert.equal(source(''), null);
+});
+test('every mission has its tutorial video', () => {
+  for (const [letter, count] of [['b', 6], ['i', 11], ['p', 8]] as const) for (let n = 1; n <= count; n++) {
+    const file = VIDEOS[`mission-${letter}${n}`];
+    assert.ok(file, `mission-${letter}${n}`);
+    if (source(file)?.kind === 'file') assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), file);
+  }
 });

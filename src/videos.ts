@@ -29,6 +29,33 @@ export const VIDEOS: Record<string, string> = {
   'middle-10': 'videos/seek-the-cube.mp4', //    Computer vision
   'middle-11': 'videos/show-it-ten-times.mp4', //    Imitation learning
   'middle-12': 'videos/the-road-ahead.mp4', //    Gazebo, RViz and other advanced topics
+
+  // The tutorial window beside each mission: the mission explained and done once
+  'mission-b1': 'videos/missions/b1.mp4', // Wake up the joints
+  'mission-b2': 'videos/missions/b2.mp4', // Draw in the air
+  'mission-b3': 'videos/missions/b3.mp4', // Teach me the way
+  'mission-b4': 'videos/missions/b4.mp4', // Three ways to get there
+  'mission-b5': 'videos/missions/b5.mp4', // Pick and place
+  'mission-b6': 'videos/missions/b6.mp4', // You are the robot’s brain
+  'mission-i1': 'videos/missions/i1.mp4', // Unlock the joints
+  'mission-i2': 'videos/missions/i2.mp4', // Angles in, place out
+  'mission-i3': 'videos/missions/i3.mp4', // Place in, angles out
+  'mission-i4': 'videos/missions/i4.mp4', // Calculated pick and place
+  'mission-i5': 'videos/missions/i5.mp4', // Need for speed
+  'mission-i6': 'videos/missions/i6.mp4', // Don’t spill the milk
+  'mission-i7': 'videos/missions/i7.mp4', // Look before you trust
+  'mission-i8': 'videos/missions/i8.mp4', // Nodes that talk
+  'mission-i9': 'videos/missions/i9.mp4', // Remote pilot
+  'mission-i10': 'videos/missions/i10.mp4', // Seek the cube
+  'mission-i11': 'videos/missions/i11.mp4', // Show it ten times
+  'mission-p1': 'videos/missions/p1.mp4', // Move the joints
+  'mission-p2': 'videos/missions/p2.mp4', // Map the stars
+  'mission-p3': 'videos/missions/p3.mp4', // Predict the pen
+  'mission-p4': 'videos/missions/p4.mp4', // Find the workspace
+  'mission-p5': 'videos/missions/p5.mp4', // Solve the triangle
+  'mission-p6': 'videos/missions/p6.mp4', // Two squares
+  'mission-p7': 'videos/missions/p7.mp4', // Draw a flower
+  'mission-p8': 'videos/missions/p8.mp4', // Waypoints
 };
 
 import { join, type Range, unseen } from './path.ts';

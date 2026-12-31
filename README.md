@@ -26,6 +26,8 @@ Open [`src/videos.ts`](src/videos.ts). Every video has one line. Put the link be
 'basic-1': 'https://www.youtube.com/watch?v=XXXXXXXXXXX',
 ```
 
+The lines that start with `mission-` are the tutorials beside the missions (`mission-b1` is Basic mission 1, `mission-i1` Intermediate, `mission-p1` planar). Students hide or show them with one button.
+
 For a file of your own, put it in `public/videos/` and write `'videos/my-file.mp4'` (GitHub takes files up to 100 MB). Until a line has a link, the page shows a "Video coming soon" box there. You can edit the file on github.com: the site updates by itself a few minutes after you save.
 
 ## The company logo and the certificate

@@ -210,3 +210,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 700px) { .connect { padding: 0 10px; } .connecting .map { display: none; } .setup .card { padding: 16px; } .setup h1 { font-size: 25px; } .link { flex-wrap: wrap; } .link .btn { width: 100%; } .link { flex-basis: 100%; } .setup .foot2 .btn { width: 100%; } }
 .map .title .pbar { --c: #f59e0b; margin: 6px 0 4px; height: 10px; }
 #way { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* ---- the tutorial window ---- */
+.tutorial { overflow: hidden; border: 2.5px solid var(--ink); }
+.tutorial .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; } .tutorial h3 { flex: 1 1 170px; flex-wrap: wrap; gap: 0 10px; } .tutorial h3 small { font-weight: 600; font-size: 13.5px; color: var(--dim); }
+.tutorial .btn { font-size: 14.5px; padding: 7px 14px; } .tutorial .btn.sun { color: var(--ink); }
+.tutorial.closed { border-color: var(--line); }
+.tutorial figure { margin: 0; } .tutorial figcaption { display: none; } .tutorial :is(video, iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #0b1220; }
+.tutorial .video:is(button, .soon) { display: flex; align-items: center; gap: 16px; width: 100%; padding: 26px 20px; border: 0; background: var(--ink); color: #fff; text-align: left; } .tutorial .video .play { font-size: 34px; } .tutorial .video p { color: #dbe5fb; }
+@media (max-width: 1060px) { .side { display: contents; } .tutorial { order: -1; } }
+@media (max-width: 560px) { .tutorial h3 { flex-basis: 90px; } .tutorial h3 small { display: none; } .tutorial .btn { padding: 7px 11px; } }

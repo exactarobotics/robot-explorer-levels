@@ -10,6 +10,7 @@ import { label, line, mat, paper, robot, spot } from './mat.ts';
 import { MISSIONS } from './missions/index.ts';
 import { ScreenPlanar } from './robot.ts';
 import { TOP_SPEED } from '../speed.ts';
+import { tutorial } from '../tutorial.ts';
 import { zone } from '../zone.ts';
 import { followPlanar, planarButton, planarUsb } from './usb.ts';
 
@@ -93,6 +94,7 @@ function open(n: number) {
   $('mission').innerHTML = `<div class="kick">MISSION ${x.n} · ${x.short.toUpperCase()}</div><h2><span class="em">${x.emoji}</span>${x.title}</h2>
     ${x.text.map((t, i) => `<div class="lv l${i + 1}"><p>${t}</p></div>`).join('')}<div class="try">${x.hint}</div>
     <div class="nav">${x.n > 1 ? '<button class="btn soft" id="prev">← Previous</button>' : ''}${x.n < MISSIONS.length ? '<button class="btn soft" id="next">Next →</button>' : ''}<a href="planar.html#${x.stage}">📘 Read about this in the guide</a></div>`;
+  tutorial(key(), x.title, !!progress.stars[key()]);
   document.getElementById('prev')?.addEventListener('click', () => open(x.n - 1));
   document.getElementById('next')?.addEventListener('click', () => open(x.n + 1));
   $('fileName').textContent = x.file;
